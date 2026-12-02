@@ -9,16 +9,11 @@ Workflow uses the passport component to create and authorize users. It can be co
 
 ## Login to Workflow
 
-If you already have an account, use `drycc login` to authenticate against the Drycc Workflow API.
+If you already have an account, use `drycc login` to authenticate against the Drycc Workflow API. Complete the sign-in in the browser window that opens; the CLI waits for authorization before writing the client configuration.
 
     $ drycc login http://drycc.example.com
     Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
     Waiting for login... .o.Logged in as drycc
-    Configuration file written to /root/.drycc/client.json
-
-You can also login with username and password:
-
-    $ drycc login http://drycc.example.com --username=demo --password=demo
     Configuration file written to /root/.drycc/client.json
 
 ## Logout from Workflow

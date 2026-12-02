@@ -9,18 +9,22 @@ Metrics provide basic monitoring capabilities for pods, offering various monitor
 
 ## Create an Authentication Token
 
-Create an authentication token using the Drycc client:
+Create an authentication token using the Drycc client. After confirmation, complete the authorization in the browser window that opens:
 
 ```
-$ drycc tokens add prometheus --password admin --username admin
+$ drycc tokens add prometheus
  !    WARNING: Make sure to copy your token now.
  !    You won't be able to see it again, please confirm whether to continue.
  !    To proceed, type "yes" !
 
 > yes
-UUID                                  USERNAME    TOKEN
-58176cf1-37a8-4c52-9b27-4c7a47269dfb  admin       1F2c7A802aF640fd9F31dD846AdDf56BcMsay
+Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
+Waiting for login...
+USERNAME    TOKEN
+admin       1F2c7A802aF640fd9F31dD846AdDf56BcMsay
 ```
+
+The token is printed only once; copy and store it securely. In the Prometheus configuration below, pass its raw value as `credentials`; `type: Token` supplies the authorization scheme.
 
 ## Add Scrape Configurations for Prometheus
 

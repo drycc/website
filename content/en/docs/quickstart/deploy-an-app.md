@@ -12,19 +12,12 @@ You should already have DNS set up pointing to your known host. The `$hostname` 
 
 ## Login to Workflow
 
-Workflow uses the passport component to create and authorize users. If you already have an account, use `drycc login` to authenticate against the Drycc Workflow API.
+Workflow uses the passport component to create and authorize users. If you already have an account, use `drycc login` to authenticate against the Drycc Workflow API. Complete the sign-in in the browser window that opens; the CLI waits for authorization before writing the client configuration.
 
 ```
 $ drycc login http://drycc.example.com
 Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
 Waiting for login... .o.Logged in as admin
-Configuration file written to /root/.drycc/client.json
-```
-
-Or you can login with username and password:
-
-```
-$ drycc login http://drycc.example.com --username=demo --password=demo
 Configuration file written to /root/.drycc/client.json
 ```
 
