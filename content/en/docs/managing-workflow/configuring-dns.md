@@ -38,9 +38,9 @@ The `LoadBalancer Ingress` field typically describes an existing domain name or 
 
 On some platforms (Minikube, for instance), a load balancer is not an easy or practical thing to provision. In these cases, one can directly identify the public IP of a Kubernetes node that is hosting a router pod and use that information to configure the local `/etc/hosts` file.
 
-Because wildcard entries do not work in a local `/etc/hosts` file, using this strategy may result in frequent editing of that file to add fully-qualified subdomains of a cluster for each application added to that cluster.  Because of this, a more viable option may be to utilize the [xip.io][xip] service.
+Because wildcard entries do not work in a local `/etc/hosts` file, using this strategy may result in frequent editing of that file to add fully-qualified subdomains of a cluster for each application added to that cluster.  Because of this, a more viable option may be to utilize the `ip.drycc.cc` wildcard DNS service provided by Drycc.
 
-In general, for any IP, `a.b.c.d`, the fully-qualified domain name `any-subdomain.a.b.c.d.xip.io` will resolve to the IP `a.b.c.d`.  This can be enormously useful.
+In general, for any IP, `a.b.c.d`, the fully-qualified domain name `any-subdomain.a.b.c.d.ip.drycc.cc` will resolve to the IP `a.b.c.d`.  This can be enormously useful.
 
 To begin, find the node(s) hosting router instances using `kubectl`:
 
@@ -50,7 +50,7 @@ Node:       ip-10-0-0-199.us-west-2.compute.internal/10.0.0.199
 Node:       ip-10-0-0-198.us-west-2.compute.internal/10.0.0.198
 ```
 
-The command will display information for every router pod.  For each, a node name and IP are displayed in the `Node` field.  If the IPs appearing in these fields are public, any of these may be used to configure your local `/etc/hosts` file or may be used with [xip.io][xip].  If the IPs shown are not public, further investigation may be needed.
+The command will display information for every router pod.  For each, a node name and IP are displayed in the `Node` field.  If the IPs appearing in these fields are public, any of these may be used to configure your local `/etc/hosts` file or may be used with `ip.drycc.cc`.  If the IPs shown are not public, further investigation may be needed.
 
 You can list the IP addresses of a node using `kubectl`:
 
@@ -61,7 +61,7 @@ Addresses:	10.0.0.199,10.0.0.199,54.218.85.175
 # ...
 ```
 
-Here, the `Addresses` field lists all the node's IPs.  If any of them are public, again, they may be used to configure your local `/etc/hosts` file or may be used with [xip.io][xip].
+Here, the `Addresses` field lists all the node's IPs.  If any of them are public, again, they may be used to configure your local `/etc/hosts` file or may be used with `ip.drycc.cc`.
 
 ## Tutorial: Configuring DNS with [Google Cloud DNS][cloud dns]
 
@@ -120,7 +120,7 @@ curl http://drycc.example.com/v2/
 Or:
 
 ```
-curl http://drycc.54.218.85.175.xip.io/v2/
+curl http://drycc.54.218.85.175.ip.drycc.cc/v2/
 ```
 
 
@@ -131,5 +131,4 @@ Since such requests require authentication, a response such as the following sho
 ```
 
 [AWS recommends]: https://docs.aws.amazon.com/ElasticLoadBalancing/latest/DeveloperGuide/using-domain-names-with-elb.html
-[xip]: http://xip.io/
 [cloud dns]: https://cloud.google.com/dns/docs

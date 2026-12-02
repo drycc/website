@@ -38,9 +38,9 @@ LoadBalancer Ingress:	a493e4e58ea0511e5bb390686bc85da3-1558404688.us-west-2.elb.
 
 在某些平台（例如 Minikube）上，提供负载均衡器不是一件容易或实际的事情。在这些情况下，可以直接识别托管路由器 pod 的 Kubernetes 节点的公共 IP，并使用该信息来配置本地 `/etc/hosts` 文件。
 
-因为通配符条目在本地 `/etc/hosts` 文件中不起作用，使用此策略可能导致频繁编辑该文件，为添加到该集群的每个应用程序添加集群的完全限定子域。因此，更可行的选项可能是利用 [xip.io][xip] 服务。
+因为通配符条目在本地 `/etc/hosts` 文件中不起作用，使用此策略可能导致频繁编辑该文件，为添加到该集群的每个应用程序添加集群的完全限定子域。因此，更可行的选项可能是利用 Drycc 自行提供的 `ip.drycc.cc` 通配符 DNS 服务。
 
-一般来说，对于任何 IP `a.b.c.d`，完全限定域名 `any-subdomain.a.b.c.d.xip.io` 将解析为 IP `a.b.c.d`。这可能非常有用。
+一般来说，对于任何 IP `a.b.c.d`，完全限定域名 `any-subdomain.a.b.c.d.ip.drycc.cc` 将解析为 IP `a.b.c.d`。这可能非常有用。
 
 首先，使用 `kubectl` 查找托管路由器实例的节点：
 
@@ -50,7 +50,7 @@ Node:       ip-10-0-0-199.us-west-2.compute.internal/10.0.0.199
 Node:       ip-10-0-0-198.us-west-2.compute.internal/10.0.0.198
 ```
 
-该命令将显示每个路由器 pod 的信息。对于每个，`Node` 字段中显示节点名称和 IP。如果这些字段中出现的 IP 是公共的，则可以使用其中任何一个来配置您的本地 `/etc/hosts` 文件，或与 [xip.io][xip] 一起使用。如果显示的 IP 不是公共的，则可能需要进一步调查。
+该命令将显示每个路由器 pod 的信息。对于每个，`Node` 字段中显示节点名称和 IP。如果这些字段中出现的 IP 是公共的，则可以使用其中任何一个来配置您的本地 `/etc/hosts` 文件，或与 `ip.drycc.cc` 一起使用。如果显示的 IP 不是公共的，则可能需要进一步调查。
 
 您可以使用 `kubectl` 列出节点的 IP 地址：
 
@@ -61,7 +61,7 @@ Addresses:	10.0.0.199,10.0.0.199,54.218.85.175
 # ...
 ```
 
-在这里，`Addresses` 字段列出了节点的所有 IP。如果其中任何一个是公共的，则可以再次使用它们来配置您的本地 `/etc/hosts` 文件，或与 [xip.io][xip] 一起使用。
+在这里，`Addresses` 字段列出了节点的所有 IP。如果其中任何一个是公共的，则可以再次使用它们来配置您的本地 `/etc/hosts` 文件，或与 `ip.drycc.cc` 一起使用。
 
 ## 教程：使用 [Google Cloud DNS][cloud dns] 配置 DNS
 
@@ -119,7 +119,7 @@ curl http://drycc.example.com/v2/
 或：
 
 ```
-curl http://drycc.54.218.85.175.xip.io/v2/
+curl http://drycc.54.218.85.175.ip.drycc.cc/v2/
 ```
 
 
@@ -130,5 +130,4 @@ curl http://drycc.54.218.85.175.xip.io/v2/
 ```
 
 [AWS recommends]: https://docs.aws.amazon.com/ElasticLoadBalancing/latest/DeveloperGuide/using-domain-names-with-elb.html
-[xip]: http://xip.io/
 [cloud dns]: https://cloud.google.com/dns/docs
