@@ -19,19 +19,12 @@ For example, content management systems like WordPress and Drupal that persist d
 Install the client and register before deploying applications. See [client installation][install client] and [user registration](../users/registration.md).
 {{% /alert %}}
 
-Authenticate against the Drycc [Controller][] using the URL provided by your administrator:
+Authenticate against the Drycc [Controller][] using the URL provided by your administrator. Complete the sign-in in the browser window that opens; the CLI waits for authorization before writing the client configuration.
 
 ```
 $ drycc login http://drycc.example.com
 Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
 Waiting for login... .o.Logged in as admin
-Configuration file written to /root/.drycc/client.json
-```
-
-Alternatively, log in with username and password:
-
-```
-$ drycc login http://drycc.example.com --username=demo --password=demo
 Configuration file written to /root/.drycc/client.json
 ```
 

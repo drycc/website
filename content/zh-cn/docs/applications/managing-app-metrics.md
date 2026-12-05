@@ -7,18 +7,22 @@ weight: 6
 
 ## 创建认证令牌
 
-使用 drycc 客户端创建认证令牌。
+使用 drycc 客户端创建认证令牌。确认后，在打开的浏览器窗口中完成授权：
 
 ```
-# drycc tokens add prometheus --password admin --username admin
+$ drycc tokens add prometheus
  !    WARNING: Make sure to copy your token now.
  !    You won't be able to see it again, please confirm whether to continue.
  !    To proceed, type "yes" !
 
 > yes
-UUID                                  USERNAME    TOKEN
-58176cf1-37a8-4c52-9b27-4c7a47269dfb  admin       1F2c7A802aF640fd9F31dD846AdDf56BcMsay
+Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
+Waiting for login...
+USERNAME    TOKEN
+admin       1F2c7A802aF640fd9F31dD846AdDf56BcMsay
 ```
+
+令牌仅显示一次，请立即复制并安全保存。在下面的 Prometheus 配置中，将令牌的原始值直接用作 `credentials`；`type: Token` 会提供认证方案。
 
 ## 为 prometheus 添加抓取配置
 
