@@ -25,7 +25,7 @@ weight: 1
 
 影响路线图的主要决定在每个月的第一个星期四的发布规划会议上讨论，与 [发布计划][] 保持一致。
 
-发布规划会议对公众开放，通过 [Drycc #community Slack 频道](https://slack.drycc.cc) 协调访问。
+发布规划会议对公众开放，通过 Drycc 社区的 [GitHub Discussions](https://github.com/orgs/drycc/discussions) 协调访问。
 过去会议的笔记如下，以及整个会议在 YouTube 上的录像链接。
 
 ## 致谢

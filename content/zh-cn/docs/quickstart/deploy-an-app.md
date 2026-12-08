@@ -100,4 +100,4 @@ Drycc Workflow 可以做更多事情，试试 CLI：
     * [drycc/python-getting-started](https://github.com/drycc/python-getting-started)
     * [drycc/php-getting-started](https://github.com/drycc/php-getting-started)
 * 阅读关于使用应用程序 [Buildpacks](../applications/using-buildpacks.md) 或 [Dockerfiles](../applications/using-dockerfiles.md)
-* 加入我们的 [#community slack channel](https://drycc.slack.com/) 并与团队见面！
+* 加入我们的 [GitHub Discussions](https://github.com/orgs/drycc/discussions) 并与团队见面！

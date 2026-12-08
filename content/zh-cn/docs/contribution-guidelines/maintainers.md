@@ -36,7 +36,7 @@ Gabriel Monroy ([@gabrtv](https://github.com/gabrtv))，作为 Drycc 项目的�
 * 对 GitHub 问题进行分类和响应，并审查拉取请求
 * 帮助塑造 Drycc 路线图并领导实现路线图里程碑的努力
 * 积极参与功能开发和 bug 修复
-* 在 [Drycc #community Slack 频道](https://slack.drycc.cc) 中回答问题并帮助用户
+* 在 [GitHub Discussions](https://github.com/orgs/drycc/discussions) 中回答问题并帮助用户
 
 当前核心维护者的列表可以在[这里](https://github.com/orgs/drycc/teams/core-maintainers)看到。
 
@@ -59,7 +59,7 @@ Drycc 项目如果没有其社区就不会是今天的样子。项目的许多�
 通常，潜在的贡献维护者由 Drycc 核心维护者基于以下标准部分选择：
 
 * 在一段时间内（通常是几个月）对项目的持续贡献
-* 愿意在 GitHub 和 [Drycc #community Slack 频道](https://slack.drycc.cc) 上帮助 Drycc 用户
+* 愿意在 GitHub 和 [GitHub Discussions](https://github.com/orgs/drycc/discussions) 上帮助 Drycc 用户
 * 友好的态度 :)
 
 Drycc 核心维护者必须一致同意，才能邀请社区成员加入作为贡献维护者，尽管在许多情况下，候选人已经在贡献维护者的能力范围内行事一段时间，并已在问题、拉取请求等方面被咨询。

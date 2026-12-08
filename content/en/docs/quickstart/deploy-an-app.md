@@ -101,4 +101,4 @@ For more information, please check [Users and SSH Keys](../users/ssh-keys/) and 
     * [drycc/python-getting-started](https://github.com/drycc/python-getting-started)
     * [drycc/php-getting-started](https://github.com/drycc/php-getting-started)
 * Read about using application [Buildpacks](../applications/using-buildpacks.md) or [Dockerfiles](../applications/using-dockerfiles.md)
-* Join our [#community slack channel](https://drycc.slack.com/) and meet the team!
+* Join our [GitHub Discussions](https://github.com/orgs/drycc/discussions) and meet the team!

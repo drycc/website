@@ -25,7 +25,7 @@ The Roadmap gets delivered progressively via the [Release Schedule][].  Releases
 
 Major decisions affecting the Roadmap are discussed during Release Planning Meetings on the first Thursday of each month, aligned with the [Release Schedule][].
 
-Release Planning Meetings are open to the public with access coordinated via the [Drycc #community Slack channel](https://slack.drycc.cc).
+Release Planning Meetings are open to the public with access coordinated via the Drycc community on [GitHub Discussions](https://github.com/orgs/drycc/discussions).
 Notes from past meetings are below, along with links to a recording of the entire meeting on YouTube.
 
 ## Credits

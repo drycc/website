@@ -29,9 +29,9 @@ agent environment variables issuing the `eval "$(ssh-agent)"` command before.
 ## Other Issues
 
 Running into something not detailed here? Please [open an issue][issue] or hop into
-[#community on Slack][slack] for help!
+[GitHub Discussions][discussions] for help!
 
 [kubectl]: kubectl.md
 [issue]: https://github.com/drycc/workflow/issues/new
-[slack]: http://slack.drycc.cc/
+[discussions]: https://github.com/orgs/drycc/discussions
 [troubleshooting-app]: applications.md

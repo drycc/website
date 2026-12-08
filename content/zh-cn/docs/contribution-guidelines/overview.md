@@ -9,9 +9,9 @@ weight: 1
 
 发现 bug？想要新功能？对维护者有请求？在适用的仓库中打开 GitHub issue，我们将开始对话。
 
-我们的官方支持渠道是 [Drycc #community Slack 频道][slack]。
+我们的官方支持渠道是 [GitHub Discussions][discussions]。
 
-不知道某个问题适用于哪个仓库？在 [workflow][] 中打开 issue，或在 [Drycc #community Slack 频道][slack] 中与维护者聊天，我们会确保将其放到正确的位置。
+不知道某个问题适用于哪个仓库？在 [workflow][] 中打开 issue，或在 [GitHub Discussions][discussions] 中与维护者聊天，我们会确保将其放到正确的位置。
 
 此外，请查看[故障排除][]文档以了解常见问题。
 
@@ -23,7 +23,7 @@ weight: 1
 
 ## 贡献代码
 
-我们一直在寻求帮助改进核心平台、其他工作负载、工具和测试覆盖率。有兴趣贡献代码？让我们在 [Drycc #community Slack 频道][slack] 中聊天。请务必查看标记为 [easy fix][] 或 [help wanted][] 的 issue。
+我们一直在寻求帮助改进核心平台、其他工作负载、工具和测试覆盖率。有兴趣贡献代码？让我们在 [GitHub Discussions][discussions] 中聊天。请务必查看标记为 [easy fix][] 或 [help wanted][] 的 issue。
 
 当您准备开始编写代码时，请查看[设计文档][dd]并设置您的[开发环境][dev-environment]。
 
@@ -35,7 +35,7 @@ weight: 1
 
 ## 分享您的经验
 
-在我们的用户邮件列表或实时在 [Drycc #community Slack 频道](https://slack.drycc.cc)中与社区互动，您可以随时与其他 Drycc Workflow 用户聊天。
+在我们的用户邮件列表或实时在 [GitHub Discussions](https://github.com/orgs/drycc/discussions)中与社区互动，您可以随时与其他 Drycc Workflow 用户聊天。
 
 [workflow]: https://github.com/drycc/workflow
 [dd]: design-documents.md
@@ -45,4 +45,4 @@ weight: 1
 [help wanted]: https://github.com/pulls?utf8=%E2%9C%93&q=user%3Adrycc+label%3A%22help+wanted%22+is%3Aopen
 [troubleshooting]: ../troubleshooting/index.md
 [issues]: https://github.com/pulls?utf8=%E2%9C%93&q=user%3Adrycc+user%3Ahelm
-[slack]: https://slack.drycc.cc
+[discussions]: https://github.com/orgs/drycc/discussions

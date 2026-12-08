@@ -182,7 +182,7 @@ params:
     # End user relevant links. These will show up on left side of footer and in the community page if you have one.
     user:
       - name: "Forum"
-        url: "https://community.drycc.cc/"
+        url: "https://github.com/orgs/drycc/discussions"
         icon: "fa fa-comments"
         desc: "Join the discussion and ask questions in our community forum!"
       - name: "YouTube"

@@ -22,9 +22,9 @@ weight: 1
 
 ## 其他问题
 
-遇到这里没有详细说明的问题？请[打开一个 issue][issue] 或加入 [Slack 上的 #community][slack] 获取帮助！
+遇到这里没有详细说明的问题？请[打开一个 issue][issue] 或加入 [GitHub Discussions][discussions] 获取帮助！
 
 [kubectl]: kubectl.md
 [issue]: https://github.com/drycc/workflow/issues/new
-[slack]: http://slack.drycc.cc/
+[discussions]: https://github.com/orgs/drycc/discussions
 [troubleshooting-app]: applications.md

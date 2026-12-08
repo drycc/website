@@ -36,7 +36,7 @@ The duties of a core maintainer include:
 * Classify and respond to GitHub issues and review pull requests
 * Help to shape the Drycc roadmap and lead efforts to accomplish roadmap milestones
 * Participate actively in feature development and bug fixing
-* Answer questions and help users in the [Drycc #community Slack channel](https://slack.drycc.cc)
+* Answer questions and help users in the Drycc community on [GitHub Discussions](https://github.com/orgs/drycc/discussions)
 
 The current list of core maintainers can be seen [here](https://github.com/orgs/drycc/teams/core-maintainers).
 
@@ -59,7 +59,7 @@ The contributing maintainers group was created in part so that exceptional membe
 Generally, potential contributing maintainers are selected by the Drycc core maintainers based in part on the following criteria:
 
 * Sustained contributions to the project over a period of time (usually months)
-* A willingness to help Drycc users on GitHub and in the [Drycc #community Slack channel](https://slack.drycc.cc)
+* A willingness to help Drycc users on GitHub and in the Drycc community on [GitHub Discussions](https://github.com/orgs/drycc/discussions)
 * A friendly attitude :)
 
 The Drycc core maintainers must unanimously agree before inviting a community member to join as a contributing maintainer, although in many cases the candidate has already been acting in the capacity of a contributing maintainer for some time, and has been consulted on issues, pull requests, etc.
