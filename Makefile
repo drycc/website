@@ -1,4 +1,4 @@
-# If DRYCC_REGISTRY is not set, try to populate it from legacy DEV_REGISTRY
+# DRYCC_REGISTRY defaults to the CI-injected DEV_REGISTRY when not set.
 DRYCC_REGISTRY ?= $(DEV_REGISTRY)
 IMAGE_PREFIX ?= drycc
 COMPONENT ?= website
@@ -13,7 +13,7 @@ check-podman:
 	fi
 
 build-image: check-podman
-	podman build -t ${IMAGE} .
+	podman build --build-arg DEV_REGISTRY=${DEV_REGISTRY} -t ${IMAGE} .
 
 build: check-podman build-image
 	podman run --rm -w /root/go/src/website -v $(shell pwd):/root/go/src/website ${IMAGE}

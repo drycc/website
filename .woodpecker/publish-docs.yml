@@ -16,6 +16,8 @@ steps:
       echo $(echo $download_url | sed s#https://github.com#https://drycc-mirrors.drycc.cc#g) >> workflow-cli.txt
     done
   environment:
+    DEV_REGISTRY:
+      from_secret: dev_registry
     DRYCC_REGISTRY:
       from_secret: drycc_registry
   when:

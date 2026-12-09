@@ -1,4 +1,5 @@
-FROM registry.drycc.cc/drycc/go-dev
+ARG DEV_REGISTRY
+FROM ${DEV_REGISTRY}/drycc/go-dev
 
 ENV HUGO_REPO=https://github.com/gohugoio/hugo \
   NODE_VERSION=22 \
