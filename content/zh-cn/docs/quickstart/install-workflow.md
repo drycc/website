@@ -195,7 +195,7 @@ CONTAINERD_RUNTIMES                                      | 要安装的 containe
 KUBERNETES_SERVICE_HOST                                   | 设置为 kube-apiserver 前面的负载均衡器的 HOST
 KUBERNETES_SERVICE_PORT                                   | 设置为 kube-apiserver 前面的负载均衡器的 PORT
 METALLB_CONFIG_FILE                                       | metallb 配置文件路径，默认使用 layer 2 网络
-LONGHORN_CONFIG_FILE                                      | Longhorn 配置文件路径
+JUICEFS_CONFIG_FILE                                       | 自定义 JuiceFS manifest 文件路径（元数据集群、JuiceFS Secret、StorageClass）；未设置时，安装器会生成由平台 RustFS 对象存储支撑的默认 manifest
 INSTALL_DRYCC_MIRROR                                      | 指定加速镜像位置。目前仅支持 `cn`
 BUILDER_REPLICAS                                          | 要部署的构建器副本数
 CONTROLLER_API_REPLICAS                                   | 要部署的控制器 API 副本数
@@ -246,7 +246,9 @@ $ curl -sfL https://www.drycc.cc/install.sh | bash -s - install_helmbroker
 $ curl -sfL https://www.drycc.cc/install.sh | bash -s - upgrade
 ```
 
-如果未指定命令，脚本会执行完整安装：k3s 服务器、Helm、网络组件、Longhorn、Mountpoint、Drycc 和 Helmbroker。
+如果未指定命令，脚本会执行完整安装：k3s 服务器、Helm、网络组件、Drycc、JuiceFS 和 Helmbroker。
+
+应用的 `csi` 卷使用 `juicefs` StorageClass：一个共享 POSIX 文件系统，容量由对象存储后端统一承载（默认 RustFS 后端对应 `STORAGE_PERSISTENCE_SIZE`）。Ready 节点数少于三的集群上，元数据集群以单副本运行，不提供可用性保障。租户文件数量达到十亿级时，建议通过 `JUICEFS_CONFIG_FILE` 使用外部 S3 后端。
 
 由于安装脚本将安装 k3s，其他环境变量可以参考 k3s 安装 [环境变量](https://rancher.com/docs/k3s/latest/en/installation/install-options/)。
 
