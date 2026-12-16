@@ -191,6 +191,7 @@ When using this method to install Drycc, the following environment variables can
 | KUBERNETES_SERVICE_PORT | Set with the PORT of the loadbalancer that was in front of kube-apiserver |
 | METALLB_CONFIG_FILE | The metallb config file path, layer 2 network is used by default |
 | JUICEFS_CONFIG_FILE | Path to a custom JuiceFS manifest (metadata cluster, JuiceFS Secret, StorageClass). When unset, the installer generates the default manifest backed by the platform's RustFS object storage |
+| JUICEFS_BUCKET | Name of the RustFS bucket holding the JuiceFS file content. Defaults to `juicefs` |
 | INSTALL_DRYCC_MIRROR | Specify the accelerated mirror location. Currently, only `cn` is supported |
 | BUILDER_REPLICAS | Number of builder replicas to deploy |
 | CONTROLLER_API_REPLICAS | Number of controller api replicas to deploy |
@@ -243,7 +244,7 @@ $ curl -sfL https://www.drycc.cc/install.sh | bash -s - upgrade
 
 If no command is specified, the script performs a full install: k3s server, Helm, network components, Drycc, JuiceFS, and Helmbroker.
 
-Application `csi` volumes use the `juicefs` StorageClass: a shared POSIX filesystem whose capacity is pooled in the object storage backend (`STORAGE_PERSISTENCE_SIZE` on the default RustFS backend). On clusters with fewer than three Ready nodes the metadata cluster runs with single replicas and provides no availability. Tenant file populations in the billions should use an external S3 backend through `JUICEFS_CONFIG_FILE`.
+Application `csi` volumes use the `juicefs` StorageClass: a shared POSIX filesystem whose capacity is pooled in the object storage backend (`STORAGE_PERSISTENCE_SIZE` on the default RustFS backend). Installing JuiceFS requires Kubernetes 1.30 or later (the TiDB Operator v2 requirement). On clusters with fewer than three Ready nodes the metadata cluster runs with single replicas and provides no availability. Tenant file populations in the billions should use an external S3 backend through `JUICEFS_CONFIG_FILE`.
 
 Since the installation script will install k3s, other environment variables can refer to k3s installation [environment variables](https://rancher.com/docs/k3s/latest/en/installation/install-options/).
 
