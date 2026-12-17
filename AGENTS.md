@@ -1,8 +1,11 @@
 # Drycc Website — Agent Instructions
 
-> **When you change code patterns, conventions, or architecture, update this file
-> in the same commit.** AGENTS.md is the single source of truth for project
-> conventions — if it's stale, the next agent will follow wrong patterns.
+> Component of the Drycc Workflow platform. `../workflow/AGENTS.md` defines
+> the platform-wide rules — Language, commit format, design and test
+> discipline, the Controller API contract, CI-injected build variables
+> (DEV_REGISTRY/CODENAME), and the integration architecture — and they
+> apply in full here. This file adds only the rules specific to this
+> repository; update it in the same commit that changes them.
 
 ## Project Overview
 
@@ -101,9 +104,11 @@ English (`content/en/`) and Chinese (`content/zh-cn/`) directories **must mirror
 
 ## Naming Convention: snake_case for API Fields
 
-**CLI commands and examples use `snake_case` for all Drycc API-related field names.** This matches the Controller API's `CamelCaseJSONField` output convention, which converts Django CamelCase model fields to snake_case JSON keys.
+API field naming follows the platform Controller API Contract (see
+`../workflow/AGENTS.md`); the notes below record only how that contract
+lands in the documentation pages.
 
-Examples of snake_case API field names used in docs:
+Snake_case field names used in the docs:
 
 - `liveness_probe`, `readiness_probe`, `startup_probe` (health check probes)
 - `http_get`, `exec`, `tcp_socket` (probe check types)
@@ -111,7 +116,7 @@ Examples of snake_case API field names used in docs:
 - `backend_refs` (route backend references)
 - `common_name`, `last_login`, `is_superuser`, `date_joined` (API response fields)
 
-**K8s concept descriptions** in prose can reference native Kubernetes `camelCase` names (e.g., `imagePullPolicy`, `terminationGracePeriodSeconds`) when explaining how Drycc maps to underlying K8s resources. However, **CLI command examples and CLI output examples must use snake_case**.
+**K8s concept descriptions** in prose can reference native Kubernetes `camelCase` names (e.g., `imagePullPolicy`, `terminationGracePeriodSeconds`) when explaining how Drycc maps to underlying K8s resources. However, **CLI command examples and CLI output examples use snake_case**.
 
 Example — correct (snake_case in CLI context):
 
@@ -144,7 +149,12 @@ Enum values such as `HTTPRoute` and `PathPrefix` are values, not keys, so they s
 
 ### CLI Output Examples
 
-`info` output examples must mirror the real CLI output: `<domain> info` never prints `app` — the app comes from the command context (`--app` flag or client config), and `apply` ignores the field. Only writable fields plus genuinely read-only ones (e.g. `addresses`, `routable`) appear.
+Docs examples follow the platform CLI Output Fidelity rule (see
+`../workflow/AGENTS.md`) and mirror real CLI output. On the website,
+`<domain> info` examples never print `app` — the app comes from the command
+context (`--app` flag or client config), and `apply` ignores the field — and
+show only writable fields plus genuinely read-only ones (e.g. `addresses`,
+`routable`).
 
 ## Build and Preview
 
