@@ -127,7 +127,7 @@ $ curl -sfL https://www.drycc.cc/install.sh | bash -
 
 ```
 $ export CHANNEL=testing
-$ curl -sfL https://drycc-mirrors.drycc.cc/drycc/workflow/raw/refs/heads/main/install.sh | bash -
+$ curl -sfL https://mirrors.drycc.cc/drycc/workflow/raw/refs/heads/main/install.sh | bash -
 ```
 
 {{% alert title="Note" color="danger" %}}
