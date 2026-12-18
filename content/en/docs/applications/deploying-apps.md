@@ -22,8 +22,8 @@ Install the client and register before deploying applications. See [client insta
 Authenticate against the Drycc [Controller][] using the URL provided by your administrator. Complete the sign-in in the browser window that opens; the CLI waits for authorization before writing the client configuration.
 
 ```
-$ drycc login http://drycc.example.com
-Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
+$ drycc login https://drycc.example.com
+Opening browser to https://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
 Waiting for login... .o.Logged in as admin
 Configuration file written to /root/.drycc/client.json
 ```

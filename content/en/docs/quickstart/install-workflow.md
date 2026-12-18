@@ -106,16 +106,45 @@ $ export PLATFORM_DOMAIN=dryccdoman.com
 
 ## Install
 
-Before installation, please make sure whether your installation environment is on the public network. If it is an intranet environment and there is no public IP, you need to disable the automatic certificate.
+The platform always serves HTTPS. The default `CERTIFICATE_ISSUER=selfSigned`
+is intended for intranet or private-IP domains: browsers show a certificate
+warning and CLI logins need `--ssl-verify=false`. On a public domain, set
+`CERTIFICATE_ISSUER=acme` so cert-manager obtains a publicly trusted
+certificate through ACME.
 
 ```
-$ export CERT_MANAGER_ENABLED=false
+$ export CERTIFICATE_ISSUER=acme
 ```
+
+For a certificate from a traditional CA (for example GeoTrust or DigiCert),
+set `CERTIFICATE_ISSUER=external` and create the platform Secret before
+installing:
+
+```
+$ kubectl create namespace drycc --dry-run=client -o yaml | kubectl apply -f -
+$ kubectl -n drycc create secret tls drycc-tls \
+    --cert=fullchain.crt --key=private.key
+```
+
+`fullchain.crt` must contain the leaf certificate and its intermediates. The
+chart then renders no Issuer or Certificate. On renewal, replace the Secret and
+restart the Controller, Builder, and Grafana Pods so their CA bundle is
+rebuilt.
 
 Then you can use the installation script available at https://www.drycc.cc/install.sh to install Drycc as a service on systemd and openrc based systems.
 
 ```
 $ curl -sfL https://www.drycc.cc/install.sh | bash -
+```
+
+After installation, log in from your workstation. With the default
+self-signed certificate, accept the browser warning and pass
+`--ssl-verify=false`; with ACME or a publicly trusted external certificate,
+omit the flag.
+
+```
+$ drycc login https://drycc.<your-domain>                       # ACME
+$ drycc login https://drycc.<your-domain> --ssl-verify=false    # self-signed
 ```
 
 To install the beta version, please use the following script for installation.
@@ -182,7 +211,7 @@ When using this method to install Drycc, the following environment variables can
 | PLATFORM_DOMAIN | Required item, specify Drycc's domain name |
 | DRYCC_ADMIN_USERNAME | Required item, specify Drycc's admin username |
 | DRYCC_ADMIN_PASSWORD | Required item, specify Drycc's admin password |
-| CERT_MANAGER_ENABLED | Whether to use automatic certificate. It is `false` by default |
+| CERTIFICATE_ISSUER | Platform certificate issuer: `selfSigned` (default, private networks), `acme` (public domains), or `external` (operator-provided certificate in Secret `drycc-tls`) |
 | CHANNEL | By default, `stable` channel will be installed. You can also specify `testing` |
 | DRYCC_REGISTRY | Override the container image registry. Defaults to `registry.drycc.cc` |
 | GATEWAY_CLASS | The GatewayClass to use for installed ingress/gateway resources. Defaults to `istio` |

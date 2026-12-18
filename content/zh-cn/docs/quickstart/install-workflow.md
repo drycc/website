@@ -109,17 +109,33 @@ $ export PLATFORM_DOMAIN=dryccdoman.com
 
 ## 安装
 
-在安装之前，请确保您的安装环境是否是公网。
-如果是内网环境且没有公网 IP，您需要禁用自动证书。
+平台始终提供 HTTPS。默认的 `CERTIFICATE_ISSUER=selfSigned` 适用于内网或私网 IP 域名：浏览器会显示证书警告，CLI 登录需要 `--ssl-verify=false`。在公网域名上请设置 `CERTIFICATE_ISSUER=acme`，由 cert-manager 通过 ACME 申请公共信任的证书。
 
 ```
-$ export CERT_MANAGER_ENABLED=false
+$ export CERTIFICATE_ISSUER=acme
 ```
+
+使用传统 CA（例如 GeoTrust、DigiCert）签发的证书时，设置 `CERTIFICATE_ISSUER=external`，并在安装前创建平台 Secret：
+
+```
+$ kubectl create namespace drycc --dry-run=client -o yaml | kubectl apply -f -
+$ kubectl -n drycc create secret tls drycc-tls \
+    --cert=fullchain.crt --key=private.key
+```
+
+`fullchain.crt` 必须包含叶子证书和中间证书。此时 chart 不再渲染 Issuer 或 Certificate。续期时替换该 Secret，并重启 Controller、Builder、Grafana 的 Pod，让它们的 CA bundle 重新生成。
 
 然后您可以使用 https://www.drycc.cc/install.sh 上的安装脚本在基于 systemd 和 openrc 的系统上将 drycc 安装为服务。
 
 ```
 $ curl -sfL https://www.drycc.cc/install.sh | bash -
+```
+
+安装完成后，在工作站上登录。使用默认自签名证书时，请在浏览器中接受证书警告并加上 `--ssl-verify=false`；使用 ACME 或公共信任的 external 证书时去掉该参数。
+
+```
+$ drycc login https://drycc.<your-domain>                       # ACME
+$ drycc login https://drycc.<your-domain> --ssl-verify=false    # self-signed
 ```
 
 如果需要安装测试版，请使用如下脚本安装。
@@ -187,7 +203,7 @@ $ curl -sfL https://www.drycc.cc/install.sh | bash -s - install_k3s_agent
 PLATFORM_DOMAIN                                           | 必需项，指定 drycc 的域名
 DRYCC_ADMIN_USERNAME                                      | 必需项，指定 drycc 的管理员用户名
 DRYCC_ADMIN_PASSWORD                                      | 必需项，指定 drycc 的管理员密码
-CERT_MANAGER_ENABLED                                      | 是否使用自动证书。默认是 `false`
+CERTIFICATE_ISSUER                                        | 平台证书签发方式：`selfSigned`（默认，适用于内网）、`acme`（适用于公网域名）或 `external`（使用 Secret `drycc-tls` 中的操作者证书）
 CHANNEL                                                   | 默认安装 `stable` 通道。您也可以指定 `testing`
 DRYCC_REGISTRY                                            | 覆盖容器镜像注册表。默认为 `registry.drycc.cc`
 GATEWAY_CLASS                                             | 为安装的入口/网关资源指定 GatewayClass。默认为 `istio`

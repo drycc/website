@@ -113,13 +113,13 @@ Addresses:	10.0.0.199,10.0.0.199,54.218.85.175
 要测试流量是否到达其预期目的地，可以像这样向 Drycc 控制器发送请求（不要忘记尾随斜杠！）：
 
 ```
-curl http://drycc.example.com/v2/
+curl https://drycc.example.com/v2/
 ```
 
 或：
 
 ```
-curl http://drycc.54.218.85.175.ip.drycc.cc/v2/
+curl https://drycc.54.218.85.175.ip.drycc.cc/v2/
 ```
 
 

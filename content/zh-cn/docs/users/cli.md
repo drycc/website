@@ -79,16 +79,18 @@ CLI 从默认的 `client` 配置文件读取，该文件位于您工作站上的
 1. json 配置文件的路径。
 2. 配置文件名称。如果您将配置文件设置为仅名称，它将与默认配置文件一起保存，在 `$HOME/.drycc/<name>.json` 中。
 
+如果平台使用默认的自签名证书，请加上 `--ssl-verify=false` 并在浏览器中接受证书警告。使用 ACME 或公共信任的 external 证书的集群不需要这两个操作。
+
 示例：
 
     $ DRYCC_PROFILE=production drycc login drycc.production.com
     ...
-    Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
+    Opening browser to https://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
     Waiting for login... .o.Logged in as drycc
     Configuration saved to /home/testuser/.drycc/production.json
     $ DRYCC_PROFILE=~/config.json drycc login drycc.example.com
     ...
-    Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
+    Opening browser to https://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
     Waiting for login... .o.Logged in as drycc
     Configuration saved to /home/testuser/config.json
 

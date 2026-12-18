@@ -81,7 +81,7 @@ Start the WebDAV service:
 $ drycc volumes serve myvolume
 Starting WebDAV file access service o..
 
-Endpoint:    http://drycc.example.com/v2/apps/demo1/volumes/ss1/filer/webdav/
+Endpoint:    https://drycc.example.com/v2/apps/demo1/volumes/ss1/filer/webdav/
 Username:    gngqlaqvfeljwcimjjbxfcoqajpedtjh
 Password:    xhstamwcoavncidkfxmvxefuiikwkgmc
 

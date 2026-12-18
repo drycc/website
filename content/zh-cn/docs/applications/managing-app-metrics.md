@@ -16,7 +16,7 @@ $ drycc tokens add prometheus
  !    To proceed, type "yes" !
 
 > yes
-Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
+Opening browser to https://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
 Waiting for login...
 USERNAME    TOKEN
 admin       1F2c7A802aF640fd9F31dD846AdDf56BcMsay

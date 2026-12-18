@@ -85,16 +85,20 @@ There are two ways to set the `$DRYCC_PROFILE` option.
 2. Profile name. If you set profile to just a name, it will be saved alongside the default profile,
    in `$HOME/.drycc/<name>.json`.
 
+If the platform uses the default self-signed certificate, add
+`--ssl-verify=false` and accept the browser certificate warning. Clusters
+using ACME or a publicly trusted external certificate need neither.
+
 Examples:
 
     $ DRYCC_PROFILE=production drycc login drycc.production.com
     ...
-    Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
+    Opening browser to https://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
     Waiting for login... .o.Logged in as drycc
     Configuration saved to /home/testuser/.drycc/production.json
     $ DRYCC_PROFILE=~/config.json drycc login drycc.example.com
     ...
-    Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
+    Opening browser to https://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
     Waiting for login... .o.Logged in as drycc
     Configuration saved to /home/testuser/config.json
 

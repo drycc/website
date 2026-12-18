@@ -24,8 +24,8 @@ Drycc Workflow 可以部署任何可以在容器中运行的应用程序或服�
 在部署应用程序之前，用户必须首先使用 Drycc 管理员提供的 URL 对 Drycc [控制器][] 进行身份验证。在打开的浏览器窗口中完成登录；CLI 会等待授权完成，然后写入客户端配置。
 
 ```
-$ drycc login http://drycc.example.com
-Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
+$ drycc login https://drycc.example.com
+Opening browser to https://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
 Waiting for login... .o.Logged in as admin
 Configuration file written to /root/.drycc/client.json
 ```

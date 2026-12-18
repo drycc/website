@@ -16,8 +16,8 @@ Workflow 使用 passport 组件创建和授权用户。
 如果您已经有账户，使用 `drycc login` 对 Drycc Workflow API 进行身份验证。在打开的浏览器窗口中完成登录；CLI 会等待授权完成，然后写入客户端配置。
 
 ```
-$ drycc login http://drycc.example.com
-Opening browser to http://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
+$ drycc login https://drycc.example.com
+Opening browser to https://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
 Waiting for login... .o.Logged in as admin
 Configuration file written to /root/.drycc/client.json
 ```

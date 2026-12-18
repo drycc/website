@@ -114,13 +114,13 @@ To test that traffic reaches its intended destination, a request can be
 sent to the Drycc controller like so (do not forget the trailing slash!):
 
 ```
-curl http://drycc.example.com/v2/
+curl https://drycc.example.com/v2/
 ```
 
 Or:
 
 ```
-curl http://drycc.54.218.85.175.ip.drycc.cc/v2/
+curl https://drycc.54.218.85.175.ip.drycc.cc/v2/
 ```
 
 
