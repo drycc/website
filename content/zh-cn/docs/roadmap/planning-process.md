@@ -38,3 +38,9 @@ weight: 1
 [event]: https://goo.gl/q27Jyh
 [Maintainers]: ../contributing/maintainers.md
 [Release Schedule]: releases.md
+
+[发布计划]: releases.md
+
+[社区]: ../community/_index.md
+
+[维护者]: ../contribution-guidelines/maintainers.md

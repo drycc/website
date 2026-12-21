@@ -91,7 +91,7 @@ Deploy your application using `git push drycc master`:
     To ssh://git@drycc.staging-2.drycc.cc:2222/skiing-keypunch.git
      * [new branch]      master -> master
 
-    $ curl -s http://skiing-keypunch.example.com
+    $ curl -sk https://skiing-keypunch.example.com
     Powered by Drycc
     Release v2 on skiing-keypunch-v2-web-02zb9
 
@@ -106,7 +106,7 @@ Drycc includes these buildpacks for convenience:
 
 * [Go Buildpack][]
 * [Java Buildpack][]
-* [Node.js Buildpack][]
+* [Nodejs Buildpack][]
 * [PHP Buildpack][]
 * [Python Buildpack][]
 * [Ruby Buildpack][]
@@ -114,37 +114,29 @@ Drycc includes these buildpacks for convenience:
 
 Drycc runs the `bin/detect` script from each buildpack to match your code.
 
-{{% alert title="Note" color="info" %}}
-The [Scala Buildpack][] requires at least 512MB of free memory for the Scala Build Tool.
-{{% /alert %}}
+## Using a Custom Builder
 
-## Using a Custom Buildpack
+The platform builder is the default. To use a different CNB builder image, declare it in a `project.toml` in the application root:
 
-Use a custom buildpack by creating a `.pack-builder` file in your project root:
+```toml
+[build]
+builder = "registry.example.com/custom/buildpacks:latest"
+```
 
-    $ tee .pack-builder << EOF
-    registry.drycc.cc/drycc/buildpacks:bookworm
-    EOF
+The `[io.buildpacks] builder = "..."` form is also accepted. The builder reference must be a single image name. A workspace `.pack-builder` file is ignored and never read.
 
-The custom buildpack will be used on your next `git push`.
+External buildpack declarations in `project.toml` (`build.buildpacks`) are rejected before pack runs; the selected builder image defines the available buildpacks.
 
 ## Using Private Repositories
 
-Pull code from private repositories by setting the `SSH_KEY` environment variable to a private key with access. Use either a file path or raw key material:
+Buildpacks that fetch dependencies from private repositories can use the `SSH_KEY` environment variable. Set it to a private key with access, either as a file path or as raw key material:
 
     $ drycc config set SSH_KEY=/home/user/.ssh/id_rsa
     $ drycc config set SSH_KEY="""-----BEGIN RSA PRIVATE KEY-----
     (...)
     -----END RSA PRIVATE KEY-----"""
 
-For example, use a custom buildpack from a private GitHub URL by adding an SSH public key to your [GitHub settings][], then set `SSH_KEY` to the corresponding private key and configure `.pack-builder`:
-
-    $ tee .pack-builder << EOF
-    registry.drycc.cc/drycc/buildpacks:bookworm
-    EOF
-    $ git add .pack-builder
-    $ git commit -m "chore(buildpack): modify the pack_builder"
-    $ git push drycc master
+The key is mounted into the build environment; it does not override the builder image.
 
 ## Builder Selection
 

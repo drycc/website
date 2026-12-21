@@ -6,7 +6,7 @@ weight: 4
 
 ## 确定您的主机和主机名值
 
-Drycc Workflow 需要一个通配符 DNS 记录来动态映射应用名称到路由器。
+Drycc Workflow 需要一个通配符 DNS 记录来动态映射应用名称到平台网关。
 
 用户应该已经设置了 DNS 指向他们的已知主机。`$hostname` 值可以通过在 `global.platformDomain` 中设置的值前加上 `drycc.` 来计算。
 
@@ -34,14 +34,14 @@ Creating Application... done, created proper-barbecue
 If you want to add a git remote for this app later, use `drycc git remote -a proper-barbecue`
 ```
 
-我们的应用程序已创建并命名为 `proper-barbecue`。与 `drycc` 主机名一样，任何到 `proper-barbecue` 的 HTTP 流量将由边缘路由器自动路由到您的应用程序 pod。
+我们的应用程序已创建并命名为 `proper-barbecue`。与 `drycc` 主机名一样，任何到 `proper-barbecue` 的 HTTPS 流量会由平台网关自动路由到您的应用程序 pod。
 
 让我们使用 CLI 告诉平台部署应用程序，然后使用 curl 向应用发送请求：
 
 ```
 $ drycc pull drycc/example-go -a proper-barbecue
 Creating build... done
-$ curl http://proper-barbecue.$hostname
+$ curl -k https://proper-barbecue.$hostname
 Powered by Drycc
 ```
 
@@ -49,7 +49,7 @@ Powered by Drycc
 如果您看到 404 错误，请确保使用 `-a <appname>` 指定了您的应用程序名称！
 {{% /alert %}}
 
-Workflow 的边缘路由器知道所有关于应用程序名称的信息，并自动将流量发送到正确的应用程序。路由器将 `proper-barbecue.example.drycc.com` 的流量发送到您的应用，就像 `drycc.example.drycc.com` 被发送到 Workflow API 服务一样。
+Workflow 的网关了解所有应用程序名称信息，并自动将流量发送到正确的应用。网关将 `proper-barbecue.example.drycc.com` 的流量发送到您的应用，就像 `drycc.example.drycc.com` 被发送到 Workflow API 服务一样。`-k` 参数用于接受默认的自签名平台证书；当平台使用 ACME 或公共信任证书时请省略该参数。
 
 ## 更改应用程序配置
 
@@ -65,7 +65,7 @@ Creating config... done
 验证我们的配置更改是否有效：
 
 ```
-$ curl http://proper-barbecue.example.drycc.com
+$ curl -k https://proper-barbecue.example.drycc.com
 Powered by Container Images + Kubernetes
 ```
 
@@ -93,8 +93,8 @@ Drycc Workflow 可以做更多事情，试试 CLI：
 有关更多信息，请查看 [用户和 SSH 密钥](../users/ssh-keys/) 和 [故障排除 Workflow](../troubleshooting/)。
 {{% /alert %}}
 
-* 使用 `drycc rollback -a proper-barbecue` 回滚到以前的发布。
-* 使用Drycc Grafana查看应用程序日志。
+* 使用 `drycc releases rollback -a proper-barbecue` 回滚到以前的发布。
+* 使用 `drycc logs <pod>` 查看应用日志，或在 Grafana 中搜索日志。
 * 尝试我们的其他示例应用程序，如：
     * [drycc/ruby-getting-started](https://github.com/drycc/ruby-getting-started)
     * [drycc/python-getting-started](https://github.com/drycc/python-getting-started)

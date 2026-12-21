@@ -24,12 +24,12 @@ Drycc Workflow currently supports:
 
 ## Configuration
 
-  1. If you haven't already fetched the values file, do so with `helm inspect values drycc/workflow > values.yaml`
+  1. If you haven't already fetched the values file, do so with `helm show values oci://registry.drycc.cc/drycc/charts/workflow > values.yaml`
   1. Update registry location details by modifying the values file:
     * Update the `registry.enabled` parameter to reference the registry location you are using: `true`, `false`
     * Update the values in the section which corresponds to your registry location type.
 
-You are now ready to `helm install drycc oci://registry.drycc.cc/drycc/charts/workflow --namespace drycc -f values.yaml` using your desired registry.
+You are now ready to `helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow --namespace drycc -f values.yaml` using your desired registry.
 
 ## Examples
 Here we show how the relevant parts of the fetched `values.yaml` file might look after configuring for a particular off-cluster registry:

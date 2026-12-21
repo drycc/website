@@ -99,3 +99,5 @@ to external or third-party vendor services.
 [environment variables]: http://12factor.net/config
 [helm]: https://github.com/kubernetes/helm
 [release]: ../reference-guide/terms.md#release
+
+[Container]: ../reference-guide/terms.md#container

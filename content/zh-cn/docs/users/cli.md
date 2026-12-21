@@ -75,7 +75,9 @@ Drycc 客户端为每个命令提供了全面的文档。使用 `drycc help` 来
 
 ## Workspace commands
 
-Drycc 使用基于工作空间的协作。使用 `drycc help workspaces` 管理工作空间成员、邀请和角色：
+Drycc 使用基于工作空间的协作。使用 `drycc help workspaces` 管理工作空间成员、邀请和角色。角色、邀请和应用数量限制请参阅[工作空间与访问控制](workspaces.md)。
+
+
 
     $ drycc help workspaces
     Manage workspaces
@@ -95,6 +97,38 @@ Drycc 使用基于工作空间的协作。使用 `drycc help workspaces` 管理�
       update      Update a member's role and/or alerts in a workspace
 
     Use "drycc workspaces [command] --help" for more information about a command.
+
+## 命令参考
+
+命令按管理的资源分组。每个命令都支持 `--help`，大多数应用命令支持 `--app` / `-a`。
+
+| 分组 | 命令 | 文档 |
+|------|------|------|
+| 应用 | `apps`、`builds`、`releases`、`ps`、`pts`、`scale`、`git` | [部署应用](../applications/deploying-apps.md)、[管理应用进程](../applications/managing-app-processes.md) |
+| 配置 | `config`、`limits`、`labels`、`tags`、`timeouts`、`lifecycles`、`healthchecks`、`autodeploy`、`autorollback`、`autoscale` | [配置应用](../applications/managing-app-configuration.md)、[管理应用元数据和钩子](../applications/managing-app-metadata.md) |
+| 网络 | `domains`、`certs`、`tls`、`routing`、`gateways`、`services`、`routes` | [域名和路由](../applications/domains-and-routing.md)、[SSL 证书](../applications/ssl-certificates.md)、[管理应用网关](../applications/managing-app-gateway.md) |
+| 存储和服务 | `volumes`、`addons`、`registry` | [管理应用卷](../applications/managing-app-volumes.md)、[管理应用 addon](../applications/managing-app-resources.md) |
+| 协作 | `workspaces`、`tokens`、`keys` | [工作空间与访问控制](workspaces.md)、[SSH 密钥](ssh-keys.md) |
+
+## Token 命令
+
+API token 用于认证 Prometheus、CI 任务等非交互式客户端。创建 token：
+
+```
+$ drycc tokens add prometheus
+```
+
+token 值只显示一次，请立即复制。列出当前 Controller 可见的 token，并按 UUID 删除：
+
+```
+$ drycc tokens list
+UUID                                    OWNER    ALIAS        KEY    CREATE                 UPDATED
+34103c3b-077e-4e37-a9ad-29ba4324ad8b    admin    prometheus   ...    2025-01-10T09:00:00Z   2025-01-10T09:00:00Z
+
+$ drycc tokens remove 34103c3b-077e-4e37-a9ad-29ba4324ad8b
+```
+
+非交互式 CLI 会话可通过 `DRYCC_TOKEN` 和 `DRYCC_ENDPOINT` 使用 token。Prometheus 抓取示例请参阅[管理应用指标](../applications/managing-app-metrics.md)。
 
 ## 支持多个配置文件
 

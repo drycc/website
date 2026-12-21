@@ -46,3 +46,5 @@ weight: 1
 [troubleshooting]: ../troubleshooting/index.md
 [issues]: https://github.com/pulls?utf8=%E2%9C%93&q=user%3Adrycc+user%3Ahelm
 [discussions]: https://github.com/orgs/drycc/discussions
+
+[故障排除]: ../troubleshooting/index.md

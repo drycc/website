@@ -27,11 +27,11 @@ weight: 13
     $ drycc routing disable
     Disabling routing for finest-woodshed... done
 
-这将使应用程序无法通过 [路由器][] 访问，但应用程序仍然可以通过其 [Kubernetes 服务][service] 在内部访问。要重新启用路由：
+这将使应用程序无法通过[平台网关][gateway]访问，但应用程序仍然可以通过其 [Kubernetes 服务][service] 在内部访问。要重新启用路由：
 
     $ drycc routing enable
     Enabling routing for finest-woodshed... done
 
 
-[router]: ../understanding-workflow/components.md#router
+[gateway]: ../understanding-workflow/components.md#gateway
 [service]: ../reference-guide/terms.md#service

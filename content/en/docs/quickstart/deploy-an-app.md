@@ -6,7 +6,7 @@ weight: 4
 
 ## Determine Your Host and Hostname Values
 
-Drycc Workflow requires a wildcard DNS record to dynamically map application names to the router.
+Drycc Workflow requires a wildcard DNS record to dynamically map application names to the platform gateway.
 
 You should already have DNS set up pointing to your known host. The `$hostname` value can be calculated by prepending `drycc.` to the value set in `global.platformDomain`.
 
@@ -33,14 +33,14 @@ Creating Application... done, created proper-barbecue
 If you want to add a git remote for this app later, use `drycc git remote -a proper-barbecue`
 ```
 
-Our application has been created and named `proper-barbecue`. As with the `drycc` hostname, any HTTP traffic to `proper-barbecue` will be automatically routed to your application pods by the edge router.
+Our application has been created and named `proper-barbecue`. As with the `drycc` hostname, any HTTPS traffic to `proper-barbecue` is automatically routed to your application pods by the platform gateway.
 
 Let's use the CLI to tell the platform to deploy an application and then use curl to send a request to the app:
 
 ```
 $ drycc pull drycc/example-go -a proper-barbecue
 Creating build... done
-$ curl http://proper-barbecue.$hostname
+$ curl -k https://proper-barbecue.$hostname
 Powered by Drycc
 ```
 
@@ -48,7 +48,7 @@ Powered by Drycc
 If you see a 404 error, make sure you specified your application name with `-a <appname>`!
 {{% /alert %}}
 
-Workflow's edge router knows all about application names and automatically sends traffic to the right application. The router sends traffic for `proper-barbecue.example.drycc.com` to your app, just like `drycc.example.drycc.com` was sent to the Workflow API service.
+Workflow's gateway knows all about application names and automatically sends traffic to the right application. The gateway sends traffic for `proper-barbecue.example.drycc.com` to your app, just like `drycc.example.drycc.com` is sent to the Workflow API service. The `-k` flag accepts the default self-signed platform certificate; omit it when the platform uses ACME or a publicly trusted certificate.
 
 ## Change Application Configuration
 
@@ -64,7 +64,7 @@ Behind the scenes, Workflow creates a new release for your application and uses 
 Validate that our configuration change has worked:
 
 ```
-$ curl http://proper-barbecue.example.drycc.com
+$ curl -k https://proper-barbecue.example.drycc.com
 Powered by Container Images + Kubernetes
 ```
 
@@ -94,8 +94,8 @@ In order to have permission to push an app you must add an SSH key to your user 
 For more information, please check [Users and SSH Keys](../users/ssh-keys/) and [Troubleshooting Workflow](../troubleshooting/).
 {{% /alert %}}
 
-* Roll back to a previous release with `drycc rollback -a proper-barbecue`
-* See application logs with `drycc grafana`
+* Roll back to a previous release with `drycc releases rollback -a proper-barbecue`
+* See application logs with `drycc logs <pod>` or search them in Grafana
 * Try one of our other example applications like:
     * [drycc/ruby-getting-started](https://github.com/drycc/ruby-getting-started)
     * [drycc/python-getting-started](https://github.com/drycc/python-getting-started)

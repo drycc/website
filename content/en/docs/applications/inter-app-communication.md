@@ -5,7 +5,7 @@ description: Enable communication between Drycc applications using DNS service d
 weight: 11
 ---
 
-Multi-process applications often feature one public-facing process supported by background processes that handle scheduled tasks or queue processing. Implement this architecture on Drycc Workflow by enabling DNS-based communication between applications and hiding supporting processes from public access.
+Multi-process applications often feature one public-facing process supported by background processes that handle scheduled tasks or queue processing. Implement this architecture on Drycc Workflow by enabling DNS-based communication between applications and hiding supporting processes from public access with `drycc routing disable`.
 
 ## DNS Service Discovery
 

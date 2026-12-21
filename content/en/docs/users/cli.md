@@ -78,7 +78,9 @@ To get help on subcommands, use `drycc help [subcommand]`:
 
 ## Workspace commands
 
-Drycc uses workspace-based collaboration. Use `drycc help workspaces` to manage workspace membership, invitations, and roles:
+Drycc uses workspace-based collaboration. Use `drycc help workspaces` to manage workspace membership, invitations, and roles. See [Workspaces and Access](workspaces.md) for roles, invitations, and app limits.
+
+
 
     $ drycc help workspaces
     Manage workspaces
@@ -98,6 +100,38 @@ Drycc uses workspace-based collaboration. Use `drycc help workspaces` to manage 
       update      Update a member's role and/or alerts in a workspace
 
     Use "drycc workspaces [command] --help" for more information about a command.
+
+## Command reference
+
+Commands are grouped by the resource they manage. Every command accepts `--help`, and most application commands accept `--app` / `-a`.
+
+| Group | Commands | Documentation |
+|-------|----------|---------------|
+| Applications | `apps`, `builds`, `releases`, `ps`, `pts`, `scale`, `git` | [Deploying an Application](../applications/deploying-apps.md), [Managing App Processes](../applications/managing-app-processes.md) |
+| Configuration | `config`, `limits`, `labels`, `tags`, `timeouts`, `lifecycles`, `healthchecks`, `autodeploy`, `autorollback`, `autoscale` | [Configuring an Application](../applications/managing-app-configuration.md), [Managing App Metadata and Hooks](../applications/managing-app-metadata.md) |
+| Networking | `domains`, `certs`, `tls`, `routing`, `gateways`, `services`, `routes` | [Domains and Routing](../applications/domains-and-routing.md), [SSL Certificates](../applications/ssl-certificates.md), [Managing App Gateway](../applications/managing-app-gateway.md) |
+| Storage and services | `volumes`, `addons`, `registry` | [Managing App Volumes](../applications/managing-app-volumes.md), [Managing App Addons](../applications/managing-app-resources.md) |
+| Collaboration | `workspaces`, `tokens`, `keys` | [Workspaces and Access](workspaces.md), [SSH Keys](ssh-keys.md) |
+
+## Token commands
+
+API tokens authenticate non-interactive clients such as Prometheus and CI jobs. Create one with:
+
+```
+$ drycc tokens add prometheus
+```
+
+The token value is printed once; copy it immediately. List the tokens visible to the current Controller and remove one by alias:
+
+```
+$ drycc tokens list
+UUID                                    OWNER    ALIAS        KEY    CREATE                 UPDATED
+34103c3b-077e-4e37-a9ad-29ba4324ad8b    admin    prometheus   ...    2025-01-10T09:00:00Z   2025-01-10T09:00:00Z
+
+$ drycc tokens remove 34103c3b-077e-4e37-a9ad-29ba4324ad8b
+```
+
+Use the token with `DRYCC_TOKEN` and `DRYCC_ENDPOINT` for non-interactive CLI sessions. See [Managing App Metrics](../applications/managing-app-metrics.md) for a Prometheus scrape example.
 
 ## Support for Multiple Profiles
 

@@ -10,7 +10,7 @@ weight: 3
 我们努力使对 Drycc 组件进行黑客攻击变得简单。然而，必然有几个移动部件和一些设置要求。我们欢迎任何自动化或简化此过程的建议。
 
 {{% alert title="Note" color="info" %}}
-Drycc 团队正在积极致力于容器化 Go 和 Python 基础的开发环境，专门针对 Drycc 开发以最小化所需的设置。这项工作正在进行中。请参考 [drycc/router][router] 项目以获取完全容器化的开发环境的实际示例。
+Drycc 团队正在积极致力于容器化 Go 和 Python 基础的开发环境，专门针对 Drycc 开发以最小化所需的设置。这项工作正在进行中。请参考 [drycc/gateway][gateway] 项目以获取完全容器化的开发环境的实际示例。
 {{% /alert %}}
 
 如果您刚刚接触 Drycc 代码库，请寻找带有 [easy-fix][] 标签的 GitHub 问题。这些是更直接或低风险的问题，是熟悉 Drycc 的好方法。
@@ -113,7 +113,7 @@ Drycc 组件每个都包含一套全面的自动化测试，主要用 Go 编写�
 
 ### 运行用于开发的 Kubernetes 集群
 
-要在本地或其他地方运行 Kubernetes 集群以支持您的开发活动，请参考 Drycc 安装说明 [here](../quickstart/index.md)。
+要在本地或其他地方运行 Kubernetes 集群以支持您的开发活动，请参考 Drycc 安装说明 [here](../quickstart/overview.md)。
 
 ### 使用开发注册表
 
@@ -214,7 +214,7 @@ $ kubectl --namespace=drycc exec -it <pod 名称> -- python manage.py shell
 
 请阅读 [Submitting a Pull Request](submitting-a-pull-request.md)。它包含了在提议对任何 Drycc 组件进行更改时应该做的事情的清单。
 
-[router]: https://github.com/drycc/router
+[gateway]: https://github.com/drycc/gateway
 [easy-fix]: https://github.com/issues?q=user%3Adrycc+label%3Aeasy-fix+is%3Aopen
 [git]: https://git-scm.com/
 [glide]: https://github.com/Masterminds/glide

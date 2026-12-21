@@ -42,11 +42,11 @@ Drycc 发布符合 [语义版本控制][semantic version]，其中"公共 API"�
 一般来说，对用户可能合理链接、自定义或集成的任何内容的更改都应该是向后兼容的，否则需要主要发布。Drycc 用户可以确信升级到补丁或次要发布不会破坏任何东西。
 
 
-## 如何发布组件
+## 如何发布组件 {#how-to-release-a-component}
 
 大多数 Drycc 项目都是"组件"，它们产生容器镜像或二进制可执行文件作为交付成果。本节指导维护者创建组件发布。
 
-### 步骤 1：更新代码并运行发布工具
+### 步骤 1：更新代码并运行发布工具 {#step-1-update-code-and-run-the-release-tool}
 
 主要或次要发布应该在 master 分支上进行。补丁发布应该检出之前的发布标签并从 master 樱桃挑选特定提交。
 
@@ -113,7 +113,7 @@ $ helm fetch oci://registry.drycc.cc/drycc/charts/controller --version 1.0.0
 Verification: &{0xc4207ec870 sha256:026e766e918ff28d2a7041bc3d560d149ee7eb0cb84165c9d9d00a3045ff45c3 controller-v1.0.1.tgz}
 ```
 
-## 如何发布 Workflow
+## 如何发布 Workflow {#how-to-release-workflow}
 
 Drycc Workflow 将多个组件发布与 [Kubernetes Helm][] 图表交付成果集成在一起。本节指导维护者创建 Workflow 发布。
 
@@ -224,3 +224,7 @@ $ ./drycc version
 [dryccrel]: https://github.com/drycc/dryccrel
 [Kubernetes Helm]: https://github.com/kubernetes/helm
 [semantic version]: http://semver.org
+
+[持续交付]: https://en.wikipedia.org/wiki/Continuous_delivery
+
+[语义版本]: http://semver.org

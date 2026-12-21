@@ -52,3 +52,11 @@ $ make test
 [travis]: https://travis-ci.org/drycc
 [continuous integration]: http://en.wikipedia.org/wiki/Continuous_integration
 [dev-environment]: development-environment.md
+
+[单元测试]: http://en.wikipedia.org/wiki/Unit_testing
+
+[功能测试]: http://en.wikipedia.org/wiki/Functional_testing
+
+[集成测试]: http://en.wikipedia.org/wiki/Integration_testing
+
+[持续集成]: http://en.wikipedia.org/wiki/Continuous_integration

@@ -24,7 +24,7 @@ Setting a CNAME for a root domain can cause issues. An @ record as a CNAME redir
 
 ## Manage Routing
 
-Control application accessibility through the routing mesh using `drycc routing`:
+Control application accessibility through the platform gateway using `drycc routing`:
 
 Disable routing to make the application unreachable externally (but still accessible internally via Kubernetes Service):
 
@@ -36,5 +36,5 @@ Re-enable routing to restore external access:
     $ drycc routing enable
     Enabling routing for finest-woodshed... done
 
-[router]: ../understanding-workflow/components.md#router
+[gateway]: ../understanding-workflow/components.md#gateway
 [service]: ../reference-guide/terms.md#service

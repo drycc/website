@@ -1,108 +1,170 @@
 ---
-title: Specify Gateway
+title: Installing Gateway
 linkTitle: Installing Gateway
-description: Choose the gateway provider that best suits your needs and platform.
+description: Install Envoy Gateway, cert-manager, and the Workflow gateway resources needed to route traffic to Drycc applications.
 weight: 2
 ---
 
-## Install Drycc Workflow (Specify gateway)
+Drycc Workflow uses the Kubernetes [Gateway API][gateway-api] to expose the Controller, Builder, Passport, Grafana, storage consoles, and every application. The supported data plane is [Envoy Gateway][envoy-gateway], installed with a `GatewayClass` named `eg`.
 
-Now that Helm is installed and the repository has been added, install Workflow with a native gateway by running:
+The platform always serves HTTPS. The gateway chart creates `Gateway/drycc-gateway`, a `ListenerSet` for per-component hostnames, and a redirect from port 80 to port 443. `global.certificateIssuer` selects how the platform certificate is issued.
 
-```
-$ helm install drycc oci://registry.drycc.cc/drycc/charts/workflow \
-    --namespace drycc \
-    --set gateway.gatewayClass=istio \
-    --set controller.appGatewayClass=istio \
-    --set global.platformDomain=drycc.cc \
-    --set builder.service.type=LoadBalancer
-```
+## Recommended: Install Everything with the Script
 
-Of course, if you deploy it on a bare machine, you probably do not have a load balancer. You need to use NodePort:
+The Workflow installer deploys Cilium, MetalLB, Envoy Gateway, cert-manager, the `eg` GatewayClass, the platform, and JuiceFS in order:
 
 ```
-$ helm install drycc oci://registry.drycc.cc/drycc/charts/workflow \
-    --namespace drycc \
-    --set gateway.gatewayClass=istio \
-    --set controller.appGatewayClass=istio \
-    --set global.platformDomain=drycc.cc \
-    --set builder.service.type=NodePort \
-    --set builder.service.nodePort=32222
+$ export PLATFORM_DOMAIN=drycc.cc
+$ export CERTIFICATE_ISSUER=selfSigned
+$ curl -sfL https://www.drycc.cc/install.sh | bash -
 ```
 
-If you want to use a load balancer on a bare machine, you can look at [metallb](https://github.com/metallb/metallb)
+Relevant install variables:
 
-Where `global.platformDomain` is a **required** parameter that is traditionally not required for Workflow, as explained in the next section. In this example we are using `drycc.cc` for `$hostname`.
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `GATEWAY_CLASS` | `eg` | GatewayClass used by the platform gateway. |
+| `CONTROLLER_APP_GATEWAY_CLASS` | Value of `GATEWAY_CLASS` | GatewayClass used for per-application gateways. |
+| `CERTIFICATE_ISSUER` | `selfSigned` | `selfSigned`, `acme`, or `external`; see [System Requirements](system-requirements.md#cert-manager). |
+| `ENVOY_GATEWAY_VERSION` | `v1.10.0` | Envoy Gateway chart version. |
 
-Helm will install a variety of Kubernetes resources in the `drycc` namespace.
-Wait for the pods that Helm launched to be ready. Monitor their status by running:
-
-```
-$ kubectl --namespace=drycc get pods
-```
-
-You should also notice that several Kubernetes GatewayClasses have been installed on your cluster. You can view them by running:
+After installation, verify the gateway and its data plane:
 
 ```
 $ kubectl get gatewayclass
+NAME   CONTROLLER                                      ACCEPTED   AGE
+eg     gateway.envoyproxy.io/gatewayclass-controller   True       5m
+
+$ kubectl -n drycc get gateway
+NAME            CLASS   ADDRESS         PROGRAMMED   AGE
+drycc-gateway   eg      203.0.113.10    True         5m
+
+$ kubectl -n drycc get service drycc-envoy
+NAME          TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)                      AGE
+drycc-envoy   LoadBalancer   10.43.120.10    203.0.113.10    80:30180/TCP,443:30443/TCP   5m
 ```
 
-Depending on the order in which the Workflow components initialize, some pods may restart. This is common during the
-installation: if a component's dependencies are not yet available, that component will exit and Kubernetes will
-automatically restart it.
+`drycc-envoy` is the data-plane Service in each Gateway namespace (the platform namespace for platform hostnames, and each application namespace for application Gateways).
 
-Here, it can be seen that the controller, builder and registry all took a few loops waiting for storage before they were able to start:
+## Manual Helm Installation
 
-```
-$ kubectl --namespace=drycc get pods
-NAME                          READY     STATUS    RESTARTS   AGE
-drycc-builder-hy3xv            1/1       Running   5          5m
-drycc-controller-g3cu8         1/1       Running   5          5m
-drycc-controller-celery-cmxxn  3/3       Running   0          5m
-drycc-database-rad1o           1/1       Running   0          5m
-drycc-fluentbit-1v8uk          1/1       Running   0          5m
-drycc-fluentbit-esm60          1/1       Running   0          5m
-drycc-storage-4ww3t            1/1       Running   0          5m
-drycc-registry-asozo           1/1       Running   1          5m
-```
+If the cluster already provides the prerequisites, install them before the Workflow chart:
 
-## Install a Kubernetes Gateway
+### 1. Install Envoy Gateway
 
-Now that Workflow has been deployed with the `gatewayClass`, we will need a Kubernetes gateway in place to begin routing traffic.
-
-Here is an example of how to use [istio](https://istio.io/) as a gateway for Workflow. Of course, you are welcome to use any controller you wish.
+Envoy Gateway's CRD chart must be rendered and applied rather than installed as a release; the rendered Gateway API CRDs exceed the Helm release Secret size limit. The following mirrors the Workflow installer:
 
 ```
-$ helm repo add istio https://istio-release.storage.googleapis.com/charts
-$ helm repo update
-$ kubectl create namespace istio-system
-$ helm install istio-base istio/base -n istio-system
-$ helm install istiod istio/istiod -n istio-system --wait
-$ kubectl create namespace istio-ingress
-$ helm install istio-ingress istio/gateway -n istio-ingress --wait
+$ helm template envoy-gateway-crds oci://docker.io/envoyproxy/gateway-crds-helm \
+    --version v1.10.0 \
+    --set crds.gatewayAPI.enabled=true \
+    --set crds.gatewayAPI.channel=standard \
+    --set crds.envoyGateway.enabled=true \
+    | kubectl apply --server-side --force-conflicts -f -
+
+$ helm upgrade --install envoy-gateway oci://docker.io/envoyproxy/gateway-helm \
+    --version v1.10.0 \
+    --namespace envoy-gateway-system --create-namespace \
+    --set crds.enabled=false \
+    --set config.envoyGateway.provider.kubernetes.deploy.type=GatewayNamespace \
+    --wait
 ```
+
+Create the `EnvoyProxy` defaults and the `eg` GatewayClass. The `drycc-envoy` Service name is required because it is also the Controller's in-cluster backend:
+
+```
+$ kubectl apply --server-side -f - <<'EOF'
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: eg
+  namespace: envoy-gateway-system
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        replicas: 1
+        container:
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+      envoyService:
+        name: drycc-envoy
+        type: LoadBalancer
+  telemetry:
+    metrics:
+      enableRequestResponseSizesStats: true
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: eg
+    namespace: envoy-gateway-system
+EOF
+```
+
+### 2. Install cert-manager
+
+```
+$ helm upgrade --install cert-manager oci://registry.drycc.cc/charts/cert-manager \
+    --namespace cert-manager --create-namespace \
+    --set clusterResourceNamespace=drycc \
+    --set config.gatewayAPI.enabled=true \
+    --set crds.enabled=true --wait
+```
+
+Use your own cert-manager chart source if you do not use the Drycc mirror.
+
+### 3. Install Workflow
+
+```
+$ kubectl create namespace drycc
+$ helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow \
+    --namespace drycc \
+    --set global.platformDomain=drycc.cc \
+    --set global.certificateIssuer=selfSigned \
+    --set gateway.gatewayClass=eg \
+    --set controller.appGatewayClass=eg \
+    --set builder.service.type=LoadBalancer
+```
+
+For a bare-metal cluster without a load balancer, use `--set builder.service.type=NodePort --set builder.service.nodePort=32222`.
 
 ## Configure DNS
 
-Users must install [drycc](../quickstart/install-workflow.md) and then set up a hostname, and assume the `*.$host` convention.
-
-We need to point the `*.$host` record to the public IP address of your gateway. You can get the public IP using the following command. A wildcard entry is necessary here as apps will use the same rule after they are deployed.
+Point a wildcard record for the platform domain at the gateway address:
 
 ```
-$ kubectl get gateway --namespace drycc
-NAME      CLASS   ADDRESS         PROGRAMMED   AGE
-gateway   istio   138.91.243.152  True         36d
+$ kubectl -n drycc get gateway drycc-gateway
+NAME            CLASS   ADDRESS         PROGRAMMED   AGE
+drycc-gateway   eg      203.0.113.10    True         5m
 ```
 
-If we were using `drycc.cc` as a hostname, we would need to create the following A DNS records.
+For `drycc.cc`, create an `A` record:
 
-| Name                         | Type          | Value          |
-| ---------------------------- |:-------------:| --------------:|
-| *.drycc.cc                   | A             | 138.91.243.152 |
+| Name | Type | Value |
+|------|------|-------|
+| `*.drycc.cc` | A | `203.0.113.10` |
 
-Once all of the pods are in the `READY` state, and `*.$host` resolves to the external IP found above, the preparation of gateway has been completed!
+The wildcard covers `drycc.<domain>` (Controller), `drycc-builder.<domain>` (git push over SSH), `drycc-passport.<domain>`, `drycc-grafana.<domain>`, and application hostnames.
 
-After installing Workflow, [register a user and deploy an application](../quickstart/deploy-an-app.md).
+If the cluster has no public load balancer, see [Configuring DNS](../managing-workflow/configuring-dns.md) for node IP and `ip.drycc.cc` options.
 
-If your k8s does not provide public network loadblance, you need to install TCP proxy services such as haproxy on machines that can 
-access both internal and external networks, and then expose `80` and `443`.
+## Verify
+
+```
+$ curl -I https://drycc.<your-domain>
+HTTP/2 200
+```
+
+A plaintext request redirects with `301` to HTTPS. From a workstation with a self-signed platform certificate, log in with `--ca-cert` or `--insecure`; see [CLI TLS verification](../users/cli.md#tls-certificate-verification).
+
+[gateway-api]: https://gateway-api.sigs.k8s.io/
+[envoy-gateway]: https://gateway.envoyproxy.io/

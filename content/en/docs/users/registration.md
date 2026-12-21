@@ -7,6 +7,12 @@ weight: 2
 
 Workflow uses the passport component to create and authorize users. It can be configured for LDAP authentication or you can browse the passport website to register users.
 
+## Create the First Administrator
+
+The Workflow installer creates the initial administrator from `passport.adminUsername` and `passport.adminPassword`. When the password is empty, the chart generates a random one during the first install; read it from the platform Secret or set both values explicitly for reproducible installs.
+
+Registration is `admin_only` by default (`controller.registrationMode`). In this mode, new accounts are created only when an administrator adds them; open `https://drycc-passport.<platformDomain>` to manage accounts, or set the registration mode to `enabled` to allow open registration. See [Tuning Component Settings](../managing-workflow/tuning-component-settings.md#customizing-the-controller).
+
 ## Login to Workflow
 
 If you already have an account, use `drycc login` to authenticate against the Drycc Workflow API. Complete the sign-in in the browser window that opens; the CLI waits for authorization before writing the client configuration.

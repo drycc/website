@@ -45,17 +45,17 @@ Kubernetes mechanisms.
 
 ![Application Configuration](/images/diagrams/Application_Layout.png)
 
-The router component is responsible for routing HTTP/s traffic to your
-Applications as well as proxying `git push` and platform API traffic.
+The gateway is responsible for routing HTTP/S traffic to your Applications, for
+serving HTTPS with the platform certificate, and for redirecting plaintext HTTP
+to HTTPS. It is implemented with the Kubernetes Gateway API and Envoy Gateway.
 
-By default, the router component is deployed as a Kubernetes service with type
-`LoadBalancer`; which, depending on your configuration, will provision a
-cloud-native load balancer automatically.
+By default, the gateway is exposed by a Service of type `LoadBalancer`; depending
+on your configuration, this provisions a cloud load balancer automatically. Each
+application has its own Gateway and Envoy data plane in its namespace.
 
-The router automatically discovers routable Applications, SSL/TLS certificates
-and application-specific configurations through the use of Kubernetes
-annotations. Any changes to router configuration or certificates are applied
-within seconds.
+The Controller reconciles Gateway, ListenerSet, Route, and cert-manager resources
+for routable Applications, their domains, and their certificates. Changes to
+routing or certificates are applied within seconds.
 
 ## Topologies
 

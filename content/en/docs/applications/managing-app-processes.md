@@ -33,7 +33,7 @@ For the above Dockerfile-based application, the `web` process type would run the
 Applications utilizing [remote container images][container-image], a `web` process type is also implied, and runs the `CMD` specified in the container image.
 
 {{% alert title="Note" color="info" %}}
-The `web` process type is special as it is the default process type that will receive HTTP traffic from Workflow's routers. Other process types can be named arbitrarily.
+The `web` process type is special as it is the default process type that receives HTTP traffic through the platform gateway. Other process types can be named arbitrarily.
 {{% /alert %}}
 
 ## Declaring Process Types
@@ -284,7 +284,7 @@ Use "drycc ps --help" for a list of global command-line options (applies to all 
 
 ## Restarting Application Processes
 
-If you need to restart an application process, you may use `drycc ps restart`. Behind the scenes, Drycc Workflow instructs Kubernetes to terminate the old process and launch a new one in its place.
+If you need to restart an application process, you may use `drycc pts restart`. Behind the scenes, Drycc Workflow instructs Kubernetes to terminate the old process and launch a new one in its place.
 
 ```
 $ drycc ps
@@ -294,7 +294,7 @@ scenic-icehouse-web-3291896318-rsekj               v2         up          web   
 scenic-icehouse-web-3291896318-vokg7               v2         up          web        1/1      0            2023-12-08T02:25:00UTC
 scenic-icehouse-background-3291896318-yf8kh        v2         up          background 1/1      0            2023-12-08T02:25:00UTC
 
-$ drycc ps restart scenic-icehouse-background
+$ drycc pts restart scenic-icehouse-background
 NAME                                               RELEASE    STATE       PTYPE      READY    RESTARTS    STARTED
 scenic-icehouse-web-3291896318-vokg7               v2         up          web        1/1      0           2023-12-08T02:25:00UTC
 scenic-icehouse-web-3291896318-rsekj               v2         up          web        1/1      0           2023-12-08T02:50:21UTC

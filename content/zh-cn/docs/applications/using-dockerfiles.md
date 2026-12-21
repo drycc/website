@@ -1,7 +1,7 @@
 ---
 title: 使用 Dockerfiles
 linkTitle: 使用 Dockerfiles 部署
-description: Drycc 容器注册表允许您将基于 Docker 的应用部署到 Drycc。支持通用运行时和私有空间。
+description: 使用 Dockerfile 将基于 Docker 的应用部署到 Drycc。
 weight: 3
 ---
 
@@ -118,9 +118,9 @@ Uploading id_drycc.pub to drycc... done
     To ssh://git@local3.dryccapp.com:2222/folksy-offshoot.git
      * [new branch]      master -> master
 
-    $ curl -s http://folksy-offshoot.local3.dryccapp.com
+    $ curl -sk https://folksy-offshoot.local3.dryccapp.com
     Welcome to Drycc!
-    See the documentation at http://docs.drycc.cc/ for more information.
+    See the documentation at https://www.drycc.cc/ for more information.
 
 因为检测到 Dockerfile 应用程序，`web` 进程类型在首次部署时自动扩展到 1。
 
@@ -129,19 +129,31 @@ Uploading id_drycc.pub to drycc... done
 
 ## 容器构建参数
 
-从 Workflow v2.13.0 开始，用户可以使用 [容器构建参数][build-args] 将其应用程序配置注入到容器镜像中。要选择加入，用户必须向其应用程序添加新的环境变量：
+Drycc 从应用根目录的 `.build-arg` 文件读取并传递 [Docker 构建参数][build-args]。每行是一个 `KEY=VALUE` 对：
 
 ```
-$ drycc config set DRYCC_DOCKER_BUILD_ARGS_ENABLED=1
+$ cat .build-arg
+POWERED_BY=Workflow
 ```
 
-使用 `drycc config set` 设置的每个环境变量都将在用户的 Dockerfile 中可用。例如，如果用户运行 `drycc config set POWERED_BY=Workflow`，用户可以在其 Dockerfile 中使用该构建参数：
+也可以在 `.drycc` YAML 的 `build.arg` 中按进程类型声明：
+
+```yaml
+ptype: web
+build:
+  docker: Dockerfile
+  arg:
+    POWERED_BY: Workflow
+```
+
+然后在 Dockerfile 中使用该参数：
 
 ```
 ARG POWERED_BY
 RUN echo "Powered by $POWERED_BY" > /etc/motd
 ```
 
+只有写入 `.build-arg` 或 `.drycc` 的值会传递给构建；使用 `drycc config set` 设置的应用环境变量不会自动转发。
 
 [build-args]: https://docs.docker.com/engine/reference/commandline/build/#set-build-time-variables---build-arg
 [container]: ../reference-guide/terms.md#container
@@ -150,3 +162,5 @@ RUN echo "Powered by $POWERED_BY" > /etc/motd
 [Docker Image]: https://docs.docker.com/introduction/understanding-docker/
 [CMD instruction]:  https://docs.docker.com/reference/builder/#cmd
 [Procfile]: https://devcenter.heroku.com/articles/procfile
+
+[容器镜像]: ../reference-guide/terms.md#container

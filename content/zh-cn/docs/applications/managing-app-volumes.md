@@ -1,88 +1,148 @@
 ---
 title: 为应用挂载卷
 linkTitle: 管理应用卷
-description: Drycc 支持多种类型的卷。一个容器可以同时使用任意数量的卷类型。
+description: 了解如何为 Drycc 应用创建、挂载、扩容和删除持久卷，包括 CSI、NFS 和对象存储卷类型。
 weight: 8
 ---
 
-我们可以使用以下命令创建卷并挂载已创建的卷。
-Drycc 创建卷支持 [ReadWriteMany](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes)，因此在部署 drycc 之前，您需要有一个支持 ReadWriteMany 的 StorageClass。
-部署 drycc 时，将 controller.appStorageClass 设置为此 StorageClass。
+卷为应用提供持久化存储，在发布和 Pod 重启后仍然保留。默认的 `csi` 卷类型使用平台的 JuiceFS StorageClass，这是一个由对象存储支撑的共享 POSIX 文件系统。同时支持 NFS 和对象存储（OSS）卷。
 
-使用 `drycc volumes` 为已部署应用的进程挂载卷。
+Drycc 以 [ReadWriteMany](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes) 访问模式挂载卷，因此 StorageClass 必须支持该模式。平台默认值由 `controller.appStorageClass` 设置（Workflow chart 中为 `juicefs`）。安装默认 JuiceFS 后端要求 Kubernetes 1.30 或更高版本，参见[安装 Workflow](../quickstart/install-workflow.md#安装)。
 
-    $ drycc help volumes
-    Valid commands for volumes:
+使用 `drycc volumes` 管理已部署应用的卷：
 
-    add              create a volume for the application
-    expand           expand a volume for the application
-    list             list volumes in the application
-    info             print information about a volume
-    remove           delete a volume from the application
-    client           the client used to manage volume files
-    mount            mount a volume to process of the application
-    unmount          unmount a volume from process of the application
+```
+$ drycc help volumes
+Manage volumes for your applications
 
-    Use 'drycc help [command]' to learn more.
+Usage:
+  drycc volumes [flags]
+  drycc volumes [command]
 
-## 为应用创建卷
+Available Commands:
+  list        List volumes in the application
+  add         Create a volume for the application
+  expand      Expand a volume capacity for the application
+  info        Print information about a volume
+  remove      Delete a volume from the application
+  serve       Serve a WebDAV service for the volume
+  mount       Mount a volume to process of the application
+  unmount     Unmount a volume from process of the application
+```
 
-您可以使用 `drycc volumes add` 命令创建 csi 卷。
+## 创建卷
 
-    $ drycc volumes add myvolume 200M
-    Creating myvolume to scenic-icehouse... done
+创建一个 `csi` 卷。容量使用整数加 `G` 表示，例如 `2G` 或 `500G`：
 
-或使用现有的 nfs 服务器
+```
+$ drycc volumes add myvolume 2G
+Creating myvolume to scenic-icehouse... done
+```
 
-    $ drycc volumes add mynfsvolume 200M -t nfs --nfs-server=nfs.drycc.com --nfs-path=/
-    Creating mynfsvolume to scenic-icehouse... done
+使用现有 NFS 导出：
 
-或使用现有的 oss3
+```
+$ drycc volumes add mynfsvolume 2G -t nfs \
+    --nfs-server=nfs.drycc.com --nfs-path=/
+Creating mynfsvolume to scenic-icehouse... done
+```
 
-    $ drycc volumes add myossvolume 200M -t oss --oss-server=oss.drycc.com --oss-bucket=vbucket --oss-access-key=ak --oss-secret-key=sk
-    Creating myossvolume to scenic-icehouse... done
+使用现有 S3 兼容对象存储桶：
 
-## 列出应用中的卷
+```
+$ drycc volumes add myossvolume 2G -t oss \
+    --oss-server=oss.drycc.com \
+    --oss-bucket=vbucket \
+    --oss-access-key=ak \
+    --oss-secret-key=sk
+Creating myossvolume to scenic-icehouse... done
+```
 
-卷创建后，您可以列出此应用中的卷。
+`--oss-path-style` 强制使用路径风格的桶地址。`--oss-backend` 选择 FUSE 后端，可选 `mountpoint`（默认）或 `geesefs`。
 
-    $ drycc volumes list
-    NAME          OWNER    TYPE    PTYPE    PATH     SIZE
-    myvolume      admin    csi                       200M
-    mynfsvolume   admin    nfs                       200M
-    myossvolume   admin    oss                       200M
+## 列出卷
+
+```
+$ drycc volumes list
+NAME          TYPE    PTYPE    PATH         SIZE
+myvolume      csi                        2G
+mynfsvolume   nfs                        2G
+myossvolume   oss                        2G
+```
+
+已挂载的卷会按进程类型和路径显示多行。
+
+## 查看卷详情
+
+```
+$ drycc volumes info myvolume
+UUID:       5f2c1b0e-...
+Name:       myvolume
+Type:       csi
+Path:
+
+Parameters:
+{}
+
+Created:    2025-01-10T09:00:00Z
+Updated:    2025-01-10T09:00:00Z
+```
 
 ## 挂载卷
 
-名为 myvolume 的卷已创建，您可以使用应用的进程挂载该卷，使用 `drycc volumes mount` 命令。卷挂载时，将自动创建并部署新版本。
+使用 `ptype=/path` 参数将卷挂载到一个或多个进程类型。挂载会自动创建并部署新发布：
 
-    $ drycc volumes mount myvolume web=/data/web
-    Mounting volume... done
+```
+$ drycc volumes mount myvolume web=/data/web
+Mounting volume... done
+```
 
-使用 `drycc volumes list` 显示挂载详情。
+```
+$ drycc volumes list
+NAME        TYPE    PTYPE    PATH         SIZE
+myvolume    csi     web      /data/web    2G
+```
 
-    $ drycc volumes list
-    NAME       OWNER    TYPE    PTYPE    PATH         SIZE
-    myvolume   admin    nfs     web      /data/web    200M
+一次挂载多个进程类型：
 
-如果您不再需要卷，请使用 `drycc volumes unmount` 卸载卷，然后使用 `drycc volumes remove` 从应用中删除卷。
-删除卷之前，必须先卸载卷。
+```
+$ drycc volumes mount myvolume web=/data/web worker=/data/worker
+```
 
-    $ drycc volumes unmount myvolume web
-    Unmounting volume... done
+## 扩容卷
 
-    $ drycc volumes remove myvolume
-    Deleting myvolume from scenic-icehouse... done
+只有 `csi` 卷可以扩容，且不支持缩容：
 
-### 通过 WebDAV 服务访问
+```
+$ drycc volumes expand myvolume 10G
+Expanding volume... done
+```
 
-启动 WebDAV 服务，然后通过 rclone 等 WebDAV 客户端访问。
+底层 StorageClass 必须允许卷扩容。
 
-启动 WebDAV 服务：
+## 卸载和删除卷
 
-```bash
+从进程类型卸载卷：
+
+```
+$ drycc volumes unmount myvolume web
+Unmounting volume... done
+```
+
+删除卷之前必须先卸载：
+
+```
+$ drycc volumes remove myvolume
+Deleting myvolume from scenic-icehouse... done
+```
+
+## 通过 WebDAV 访问文件
+
+`drycc volumes serve` 会为卷启动本地 WebDAV 代理，可以使用 rclone、Cyberduck 或任何 WebDAV 客户端浏览和复制文件：
+
+```
 $ drycc volumes serve myvolume
-Starting WebDAV file access service o..
+Starting WebDAV file access service ...
 
 Endpoint:    https://drycc.example.com/v2/apps/demo1/volumes/ss1/filer/webdav/
 Username:    gngqlaqvfeljwcimjjbxfcoqajpedtjh
@@ -91,7 +151,10 @@ Password:    xhstamwcoavncidkfxmvxefuiikwkgmc
 WebDAV service for volume ss1 is running. Press Ctrl+C to stop.
 ```
 
-**说明：**
-- 服务启动后会提供 WebDAV 访问的端点（Endpoint）、用户名和密码
-- 可以使用 rclone、Cyberduck 或其他支持 WebDAV 的客户端连接
-- 按 Ctrl+C 可停止服务
+命令会打印端点和临时凭据，然后持续代理请求，直到按下 Ctrl+C。
+
+## 相关主题
+
+- [安装 Workflow](../quickstart/install-workflow.md)：`JUICEFS_CONFIG_FILE`、`JUICEFS_BUCKET` 和 `controller.appStorageClass`。
+- [管理应用生命周期](managing-app-lifecycle.md)：已归档应用和卷。
+- [管理资源限制](managing-resource-limits.md)：CPU 和内存限制。

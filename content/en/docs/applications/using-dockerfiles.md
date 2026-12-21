@@ -1,7 +1,7 @@
 ---
 title: Using Dockerfiles
 linkTitle: Deploying with Dockerfiles
-description: Deploy Docker-based applications to Drycc using Dockerfiles. Supports both Common Runtime and Private Spaces.
+description: Deploy Docker-based applications to Drycc using Dockerfiles.
 weight: 3
 ---
 
@@ -114,9 +114,9 @@ Deploy your application using `git push drycc master`:
     To ssh://git@local3.dryccapp.com:2222/folksy-offshoot.git
      * [new branch]      master -> master
 
-    $ curl -s http://folksy-offshoot.local3.dryccapp.com
+    $ curl -sk https://folksy-offshoot.local3.dryccapp.com
     Welcome to Drycc!
-    See the documentation at http://docs.drycc.cc/ for more information.
+    See the documentation at https://www.drycc.cc/ for more information.
 
 Drycc automatically detects Dockerfile applications and scales the `web` process type to 1 on first deployment.
 
@@ -125,19 +125,31 @@ Scale your application by adjusting the number of containers. For example, use `
 
 ## Container Build Arguments
 
-Starting with Workflow v2.13.0, you can inject application configuration into your container image using [Docker build arguments][build-args]. Enable this feature by setting an environment variable:
+Drycc passes [Docker build arguments][build-args] from a `.build-arg` file in the application root. Each line is a `KEY=VALUE` pair:
 
 ```
-$ drycc config set DRYCC_DOCKER_BUILD_ARGS_ENABLED=1
+$ cat .build-arg
+POWERED_BY=Workflow
 ```
 
-Once enabled, all environment variables set with `drycc config set` become available in your Dockerfile. For example, after running `drycc config set POWERED_BY=Workflow`, you can use this build argument in your Dockerfile:
+The same arguments can be declared per process type in `.drycc` YAML under `build.arg`:
+
+```yaml
+ptype: web
+build:
+  docker: Dockerfile
+  arg:
+    POWERED_BY: Workflow
+```
+
+Then use the argument in the Dockerfile:
 
 ```
 ARG POWERED_BY
 RUN echo "Powered by $POWERED_BY" > /etc/motd
 ```
 
+Only values written into `.build-arg` or `.drycc` are passed to the build; application environment variables set with `drycc config set` are not forwarded automatically.
 
 [build-args]: https://docs.docker.com/engine/reference/commandline/build/#set-build-time-variables---build-arg
 [container]: ../reference-guide/terms.md#container
@@ -146,3 +158,5 @@ RUN echo "Powered by $POWERED_BY" > /etc/motd
 [Docker Image]: https://docs.docker.com/introduction/understanding-docker/
 [CMD instruction]:  https://docs.docker.com/reference/builder/#cmd
 [Procfile]: https://devcenter.heroku.com/articles/procfile
+
+[Container Image]: ../reference-guide/terms.md#container

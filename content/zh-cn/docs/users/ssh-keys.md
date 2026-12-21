@@ -2,12 +2,12 @@
 title: 用户和 SSH 密钥
 linkTitle: SSH 密钥
 description: 为 Drycc 创建、管理和上传 SSH 密钥，用于部署和连接应用程序。
-weight: 3
+weight: 4
 ---
 
 对于通过 `git push` 进行的 **Dockerfile** 和 **Buildpack** 基础应用部署，Drycc Workflow 通过 SSH 密钥识别用户。SSH 密钥被推送到平台，并且必须对每个用户唯一。用户可以根据需要拥有多个 SSH 密钥。
 
-## 生成 SSH 密钥
+## 生成 SSH 密钥 {#generate-an-ssh-key}
 
 如果您还没有 SSH 密钥或者想为 Drycc Workflow 创建新密钥，请使用 `ssh-keygen` 生成新密钥：
 
@@ -36,7 +36,7 @@ $ ssh-add ~/.ssh/id_drycc
 Identity added: /Users/admin/.ssh/id_drycc (/Users/admin/.ssh/id_drycc)
 ```
 
-## 添加和移除 SSH 密钥
+## 添加和移除 SSH 密钥 {#adding-and-removing-ssh-keys}
 
 通过将 SSH 密钥的**公钥**部分发布到 Drycc Workflow，负责接收 `git push` 的组件将能够认证用户并确保他们有权访问目标应用。
 

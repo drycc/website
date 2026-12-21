@@ -18,7 +18,7 @@ For information on troubleshooting application deployment issues, see
 
 ## Permission denied (publickey)
 
-The most common problem for this issue is the user forgetting to run `drycc keys:add` or add their
+The most common problem for this issue is the user forgetting to run `drycc keys add` or add their
 private key to their SSH agent. To do so, run `ssh-add ~/.ssh/id_rsa` and try running
 `git push drycc master` again.
 

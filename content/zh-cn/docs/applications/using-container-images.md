@@ -54,7 +54,7 @@ Drycc 支持通过现有的 [Docker 镜像][] 部署应用程序。
     $ drycc pull <username>/example-dockerfile-http:latest
     Creating build...  done, v2
 
-    $ curl -s http://example-dockerfile-http.local3.dryccapp.com
+    $ curl -sk https://example-dockerfile-http.local3.dryccapp.com
     Powered by Drycc
 
 因为您正在部署 Docker 镜像，`web` 进程类型在首次部署时自动扩展到 1。
@@ -99,3 +99,5 @@ drycc registry set _json_key "$(cat google_cloud_cred.json | jq -c .)"
 [jq]: https://stedolan.github.io/jq/
 [GCR.io]: https://gcr.io
 [ECR]: https://aws.amazon.com/ecr/
+
+[Docker 镜像]: https://docs.docker.com/introduction/understanding-docker/

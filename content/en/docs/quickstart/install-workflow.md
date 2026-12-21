@@ -17,6 +17,8 @@ Drycc is expected to work on most modern Linux systems. Some operating systems h
 
 If you want to add support for more Linux distributions, please submit an issue on GitHub or submit a PR directly.
 
+The installer targets Kubernetes 1.30 or later and installs a current k3s release that satisfies this. If you install onto an existing cluster instead, verify the [system requirements](../installing-workflow/system-requirements.md) first.
+
 ## System Software
 
 Some basic software needs to be installed before installing Drycc Workflow.
@@ -222,7 +224,7 @@ When using this method to install Drycc, the following environment variables can
 | CERTIFICATE_ISSUER | Platform certificate issuer: `selfSigned` (default, private networks), `acme` (public domains), or `external` (operator-provided certificate in Secret `drycc-tls`) |
 | CHANNEL | By default, `stable` channel will be installed. You can also specify `testing` |
 | DRYCC_REGISTRY | Override the container image registry. Defaults to `registry.drycc.cc` |
-| GATEWAY_CLASS | The GatewayClass to use for installed ingress/gateway resources. Defaults to `istio` |
+| GATEWAY_CLASS | The GatewayClass to use for installed gateway resources. Defaults to `eg` (Envoy Gateway) |
 | CONTAINERD_RUNTIMES | Comma-separated containerd runtimes to install, such as `runc`, `crun`, `kata`. Defaults to `runc` |
 | KUBERNETES_SERVICE_HOST | Set with the HOST of the loadbalancer that was in front of kube-apiserver |
 | KUBERNETES_SERVICE_PORT | Set with the PORT of the loadbalancer that was in front of kube-apiserver |

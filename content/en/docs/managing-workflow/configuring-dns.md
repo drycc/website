@@ -10,12 +10,12 @@ For example, assuming `example.com` were a cluster's domain:
 * The controller should be accessible at `drycc.example.com`
 * Applications should be accessible (by default) at `<application name>.example.com`
 
-Given that this is the case, the primary objective in configuring DNS is to direct traffic for all subdomains of a cluster's domain to the cluster node(s) hosting the platform's router component, which can direct traffic within the cluster to the correct endpoints.
+Given that this is the case, the primary objective in configuring DNS is to direct traffic for all subdomains of a cluster's domain to the platform gateway, which directs traffic within the cluster to the correct endpoints.
 
 
 ## With a Load Balancer
 
-Generally, it is recommended that a [load balancer][] be used to direct inbound traffic to one or more routers.  In such a case, configuring DNS is as simple as defining a wildcard record in DNS that points to the load balancer.
+Generally, it is recommended that a [load balancer][] be used to direct inbound traffic to the gateway. In such a case, configuring DNS is as simple as defining a wildcard record in DNS that points to the load balancer.
 
 For example, assuming a domain of `example.com`:
 
@@ -28,7 +28,7 @@ DNS for any applications using a "custom domain" (a fully-qualified domain name 
 Although it depends on your distribution of Kubernetes and your underlying infrastructure, in many cases, the IP(s) or existing fully-qualified domain name of a load balancer can be determined directly using the `kubectl` tool:
 
 ```
-$ kubectl --namespace=istio-nginx describe service | grep "LoadBalancer"
+$ kubectl --namespace=drycc describe service drycc-envoy | grep "LoadBalancer"
 LoadBalancer Ingress:	a493e4e58ea0511e5bb390686bc85da3-1558404688.us-west-2.elb.amazonaws.com
 ```
 
@@ -36,21 +36,21 @@ The `LoadBalancer Ingress` field typically describes an existing domain name or 
 
 ## Without a Load Balancer
 
-On some platforms (Minikube, for instance), a load balancer is not an easy or practical thing to provision. In these cases, one can directly identify the public IP of a Kubernetes node that is hosting a router pod and use that information to configure the local `/etc/hosts` file.
+On some platforms (Minikube, for instance), a load balancer is not an easy or practical thing to provision. In these cases, one can directly identify the public IP of a Kubernetes node that is running the Envoy data plane and use that information to configure the local `/etc/hosts` file.
 
 Because wildcard entries do not work in a local `/etc/hosts` file, using this strategy may result in frequent editing of that file to add fully-qualified subdomains of a cluster for each application added to that cluster.  Because of this, a more viable option may be to utilize the `ip.drycc.cc` wildcard DNS service provided by Drycc.
 
 In general, for any IP, `a.b.c.d`, the fully-qualified domain name `any-subdomain.a.b.c.d.ip.drycc.cc` will resolve to the IP `a.b.c.d`.  This can be enormously useful.
 
-To begin, find the node(s) hosting router instances using `kubectl`:
+To begin, find the node(s) running the Envoy data plane using `kubectl`:
 
 ```
-$ kubectl --namespace=istio-ingress describe pod | grep Node:
-Node:       ip-10-0-0-199.us-west-2.compute.internal/10.0.0.199
-Node:       ip-10-0-0-198.us-west-2.compute.internal/10.0.0.198
+$ kubectl -n drycc get pods -l gateway.envoyproxy.io/owning-gateway-name=drycc-gateway -o wide
+NAME                        READY   STATUS    NODE
+envoy-drycc-gateway-...     1/1     Running   ip-10-0-0-199
 ```
 
-The command will display information for every router pod.  For each, a node name and IP are displayed in the `Node` field.  If the IPs appearing in these fields are public, any of these may be used to configure your local `/etc/hosts` file or may be used with `ip.drycc.cc`.  If the IPs shown are not public, further investigation may be needed.
+The `NODE` column names the node running each Envoy proxy. If the node's IP is public, it can be used to configure your local `/etc/hosts` file or with `ip.drycc.cc`. If the IP is not public, further investigation may be needed.
 
 You can list the IP addresses of a node using `kubectl`:
 
@@ -78,7 +78,7 @@ We'll assume the following in this section:
 Here are the steps for configuring cloud DNS to route to your Drycc cluster:
 
 1. Get the load balancer IP or domain name
-  - If you are on Google Container Engine, you can run `kubectl get svc -n istio-ingress` and look for the `LoadBalancer Ingress` column to get the IP address
+  - If you are on Google Container Engine, you can run `kubectl -n drycc get service drycc-envoy` and look for the `LoadBalancer Ingress` column to get the IP address
 2. Create a new Cloud DNS Zone (on the console: `Networking` => `Cloud DNS`, then click on `Create Zone`)
 3. Name your zone, and set the DNS name to `mystuff.com.` (note the `.` at the end).
 4. Click on the `Create` button
@@ -132,3 +132,5 @@ Since such requests require authentication, a response such as the following sho
 
 [AWS recommends]: https://docs.aws.amazon.com/ElasticLoadBalancing/latest/DeveloperGuide/using-domain-names-with-elb.html
 [cloud dns]: https://cloud.google.com/dns/docs
+
+[load balancer]: https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer

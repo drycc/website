@@ -2,7 +2,7 @@
 title: Users and SSH Keys
 linkTitle: SSH Keys
 description: Create, manage, and upload SSH keys to Drycc for use in deploying and connecting to applications.
-weight: 3
+weight: 4
 ---
 
 For **Dockerfile** and **Buildpack** based application deploys via `git push`, Drycc Workflow identifies users via SSH

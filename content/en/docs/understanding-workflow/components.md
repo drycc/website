@@ -55,13 +55,21 @@ Builder currently supports both buildpack and Dockerfile based builds.
 
 For Buildpack-based deploys, the builder component will launch a one-shot Job
 in the `drycc` namespace. This job runs `imagebuilder` component which handles
-default and custom buildpacks (specified by `.packbuilder`). The completed image
+default and custom buildpacks (declared in `project.toml`). The completed image
 is pushed to the managed Container registry on cluster. For more information
 about buildpacks see [using buildpacks][using-buildpacks].
 
 Unlike buildpack-based, For Applications which contain a `Dockerfile` in the root
 of the repository, it generates a Container image (using the underlying Container engine).
 For more information see [using Dockerfiles][using-dockerfiles].
+
+## Gateway
+
+**Project Location:** [drycc/gateway](https://github.com/drycc/gateway)
+
+The gateway component renders the platform's Kubernetes Gateway API resources: the `Gateway/drycc-gateway`, a `ListenerSet` with per-component hostnames, HTTPS listeners, HTTP-to-HTTPS redirect routes, and the cert-manager Certificate for the platform certificate. The data plane is provided by Envoy Gateway, which runs one Envoy proxy per Gateway, including one in each application namespace for application traffic.
+
+The gateway chart does not run a pod itself. It attaches to the `GatewayClass` selected by `gateway.gatewayClass` (`eg` by default) and serves port 443 for traffic and port 80 for ACME challenges and redirects.
 
 ## Object Storage
 
@@ -75,7 +83,8 @@ Workflow supports either on or off-cluster storage. For production deployments
 we highly recommend that you configure [off-cluster object storage][configure-objectstorage].
 
 To facilitate experimentation, development and test environments, the default charts for
-Workflow include on-cluster storage via [storage](https://github.com/drycc/storage).
+Workflow include on-cluster S3-compatible storage through the [storage](https://github.com/drycc/storage)
+component (RustFS).
 
 If you also feel comfortable using Kubernetes persistent volumes you may
 configure storage to use persistent storage available in your environment.
@@ -109,29 +118,20 @@ and BSD family operating systems. Fluent Bit has been made with a strong focus o
 collection and processing of telemetry data from different sources without complexity.
 
 
-## Victoriametrics
+## Addons
 
-**Project Location:** [drycc/victoriametrics](https://github.com/drycc/victoriametrics)
+**Project Location:** [drycc-addons](https://github.com/drycc-addons)
 
-Victoriametrics is a system monitoring and alerting system. It was opensourced by SoundCloud in 2012 and is
-the second project both to join and to graduate within Cloud Native Computing Foundation after Kubernetes.
-Victoriametrics stores all metrics data as time series, i.e metrics information is stored along with the
-timestamp at which it was recorded, optional key-value pairs called as labels can also be stored along
-with metrics.
-
-## HelmBroker
-
-**Project Location:** [drycc-addons/helmbroker](https://github.com/drycc-addons/helmbroker)
-
-Helm Broker is a Service Broker that exposes Helm charts as Service Classes in Service Catalog.
-To do so, Helm Broker uses the concept of addons. An addon is an abstraction layer over a Helm chart
-which provides all information required to convert the chart into a Service Class.
+Addons are managed backing services. The addon platform exposes a catalog of addon classes; the Controller creates one Kubernetes custom resource per addon instance, and the Helm Broker materializes the class's chart into the application namespace. Users inspect the catalog and manage instances with `drycc addons`.
 
 ## Victoriametrics
 
 **Project Location:** [drycc/victoriametrics](https://github.com/drycc/victoriametrics)
 
-Victoriametrics is an open-source systemsmonitoring and alerting toolkit originally built atSoundCloud.
+Victoriametrics is a system monitoring and alerting system. It was open-sourced by SoundCloud in 2012 and is
+the second project both to join and to graduate within the Cloud Native Computing Foundation after Kubernetes.
+Victoriametrics stores all metrics data as time series, that is, metrics information is stored along with the
+timestamp at which it was recorded; optional key-value pairs called labels can also be stored along with metrics.
 
 ## See Also
 

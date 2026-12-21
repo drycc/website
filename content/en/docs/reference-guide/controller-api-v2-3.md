@@ -7,7 +7,11 @@ weight: 6
 
 ## What's New
 
-**New!** `/v2/apps/{name}/logs` endpoint was fixed and no longer returns `b'log data'` and instead returns a normal string `log data`
+- Applications are scoped to workspaces. Customer-app requests are authorized by workspace role, and app creation, transfer, archive, and quota are workspace-aware.
+- Gateway API resources are managed through the services, gateways, and routes endpoints.
+- Addons replace the old service-catalog resource endpoints.
+- `/v2/apps/{name}/logs` returns a normal string such as `log data` instead of `b'log data'`.
+- App-level permission endpoints are gone; manage access through workspaces.
 
 
 ## Authentication
@@ -207,10 +211,12 @@ DRYCC_PLATFORM_VERSION: 2.3.0
 
 ### List all Applications
 
+Applications are listed within a workspace. Pass the workspace name as a query parameter.
+
 Example Request:
 
 ```
-GET /v2/apps HTTP/1.1
+GET /v2/apps?workspace=exampleworkspace HTTP/1.1
 Host: drycc.example.com
 Authorization: token abc123
 ```
@@ -231,10 +237,11 @@ Content-Type: application/json
         {
             "created": "2014-01-01T00:00:00UTC",
             "id": "example-go",
-            "owner": "test",
+            "uid": 1,
+            "archived": false,
+            "workspace": "exampleworkspace",
             "structure": {},
             "updated": "2014-01-01T00:00:00UTC",
-            "url": "example-go.example.com",
             "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75"
         }
     ]
@@ -269,10 +276,11 @@ Content-Type: application/json
 {
     "created": "2014-01-01T00:00:00UTC",
     "id": "example-go",
-    "owner": "test",
+    "uid": 1,
+    "archived": false,
+    "workspace": "exampleworkspace",
     "structure": {},
     "updated": "2014-01-01T00:00:00UTC",
-    "url": "example-go.example.com",
     "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75"
 }
 ```
@@ -316,39 +324,38 @@ Content-Type: application/json
 {
     "created": "2014-01-01T00:00:00UTC",
     "id": "example-go",
-    "owner": "test",
+    "uid": 1,
+    "archived": false,
+    "workspace": "exampleworkspace",
     "structure": {},
     "updated": "2014-01-01T00:00:00UTC",
-    "url": "example-go.example.com",
     "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75"
 }
 ```
 
-### Update Application Details
+### Transfer an Application to Another Workspace
+
+Updating an application now transfers it to another workspace. The caller must be an `admin` of both workspaces.
 
 Example Request:
 
 ```
 POST /v2/apps/example-go/ HTTP/1.1
 Host: drycc.example.com
+Content-Type: application/json
 Authorization: token abc123
-```
 
-Optional parameters:
-
-```
 {
-  "owner": "test"
+  "workspace": "targetworkspace"
 }
 ```
 
 Example Response:
 
 ```
-HTTP/1.1 200 OK
+HTTP/1.1 204 NO CONTENT
 DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 1.8.0
-Content-Type: application/json
+DRYCC_PLATFORM_VERSION: 2.3.0
 ```
 
 ### Retrieve Application Logs
@@ -1297,169 +1304,24 @@ DRYCC_API_VERSION: 2.3
 DRYCC_PLATFORM_VERSION: 2.3.0
 ```
 
-## Permissions
+## Workspaces
 
-### List Application Permissions
+Applications belong to workspaces, and workspace membership is the access-control boundary. A request to an application or application subresource is authorized against the caller's role in the app's workspace:
 
-> **note**
->
-> This does not include the app owner.
+| Request method | Required role |
+|----------------|---------------|
+| `GET`, `HEAD`, `OPTIONS` | `viewer`, `member`, or `admin` |
+| `POST`, `PUT`, `PATCH` | `member` or `admin` |
+| `DELETE` | `admin` |
 
-Example Request:
+App transfer, archive, and unarchive additionally require the `admin` role in the source and, for transfer, the target workspace.
 
-```
-GET /v2/apps/example-go/perms/ HTTP/1.1
-Host: drycc.example.com
-Authorization: token abc123
-```
-
-Example Response:
-
-```
-HTTP/1.1 200 OK
-DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 2.3.0
-Content-Type: application/json
-
-{
-    "users": [
-        "test",
-        "foo"
-    ]
-}
-```
-
-### Create Application Permission
+### List Workspaces
 
 Example Request:
 
 ```
-POST /v2/apps/example-go/perms/ HTTP/1.1
-Host: drycc.example.com
-Authorization: token abc123
-
-{"username": "example"}
-```
-
-Example Response:
-
-```
-HTTP/1.1 201 CREATED
-DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 2.3.0
-```
-
-### Remove Application Permission
-
-Example Request:
-
-```
-DELETE /v2/apps/example-go/perms/example HTTP/1.1
-Host: drycc.example.com
-Authorization: token abc123
-```
-
-Example Response:
-
-```
-HTTP/1.1 204 NO CONTENT
-DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 2.3.0
-```
-
-### List Administrators
-
-Example Request:
-
-```
-GET /v2/admin/perms/ HTTP/1.1
-Host: drycc.example.com
-Authorization: token abc123
-```
-
-Example Response:
-
-```
-HTTP/1.1 200 OK
-DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 2.3.0
-Content-Type: application/json
-
-{
-    "count": 2,
-    "next": null
-    "previous": null,
-    "results": [
-        {
-            "username": "test",
-            "is_superuser": true
-        },
-        {
-            "username": "foo",
-            "is_superuser": true
-        }
-    ]
-}
-```
-
-### Grant User Administrative Privileges
-
-> **note**
->
-> This command requires administrative privileges
-
-Example Request:
-
-```
-POST /v2/admin/perms HTTP/1.1
-Host: drycc.example.com
-Authorization: token abc123
-
-{"username": "example"}
-```
-
-Example Response:
-
-```
-HTTP/1.1 201 CREATED
-DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 2.3.0
-```
-
-### Remove User's Administrative Privileges
-
-> **note**
->
-> This command requires administrative privileges
-
-Example Request:
-
-```
-DELETE /v2/admin/perms/example HTTP/1.1
-Host: drycc.example.com
-Authorization: token abc123
-```
-
-Example Response:
-
-```
-HTTP/1.1 204 NO CONTENT
-DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 2.3.0
-```
-
-## Users
-
-### List all users
-
-> **note**
->
-> This command requires administrative privileges
-
-Example Request:
-
-```
-GET /v2/users HTTP/1.1
+GET /v2/workspaces/ HTTP/1.1
 Host: drycc.example.com
 Authorization: token abc123
 ```
@@ -1478,19 +1340,507 @@ Content-Type: application/json
     "previous": null,
     "results": [
         {
-            "id": 1,
-            "last_login": "2014-10-19T22:01:00.601Z",
-            "is_superuser": true,
-            "username": "test",
-            "first_name": "test",
-            "last_name": "testerson",
-            "email": "test@example.com",
-            "is_staff": true,
-            "is_active": true,
-            "date_joined": "2014-10-19T22:01:00.601Z",
-            "groups": [],
-            "user_permissions": []
+            "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75",
+            "id": "exampleworkspace",
+            "uid": 1,
+            "email": "team@example.com",
+            "created": "2025-01-10T09:00:00Z",
+            "updated": "2025-01-10T09:00:00Z"
         }
     ]
 }
 ```
+
+### Create a Workspace
+
+Example Request:
+
+```
+POST /v2/workspaces/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "id": "exampleworkspace",
+    "email": "team@example.com"
+}
+```
+
+Example Response:
+
+```
+HTTP/1.1 201 CREATED
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75",
+    "id": "exampleworkspace",
+    "uid": 1,
+    "email": "team@example.com",
+    "created": "2025-01-10T09:00:00Z",
+    "updated": "2025-01-10T09:00:00Z"
+}
+```
+
+The creating user becomes the workspace's first `admin`. Only an `admin` can update or delete a workspace, and a workspace can be deleted only when it has exactly one member.
+
+### List Workspace Members
+
+```
+GET /v2/workspaces/exampleworkspace/members/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+Example Response:
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "count": 1,
+    "results": [
+        {
+            "id": 1,
+            "user": "admin",
+            "email": "admin@example.com",
+            "role": "admin",
+            "alerts": true,
+            "workspace": "exampleworkspace",
+            "created": "2025-01-10T09:00:00Z",
+            "updated": "2025-01-10T09:00:00Z"
+        }
+    ]
+}
+```
+
+### Update a Workspace Member
+
+```
+PATCH /v2/workspaces/exampleworkspace/members/admin/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "role": "member",
+    "alerts": false
+}
+```
+
+Valid roles are `admin`, `member`, and `viewer`. Non-admin members can change only their own `alerts` field; changing roles requires `admin`.
+
+### Remove a Workspace Member
+
+```
+DELETE /v2/workspaces/exampleworkspace/members/admin/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+Example Response:
+
+```
+HTTP/1.1 204 NO CONTENT
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+```
+
+### Invite a User
+
+```
+POST /v2/workspaces/exampleworkspace/invitations/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "email": "user@example.com"
+}
+```
+
+The response includes the invitation `token`. Opening `GET /v2/workspaces/{id}/invitations/{token}/` accepts the invitation; when email delivery is configured the invitation message contains this link.
+
+## Application Quota
+
+The Controller provisions a `ResourceQuota` named `drycc-app` in each application namespace and exposes its hard limits and current usage.
+
+Example Request:
+
+```
+GET /v2/apps/example-go/quota/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+Example Response:
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "name": "drycc-app",
+    "hard": {
+        "pods": "20",
+        "limits.cpu": "32",
+        "limits.memory": "64Gi",
+        "services": "20",
+        "requests.storage": "1Ti"
+    },
+    "used": {
+        "pods": "3",
+        "limits.cpu": "2",
+        "limits.memory": "4Gi",
+        "services": "4",
+        "requests.storage": "200M"
+    }
+}
+```
+
+A missing quota returns `404`; a Kubernetes failure returns `503`.
+
+## Archive and Unarchive an Application
+
+```
+POST /v2/apps/example-go/archive/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+```
+HTTP/1.1 204 NO CONTENT
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+```
+
+Archive sets every Deployment and StatefulSet in the app namespace to zero replicas and disables autoscaler scale-up. `POST /v2/apps/example-go/unarchive/` restores the recorded replica counts and autoscaling behavior. Both actions require the `admin` role. Archived apps return `409 Conflict` for other operations; only `unarchive` is allowed.
+
+## Application Services
+
+A Service selects pods by process type and exposes a stable in-cluster name. The Service `name` is also the Kubernetes Service name used by Route `backend_refs`.
+
+### List Services
+
+```
+GET /v2/apps/example-go/services/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+Example Response:
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "count": 1,
+    "results": [
+        {
+            "app": "example-go",
+            "name": "example-go",
+            "ptype": "web",
+            "domain": "example-go.example-go.svc",
+            "ports": [
+                {"name": "http-80-tcp", "port": 80, "protocol": "TCP", "target_port": 8000}
+            ],
+            "created": "2025-01-10T09:00:00Z",
+            "updated": "2025-01-10T09:00:00Z"
+        }
+    ]
+}
+```
+
+### Create or Update a Service
+
+```
+PUT /v2/apps/example-go/services/public-web/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "name": "public-web",
+    "ptype": "web",
+    "ports": [
+        {"port": 80, "protocol": "TCP", "target_port": 5000}
+    ]
+}
+```
+
+Applying a Service replaces its port list but keeps the name stable. The Service name cannot be changed after creation.
+
+### Remove a Service
+
+```
+DELETE /v2/apps/example-go/services/public-web/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+## Application Gateways
+
+### List Gateways
+
+```
+GET /v2/apps/example-go/gateways/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+Example Response:
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "count": 1,
+    "results": [
+        {
+            "app": "example-go",
+            "name": "example-go",
+            "ports": [{"port": 80, "protocol": "HTTP"}],
+            "addresses": [{"type": "IPAddress", "value": "203.0.113.10"}],
+            "created": "2025-01-10T09:00:00Z",
+            "updated": "2025-01-10T09:00:00Z"
+        }
+    ]
+}
+```
+
+### Create or Update a Gateway
+
+```
+PUT /v2/apps/example-go/gateways/example-go/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "name": "example-go",
+    "ports": [
+        {"port": 80, "protocol": "HTTP"},
+        {"port": 443, "protocol": "HTTPS"}
+    ]
+}
+```
+
+The port protocols are `HTTP`, `HTTPS`, `TCP`, `UDP`, and `TLS`. Applying a Gateway replaces its port list.
+
+### Remove a Gateway
+
+```
+DELETE /v2/apps/example-go/gateways/example-go/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+## Application Routes
+
+### List Routes
+
+```
+GET /v2/apps/example-go/routes/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+Example Response:
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "count": 1,
+    "results": [
+        {
+            "app": "example-go",
+            "name": "example-go",
+            "kind": "HTTPRoute",
+            "routable": true,
+            "parent_refs": [{"name": "example-go", "port": 80}],
+            "rules": [
+                {
+                    "backend_refs": [
+                        {"kind": "Service", "name": "example-go", "port": 80, "weight": 100}
+                    ]
+                }
+            ],
+            "created": "2025-01-10T09:00:00Z",
+            "updated": "2025-01-10T09:00:00Z"
+        }
+    ]
+}
+```
+
+### Create or Update a Route
+
+```
+PUT /v2/apps/example-go/routes/example-go/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "name": "example-go",
+    "kind": "HTTPRoute",
+    "parent_refs": [{"name": "example-go", "port": 80}],
+    "rules": [
+        {
+            "matches": [{"path": {"type": "PathPrefix", "value": "/"}}],
+            "backend_refs": [{"kind": "Service", "name": "example-go", "port": 80, "weight": 100}]
+        }
+    ]
+}
+```
+
+Supported kinds are `HTTPRoute`, `GRPCRoute`, `TCPRoute`, `UDPRoute`, and `TLSRoute`. The kind cannot be changed after creation.
+
+### Remove a Route
+
+```
+DELETE /v2/apps/example-go/routes/example-go/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+## Addon Classes and Addons
+
+### List Addon Classes
+
+```
+GET /v2/addon-classes/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+Example Response:
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "count": 1,
+    "results": [
+        {
+            "name": "valkey",
+            "description": "Valkey in-memory data store",
+            "kind": "Valkey",
+            "storage_model": "persistent",
+            "plans": [
+                {"name": "micro", "description": "Single small instance"}
+            ]
+        }
+    ]
+}
+```
+
+`GET /v2/addon-classes/valkey/` returns one class with the plans visible to the caller.
+
+### List Addons Attached to an Application
+
+```
+GET /v2/apps/example-go/addons/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+Example Response:
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "count": 1,
+    "results": [
+        {
+            "name": "my-valkey",
+            "app": "example-go",
+            "kind": "Valkey",
+            "plan": "micro",
+            "multiplier": 1,
+            "parameters": {},
+            "created": "2025-01-10T09:00:00Z",
+            "updated": "2025-01-10T09:00:00Z"
+        }
+    ]
+}
+```
+
+### Create or Update an Addon
+
+```
+PUT /v2/apps/example-go/addons/my-valkey/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "kind": "valkey",
+    "plan": "micro",
+    "parameters": {}
+}
+```
+
+`kind` selects an addon class; `plan` selects one of its plans. The addon kind cannot be changed after creation. The Controller creates a Kubernetes custom resource and the Helm Broker provisions the backing service.
+
+### Get Addon Connection Details
+
+```
+GET /v2/apps/example-go/addons/my-valkey/connection/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+The response is the decoded connection Secret, for example `{"host": "my-valkey", "port": "6379", "username": "default", "password": "..."}`.
+
+### Remove an Addon
+
+```
+DELETE /v2/apps/example-go/addons/my-valkey/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+Example Response:
+
+```
+HTTP/1.1 204 NO CONTENT
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+```
+
+## Application TLS Settings
+
+`POST /v2/apps/example-go/tls/` accepts one of the following payloads:
+
+```
+{"https_enforced": true}
+{"certs_auto_enabled": true}
+{"issuer": {"email": "ops@example.com", "server": "https://acme-v02.api.letsencrypt.org/directory", "key_id": "", "key_secret": ""}}
+```
+
+`GET /v2/apps/example-go/tls/` returns the current settings, the issuer, and cert-manager Issuer, Certificate, and CertificateRequest events. In `external` platform issuer mode, automatic certificate resources are not created; upload and attach certificates with the certificates API.

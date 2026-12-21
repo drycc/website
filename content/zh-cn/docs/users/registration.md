@@ -5,7 +5,13 @@ description: 立即开始使用 Drycc
 weight: 2
 ---
 
-Workflow 使用 passport 组件来创建和授权用户，它可以配置 LDAP 认证选项或通过 passport 网站来注册用户。
+Workflow 使用 passport 组件来创建和授权用户。它可以配置 LDAP 认证，也可以通过 passport 网站注册用户。
+
+## 创建第一个管理员
+
+Workflow 安装程序使用 `passport.adminUsername` 和 `passport.adminPassword` 创建初始管理员。密码为空时，chart 会在首次安装时生成随机密码；请从平台 Secret 中读取，或显式设置这两个值以便可重复安装。
+
+默认注册模式为 `admin_only`（`controller.registrationMode`）。在此模式下，只有管理员添加时才会创建新账户；打开 `https://drycc-passport.<platformDomain>` 管理账户，或将注册模式设置为 `enabled` 以允许开放注册。参见[调整组件设置](../managing-workflow/tuning-component-settings.md#customizing-the-controller)。
 
 ## 登录到 Workflow
 

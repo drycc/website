@@ -42,9 +42,17 @@ Builder 目前支持基于 buildpack 和 Dockerfile 的构建。
 
 **项目位置：** [drycc/imagebuilder](https://github.com/drycc/imagebuilder)
 
-对于基于 Buildpack 的部署，builder 组件将在 `drycc` 命名空间中启动一个一次性 Job。此作业运行 `imagebuilder` 组件，该组件处理默认和自定义 buildpacks（由 `.packbuilder` 指定）。完成的镜像推送到集群上的托管容器注册表。有关 buildpacks 的更多信息，请参阅 [使用 buildpacks][using-buildpacks]。
+对于基于 Buildpack 的部署，builder 组件将在 `drycc` 命名空间中启动一个一次性 Job。此作业运行 `imagebuilder` 组件，该组件处理默认和自定义 buildpacks（由 `project.toml` 声明）。完成的镜像推送到集群上的托管容器注册表。有关 buildpacks 的更多信息，请参阅 [使用 buildpacks][using-buildpacks]。
 
 与基于 buildpack 的不同，对于包含根目录中 `Dockerfile` 的应用程序，它生成一个容器镜像（使用底层容器引擎）。有关更多信息，请参阅 [使用 Dockerfiles][using-dockerfiles]。
+
+## Gateway
+
+**项目位置：** [drycc/gateway](https://github.com/drycc/gateway)
+
+gateway 组件渲染平台的 Kubernetes Gateway API 资源：`Gateway/drycc-gateway`、包含各组件主机名的 `ListenerSet`、HTTPS 监听器、HTTP 到 HTTPS 重定向路由，以及平台证书的 cert-manager Certificate。数据面由 Envoy Gateway 提供，每个 Gateway 运行一个 Envoy 代理，包括每个应用命名空间中用于应用流量的代理。
+
+gateway chart 本身不运行 Pod。它附加到 `gateway.gatewayClass` 选择的 `GatewayClass`（默认为 `eg`），443 端口提供流量服务，80 端口用于 ACME 挑战和重定向。
 
 ## Object Storage
 
@@ -54,7 +62,7 @@ Builder 目前支持基于 buildpack 和 Dockerfile 的构建。
 
 Workflow 支持集群内或集群外存储。对于生产部署，我们强烈推荐您配置 [集群外对象存储][configure-objectstorage]。
 
-为了便于实验、开发和测试环境，默认的 Workflow 图表包括通过 [storage](https://github.com/drycc/storage) 的集群内存储。
+为了便于实验、开发和测试环境，默认的 Workflow 图表通过 [storage](https://github.com/drycc/storage) 组件（RustFS）提供集群内 S3 兼容存储。
 
 如果您也对使用 Kubernetes 持久卷感到满意，您可以配置存储以使用您的环境中可用的持久存储。
 
@@ -78,11 +86,11 @@ Quickwit 非常适合日志管理、分布式跟踪，以及通常不可变的�
 
 Fluent Bit 是一个快速且轻量级的遥测代理，用于 Linux、macOS、Windows 和 BSD 系列操作系统的日志、指标和跟踪。Fluent Bit 以强大的性能为重点而构建，允许从不同来源收集和处理遥测数据而无复杂性。
 
-## HelmBroker
+## Addon
 
-**项目位置：** [drycc-addons/helmbroker](https://github.com/drycc-addons/helmbroker)
+**项目位置：** [drycc-addons](https://github.com/drycc-addons)
 
-Helm Broker 是一个服务代理，它在服务目录中将 Helm 图表公开为服务类。为此，Helm Broker 使用插件的概念。插件是 Helm 图表的抽象层，提供将图表转换为服务类所需的所有信息。
+addon 是托管的支撑服务。addon 平台提供 addon 类目录；Controller 为每个 addon 实例创建一个 Kubernetes 自定义资源，Helm Broker 将类对应的 chart 实例化到应用命名空间。用户通过 `drycc addons` 查看目录并管理实例。
 
 ## Victoriametrics
 

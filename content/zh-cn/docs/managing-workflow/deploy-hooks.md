@@ -15,7 +15,7 @@ weight: 3
 
 部署钩子是一个通用的 HTTP 钩子。管理员可以通过 [调整控制器设置][controller-settings] 来创建和配置多个部署钩子。
 
-## HTTP POST 钩子
+## HTTP POST 钩子 {#http-post-hook}
 
 HTTP 部署钩子对 URL 执行 HTTP POST。请求中包含的参数与钩子消息中可用的变量相同：`app`、`release`、`release_summary`、`sha` 和 `user`。请参见下面的描述：
 

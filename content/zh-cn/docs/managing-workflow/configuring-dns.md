@@ -10,12 +10,12 @@ weight: 2
 * 控制器应该可以在 `drycc.example.com` 访问
 * 应用程序应该默认可以在 `<application name>.example.com` 访问
 
-鉴于这种情况，配置 DNS 的主要目标是将集群域的所有子域的流量定向到托管平台的路由器组件的集群节点，该组件能够将流量引导到集群内的正确端点。
+鉴于这种情况，配置 DNS 的主要目标是将集群域的所有子域的流量定向到平台网关，由网关将流量引导到集群内的正确端点。
 
 
 ## 使用负载均衡器
 
-通常，建议使用 [load balancer][] 将入站流量定向到一个或多个路由器。在这种情况下，配置 DNS 就像在 DNS 中定义一个指向负载均衡器的通配符记录一样简单。
+通常，建议使用 [load balancer][] 将入站流量定向到网关。在这种情况下，配置 DNS 就像在 DNS 中定义一个指向负载均衡器的通配符记录一样简单。
 
 例如，假设域为 `example.com`：
 
@@ -28,7 +28,7 @@ weight: 2
 虽然这取决于您的 Kubernetes 发行版和底层基础设施，但在许多情况下，可以使用 `kubectl` 工具直接确定负载均衡器的 IP 或现有完全限定域名：
 
 ```
-$ kubectl --namespace=istio-nginx describe service | grep "LoadBalancer"
+$ kubectl --namespace=drycc describe service drycc-envoy | grep "LoadBalancer"
 LoadBalancer Ingress:	a493e4e58ea0511e5bb390686bc85da3-1558404688.us-west-2.elb.amazonaws.com
 ```
 
@@ -36,21 +36,21 @@ LoadBalancer Ingress:	a493e4e58ea0511e5bb390686bc85da3-1558404688.us-west-2.elb.
 
 ## 没有负载均衡器
 
-在某些平台（例如 Minikube）上，提供负载均衡器不是一件容易或实际的事情。在这些情况下，可以直接识别托管路由器 pod 的 Kubernetes 节点的公共 IP，并使用该信息来配置本地 `/etc/hosts` 文件。
+在某些平台（例如 Minikube）上，提供负载均衡器不是一件容易或实际的事情。在这些情况下，可以直接识别运行 Envoy 数据面的 Kubernetes 节点的公共 IP，并使用该信息来配置本地 `/etc/hosts` 文件。
 
 因为通配符条目在本地 `/etc/hosts` 文件中不起作用，使用此策略可能导致频繁编辑该文件，为添加到该集群的每个应用程序添加集群的完全限定子域。因此，更可行的选项可能是利用 Drycc 自行提供的 `ip.drycc.cc` 通配符 DNS 服务。
 
 一般来说，对于任何 IP `a.b.c.d`，完全限定域名 `any-subdomain.a.b.c.d.ip.drycc.cc` 将解析为 IP `a.b.c.d`。这可能非常有用。
 
-首先，使用 `kubectl` 查找托管路由器实例的节点：
+首先，使用 `kubectl` 查找运行 Envoy 数据面的节点：
 
 ```
-$ kubectl --namespace=istio-ingress describe pod | grep Node:
-Node:       ip-10-0-0-199.us-west-2.compute.internal/10.0.0.199
-Node:       ip-10-0-0-198.us-west-2.compute.internal/10.0.0.198
+$ kubectl -n drycc get pods -l gateway.envoyproxy.io/owning-gateway-name=drycc-gateway -o wide
+NAME                        READY   STATUS    NODE
+envoy-drycc-gateway-...     1/1     Running   ip-10-0-0-199
 ```
 
-该命令将显示每个路由器 pod 的信息。对于每个，`Node` 字段中显示节点名称和 IP。如果这些字段中出现的 IP 是公共的，则可以使用其中任何一个来配置您的本地 `/etc/hosts` 文件，或与 `ip.drycc.cc` 一起使用。如果显示的 IP 不是公共的，则可能需要进一步调查。
+`NODE` 列显示运行每个 Envoy 代理的节点。如果节点 IP 是公共的，可用于配置本地 `/etc/hosts` 或与 `ip.drycc.cc` 一起使用。如果 IP 不是公共的，则可能需要进一步调查。
 
 您可以使用 `kubectl` 列出节点的 IP 地址：
 
@@ -78,7 +78,7 @@ Addresses:	10.0.0.199,10.0.0.199,54.218.85.175
 以下是配置云 DNS 以路由到您的 drycc 集群的步骤：
 
 1. 获取负载均衡器 IP 或域名
-  - 如果您在 Google Container Engine 上，可以运行 `kubectl get svc -n istio-ingress` 并查找 `LoadBalancer Ingress` 列以获取 IP 地址
+  - 如果您在 Google Container Engine 上，可以运行 `kubectl -n drycc get service drycc-envoy` 并查找 `LoadBalancer Ingress` 列以获取 IP 地址
 2. 创建新的 Cloud DNS Zone（在控制台上：`Networking` => `Cloud DNS`，然后点击 `Create Zone`）
 3. 命名您的区域，并将 DNS 名称设置为 `mystuff.com.`（注意末尾的 `.`
 4. 点击 `Create` 按钮
@@ -131,3 +131,5 @@ curl https://drycc.54.218.85.175.ip.drycc.cc/v2/
 
 [AWS recommends]: https://docs.aws.amazon.com/ElasticLoadBalancing/latest/DeveloperGuide/using-domain-names-with-elb.html
 [cloud dns]: https://cloud.google.com/dns/docs
+
+[load balancer]: https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer

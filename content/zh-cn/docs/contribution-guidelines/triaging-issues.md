@@ -53,7 +53,7 @@ security     | 与安全相关的问题，如 TLS 加密、网络隔离、身份
 - docs
 - kubernetes
 - registry
-- router
+- gateway
 - store (Ceph)
 - tests
 

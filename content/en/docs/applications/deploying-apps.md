@@ -52,11 +52,10 @@ Learn more: [Deploying with Container Images](../applications/using-container-im
 
 ## Tune Application Settings
 
-Configure application-specific settings using `drycc config:set`. These override global defaults:
+Configure application-specific settings using `drycc config set`. These override global defaults:
 
 | Setting | Description |
 |---------|-------------|
-| `DRYCC_DISABLE_CACHE` | Disable the [imagebuilder cache][] (default: not set) |
 | `DRYCC_DEPLOY_BATCHES` | Number of pods to bring up/down sequentially during scaling (default: number of available nodes) |
 | `DRYCC_DEPLOY_TIMEOUT` | Deploy timeout in seconds per batch (default: 120) |
 | `IMAGE_PULL_POLICY` | Kubernetes [image pull policy][pull-policy] (default: "IfNotPresent"; allowed: "Always", "IfNotPresent") |
@@ -83,7 +82,7 @@ The base timeout extends for:
 
 ### Deployments
 
-Drycc Workflow uses [Kubernetes Deployments][] for deployments. Previous versions used ReplicationControllers (enable with `DRYCC_KUBERNETES_DEPLOYMENTS=1`).
+Drycc Workflow uses Kubernetes [Deployments][] for every process type.
 
 Benefits of Deployments include:
 - Server-side rolling updates in Kubernetes
@@ -97,7 +96,6 @@ Each deployment creates:
 
 The CLI behavior remains the same. The only visible difference is in `drycc ps` output showing different pod names.
 
-[slugbuilder cache]: ./managing-app-configuration.md#slugbuilder-cache
 [install client]: ../users/cli.md#installation
 [application]: ../reference-guide/terms.md#application
 [controller]: ../understanding-workflow/components.md#controller
@@ -105,3 +103,5 @@ The CLI behavior remains the same. The only visible difference is in `drycc ps` 
 [Deployments]: http://kubernetes.io/docs/user-guide/deployments/
 [kubernetes-deployment-revision]: http://kubernetes.io/docs/user-guide/deployments/#revision-history-limit
 [ReplicationControllers]: http://kubernetes.io/docs/user-guide/replication-controller/
+
+[pull-policy]: https://kubernetes.io/docs/concepts/containers/images/#image-pull-policy

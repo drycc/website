@@ -93,7 +93,7 @@ Uploading id_drycc.pub to drycc... done
     To ssh://git@drycc.staging-2.drycc.cc:2222/skiing-keypunch.git
      * [new branch]      master -> master
 
-    $ curl -s http://skiing-keypunch.example.com
+    $ curl -sk https://skiing-keypunch.example.com
     Powered by Drycc
     Release v2 on skiing-keypunch-v2-web-02zb9
 
@@ -116,37 +116,29 @@ Uploading id_drycc.pub to drycc... done
 
 Drycc 将循环遍历每个 buildpack 的 `bin/detect` 脚本以匹配您推送的代码。
 
-{{% alert title="Note" color="info" %}}
-如果您正在测试 [Scala Buildpack][]，[Builder][] 至少需要 512MB 可用内存来执行 Scala Build Tool。
-{{% /alert %}}
+## 使用自定义构建器
 
-## 使用自定义 Buildpack
+平台构建器是默认值。要使用不同的 CNB 构建器镜像，请在应用根目录的 `project.toml` 中声明：
 
-要使用自定义 buildpack，您需要在您的根路径应用中创建 `.pack_builder` 文件。
+```toml
+[build]
+builder = "registry.example.com/custom/buildpacks:latest"
+```
 
-    $  tee > .pack-builder << EOF
-       > registry.drycc.cc/drycc/buildpacks:bookworm
-       > EOF
+也支持 `[io.buildpacks] builder = "..."` 形式。构建器引用必须是单个镜像名称。工作区中的 `.pack-builder` 文件会被忽略，永远不会读取。
 
-在您的下一次 `git push` 中，将使用自定义 buildpack。
+`project.toml` 中的外部 buildpack 声明（`build.buildpacks`）会在 pack 运行前被拒绝；可用的 buildpack 由所选构建器镜像定义。
 
 ## 使用私有仓库
 
-要从私有仓库拉取代码，将 `SSH_KEY` 环境变量设置为具有访问权限的私钥。使用私钥文件的路径或原始密钥材料：
+需要从私有仓库获取依赖的 buildpack 可以使用 `SSH_KEY` 环境变量。将其设置为具有访问权限的私钥，可以是文件路径或原始密钥材料：
 
     $ drycc config set SSH_KEY=/home/user/.ssh/id_rsa
     $ drycc config set SSH_KEY="""-----BEGIN RSA PRIVATE KEY-----
     (...)
     -----END RSA PRIVATE KEY-----"""
 
-例如，要使用托管在私有 GitHub URL 的自定义 buildpack，请确保 SSH 公钥存在于您的 [GitHub 设置][] 中。然后将 `SSH_KEY` 设置为相应的 SSH 私钥，并将 `.pack_builder` 设置为构建器镜像：
-
-    $  tee > .pack-builder << EOF
-       > registry.drycc.cc/drycc/buildpacks:bookworm
-       > EOF
-    $ git add .buildpack
-    $ git commit -m "chore(buildpack): modify the pack_builder"
-    $ git push drycc master
+密钥会挂载到构建环境，但不会覆盖构建器镜像。
 
 ## 构建器选择器
 

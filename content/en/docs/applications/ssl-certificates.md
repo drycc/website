@@ -1,176 +1,212 @@
 ---
 title: SSL Certificates
 linkTitle: SSL Certificates
-description: Configure SSL certificates for secure HTTPS connections on custom domains in Drycc applications.
+description: Configure HTTPS for custom domains with uploaded certificates or automatic certificate management in Drycc applications.
 weight: 14
 ---
 
-SSL is a cryptographic protocol that provides end-to-end encryption and integrity for all web requests. Applications that transmit sensitive data should enable SSL to ensure all information is transmitted securely.
-
-To enable SSL on a custom domain, such as `www.example.com`, use the SSL certificate endpoint.
+Drycc serves every platform endpoint over HTTPS. Application TLS is configured per app: enable automatic certificate management with `drycc tls auto enable`, or upload and attach a certificate with `drycc certs` for a **custom domain**.
 
 {{% alert title="Note" color="info" %}}
-The `drycc certs` command is only useful for custom domains. Default application domains are SSL-enabled by default and can be accessed using HTTPS, for example `https://foo.dryccapp.com` (provided that you have [installed your wildcard certificate][platform-ssl] on the routers or load balancer).
+The platform certificate is controlled by `global.certificateIssuer` (`selfSigned`, `acme`, or `external`). See [System Requirements](../installing-workflow/system-requirements.md#cert-manager) for the platform side. The commands on this page manage certificates for application domains.
 {{% /alert %}}
 
 ## Overview
 
-Due to the unique nature of SSL validation, provisioning SSL for your domain is a multi-step process that involves several third parties. You will need to:
+Provisioning SSL for a custom domain involves:
 
-1. Purchase an SSL certificate from your SSL provider
-2. Upload the certificate to Drycc
+1. Acquiring a certificate for the domain from a certificate authority.
+2. Routing the domain to the application with `drycc domains add`.
+3. Uploading the certificate and key with `drycc certs add`.
+4. Attaching the certificate to the domain with `drycc certs attach`.
 
-## Acquire an SSL Certificate
-
-Purchasing an SSL certificate varies in cost and process depending on the vendor. [RapidSSL][] offers a simple way to purchase a certificate and is a recommended solution. If you can use this provider, see [buy an SSL certificate with RapidSSL][] for instructions.
+Alternatively, enable automatic certificate management with `drycc tls auto enable`; the Controller requests and renews the certificate through cert-manager.
 
 ## DNS and Domain Configuration
 
-Once the SSL certificate is provisioned and confirmed, you must route requests for your domain through Drycc. Unless you've already done so, add the domain specified when generating the CSR to your application with:
+Add the custom domain to the application:
 
-    $ drycc domains add www.example.com --ptype=web -a foo
-    Adding www.example.com to foo... done
+```
+$ drycc domains add www.example.com --ptype=web -a foo
+Adding www.example.com to foo... done
+```
+
+The domain's DNS record must point at the platform gateway. See [Configuring DNS](../managing-workflow/configuring-dns.md).
 
 ## Add a Certificate
 
-Add your certificate, any intermediate certificates, and private key to the endpoint using the `certs:add` command.
+Upload the certificate, any intermediate certificates, and the private key:
 
-    $ drycc certs add example-com server.crt server.key -a foo
-    Adding SSL endpoint... done
-    www.example.com
+```
+$ drycc certs add example-com server.crt server.key -a foo
+Adding SSL endpoint... done
+www.example.com
+```
 
 {{% alert title="Note" color="info" %}}
-The certificate name can only contain lowercase letters (a-z), numbers (0-9), and hyphens.
+The certificate name can contain only lowercase letters (a-z), numbers (0-9), and hyphens.
 {{% /alert %}}
 
-The Drycc platform will examine the certificate and extract relevant information such as the Common Name, Subject Alternative Names (SAN), fingerprint, and more.
-
-This allows for wildcard certificates and multiple domains in the SAN without uploading duplicates.
+Drycc examines the certificate and extracts its Common Name, Subject Alternative Names (SAN), fingerprint, and validity dates. Wildcard certificates and multiple SAN entries can be used without uploading duplicates.
 
 ### Add a Certificate Chain
 
-Sometimes certificates (such as self-signed or inexpensive certificates) require additional certificates to establish the chain of trust. Bundle all certificates into one file with your site's certificate first:
+Some certificates require intermediate certificates to establish the chain of trust. Bundle them into one file with the site certificate first:
 
-    $ cat server.crt server.ca > server.bundle
+```
+$ cat server.crt server.ca > server.bundle
+$ drycc certs add example-com server.bundle server.key -a foo
+Adding SSL endpoint... done
+www.example.com
+```
 
-Then add them to Drycc using the `certs add` command:
+## Attach a Certificate to a Domain
 
-    $ drycc certs add example-com server.bundle server.key -a foo
-    Adding SSL endpoint... done
-    www.example.com
+Certificates are not attached to domains automatically:
 
-## Attach SSL Certificate to a Domain
+```
+$ drycc certs attach example-com example.com -a foo
+```
 
-Certificates are not automatically connected to domains. You must manually attach a certificate to a domain:
+Each certificate can be attached to multiple domains. Remove an association with:
 
-    $ drycc certs attach example-com example.com -a foo
+```
+$ drycc certs detach example-com example.com -a foo
+```
 
-Each certificate can be connected to multiple domains. There is no need to upload duplicates.
+## Inspect Certificates
 
-To remove an association:
+```
+$ drycc certs
+NAME           COMMON-NAME    EXPIRES        SAN                 DOMAINS
+example-com    example.com    14 Jan 2017    blog.example.com    example.com
+```
 
-    $ drycc certs detach example-com example.com -a foo
+Detailed information for one certificate:
 
-## Certificate Overview
+```
+$ drycc certs info example-com -a foo
+=== example-com Certificate
+Common Name(s):     example.com
+Expires At:         2017-01-14 23:57:57 +0000 UTC
+Starts At:          2016-01-15 23:57:57 +0000 UTC
+Fingerprint:        7A:CA:B8:50:FF:8D:EB:03:3D:AC:AD:13:4F:EE:03:D5:5D:EB:5E:37:51:8C:E0:98:F8:1B:36:2B:20:83:0D:C0
+Subject Alt Name:   blog.example.com
+Issuer:             /C=US/ST=CA/L=San Francisco/O=Drycc/OU=Engineering/CN=example.com
+Subject:            /C=US/ST=CA/L=San Francisco/O=Drycc/OU=Engineering/CN=example.com
 
-You can verify the details of your domain's SSL configuration with `drycc certs`:
-
-    $ drycc certs
-    NAME           COMMON-NAME    EXPIRES        SAN                 DOMAINS
-    example-com    example.com    14 Jan 2017    blog.example.com    example.com
-
-Or view detailed information for each certificate:
-
-    $ drycc certs info example-com -a foo
-
-    === bar-com Certificate
-    Common Name(s):     example.com
-    Expires At:         2017-01-14 23:57:57 +0000 UTC
-    Starts At:          2016-01-15 23:57:57 +0000 UTC
-    Fingerprint:        7A:CA:B8:50:FF:8D:EB:03:3D:AC:AD:13:4F:EE:03:D5:5D:EB:5E:37:51:8C:E0:98:F8:1B:36:2B:20:83:0D:C0
-    Subject Alt Name:   blog.example.com
-    Issuer:             /C=US/ST=CA/L=San Francisco/O=Drycc/OU=Engineering/CN=example.com/emailAddress=engineering@drycc.cc
-    Subject:            /C=US/ST=CA/L=San Francisco/O=Drycc/OU=Engineering/CN=example.com/emailAddress=engineering@drycc.cc
-
-    Connected Domains:  example.com
-    Owner:              admin-user
-    Created:            2016-01-28 19:07:41 +0000 UTC
-    Updated:            2016-01-30 00:10:02 +0000 UTC
-
-## Testing SSL
-
-Use a command-line utility like `curl` to test that everything is configured correctly for your secure domain.
-
-{{% alert title="Note" color="info" %}}
-The `-k` option tells curl to ignore untrusted certificates.
-{{% /alert %}}
-
-Pay attention to the output. It should print `SSL certificate verify ok`. If it prints something like `common name: www.example.com (does not match 'www.somedomain.com')`, then something is not configured correctly.
-
-## Enforce SSL at the Router
-
-To enforce that all HTTP requests are redirected to HTTPS, enable TLS enforcement at the router level:
-
-    $ drycc tls force enable -a foo
-    Enabling https-only requests for foo... done
-
-Users hitting the HTTP endpoint for the application will now receive a 301 redirect to the HTTPS endpoint.
-
-To disable enforced TLS:
-
-    $ drycc tls force disable -a foo
-    Disabling https-only requests for foo... done
+Connected Domains:  example.com
+Owner:              admin-user
+Created:            2016-01-28 19:07:41 +0000 UTC
+Updated:            2016-01-30 00:10:02 +0000 UTC
+```
 
 ## Automated Certificate Management
 
-With Automated Certificate Management (ACM), Drycc automatically manages TLS certificates for applications with Hobby and Professional dynos on the Common Runtime, and for applications in Private Spaces that enable the feature.
+Automatic certificate management asks cert-manager to issue and renew certificates for the application's domains. It requires the platform issuer mode to be `acme` or `selfSigned`; in `external` mode the Controller creates no Issuer or Certificate and you must upload certificates with `drycc certs`.
 
-Certificates handled by ACM automatically renew one month before they expire, and new certificates are created automatically whenever you add or remove a custom domain. All applications with paid dynos include ACM for free.
+Enable it:
 
-Automated Certificate Management uses Let's Encrypt, the free, automated, and open certificate authority for managing your application's TLS certificates. Let's Encrypt is run for the public benefit by the Internet Security Research Group (ISRG).
+```
+$ drycc tls auto enable -a foo
+Enabling certs-auto requests for foo... done
+```
 
-To enable ACM:
+Disable it:
 
-    $ drycc tls auto enable -a foo
+```
+$ drycc tls auto disable -a foo
+Disabling certs-auto requests for foo... done
+```
 
-To disable ACM:
+### Configure the ACME Issuer
 
-    $ drycc tls auto disable -a foo
+With `global.certificateIssuer=acme`, configure the ACME account and server used for the application:
+
+```
+$ drycc tls issuer --server https://acme-v02.api.letsencrypt.org/directory \
+    --email ops@example.com \
+    -a foo
+Adding issuer requests for foo... done
+```
+
+For a CA that requires external account binding, add `--key-id` and `--key-secret`. The defaults are the cert-manager ACME server and `anonymous@cert-manager.io`.
+
+With `global.certificateIssuer=selfSigned`, the Controller creates a per-application self-signed Issuer automatically and ignores the ACME account settings. Browsers warn about these certificates unless the platform CA is trusted; this is intended for private or IP-based domains.
+
+## Enforce HTTPS at the Gateway
+
+Redirect all plaintext HTTP requests for an application to HTTPS:
+
+```
+$ drycc tls force enable -a foo
+Enabling https-only requests for foo... done
+```
+
+Disable the redirect:
+
+```
+$ drycc tls force disable -a foo
+Disabling https-only requests for foo... done
+```
+
+## Inspect TLS Settings and Events
+
+```
+$ drycc tls info -a foo
+UUID:          5f2c1b0e-...
+CertsAuto:     true
+HTTPSEnforced: true
+Issuer:
+               Email:  ops@example.com
+               Server: https://acme-v02.api.letsencrypt.org/directory
+Events:
+               Name:   foo
+               Kind:   Issuer
+               Type:   Ready
+               Status: True
+```
+
+`Events` contains cert-manager Issuer, Certificate, and CertificateRequest conditions, which makes it the first place to look when automatic issuance does not complete.
 
 ## Remove a Certificate
 
-You can remove a certificate using the `certs:remove` command:
+```
+$ drycc certs remove example-com -a foo
+Removing www.example.com... Done.
+```
 
-    $ drycc certs remove my-cert -a foo
-    Removing www.example.com... Done.
+Detach the certificate from its domains first. Removing a certificate that is still attached leaves those domains without a usable certificate.
 
-## Swapping Certificates
+## Swap Certificates
 
-Over the lifetime of an application, you will need to acquire certificates with new expiration dates and apply them to all relevant applications. The recommended way to swap certificates is:
+Use certificate names that include the expiry year, such as `example-com-2025`. To replace a certificate:
 
-Be intentional with certificate names, such as `example-com-2017`, where the year signifies the expiry year. This allows for `example-com-2018` when a new certificate is purchased.
+```
+$ drycc certs detach example-com-2025 example.com -a foo
+$ drycc certs attach example-com-2026 example.com -a foo
+```
 
-Assuming all applications are already using `example-com-2017`, run the following commands (they can be chained together):
-
-    $ drycc certs detach example-com-2017 example.com -a foo
-    $ drycc certs attach example-com-2018 example.com -a foo
-
-This handles a single domain, allowing you to verify everything worked as planned and slowly roll it out to other applications using the same method.
+This lets you verify the new certificate on one domain before rolling it out to other applications.
 
 ## Troubleshooting
 
-Here are some steps you can follow if your SSL endpoint is not working as expected.
-
 ### Untrusted Certificate
 
-In some cases when accessing the SSL endpoint, it may list your certificate as untrusted.
+If the certificate is reported as untrusted, it may not chain to a root CA trusted by browsers. If it was signed by a trusted root, the usual cause is a missing intermediate certificate. Download the intermediates from your CA, remove the certificate, and add the full chain again.
 
-If this occurs, it may be because it is not trusted by Mozilla's list of [root CAs][]. If this is the case, your certificate may be considered untrusted for many browsers.
+### Certificate Not Issued
 
-If you have uploaded a certificate that was signed by a root authority but you get the message that it is not trusted, then something is wrong with the certificate. For example, it may be missing [intermediate certificates][]. If so, download the intermediate certificates from your SSL provider, remove the certificate from Drycc, and re-run the `certs add` command.
+Use `drycc tls info` to read the cert-manager events. Common causes are:
+
+- The domain does not resolve to the platform gateway.
+- Port 80 is not reachable for ACME HTTP-01 validation.
+- The platform issuer mode is `external`, which disables automatic issuance.
+- The ACME account or EAB credentials are wrong.
+
+For the platform certificate itself, check the `drycc-tls` Certificate and Secret in the `drycc` namespace.
 
 [RapidSSL]: https://www.rapidssl.com/
-[buy an SSL certificate with RapidSSL]: https://www.rapidssl.com/buy-ssl/
 [platform-ssl]: https://gateway-api.sigs.k8s.io/guides/tls/
 [root CAs]: https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/included/
-[intermediate certificates]: http://en.wikipedia.org/wiki/Intermediate_certificate_authorities
+[intermediate certificates]: https://en.wikipedia.org/wiki/Intermediate_certificate_authority

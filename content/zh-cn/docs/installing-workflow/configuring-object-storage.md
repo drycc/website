@@ -33,30 +33,30 @@ Drycc Workflow 的 helm chart 可以轻松配置以将 Workflow 组件连接到�
 
 操作员应该在运行 `helm install` 之前通过编辑 Helm values 文件来配置对象存储。为此：
 
-* 通过运行 `helm inspect values oci://registry.drycc.cc/drycc/charts/workflow > values.yaml` 获取 Helm values
+* 通过运行 `helm show values oci://registry.drycc.cc/drycc/charts/workflow > values.yaml` 获取 Helm values
 * 更新 `builder/storage` 和 `registry/storage` 参数以引用您使用的平台。
 * 找到您的存储类型的相应部分，并提供适当的值，包括区域、桶名称和访问凭据。
 * 保存您的更改。
 
 {{% alert title="Note" color="info" %}}
-假设我们使用 MinIO 的 Play 作为存储，需要注意的是它仅是一个测试服务器，不应在生产环境中使用：
+假设我们使用 一个 S3 兼容的测试服务 作为存储，需要注意的是它仅是一个测试服务器，不应在生产环境中使用：
 
-	$ helm install drycc oci://registry.drycc.cc/drycc/charts/workflow \
+	$ helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow \
 		--namespace drycc \
 		--set global.platformDomain=youdomain.com \
 		--set builder.storageBucket=registry \
-		--set builder.storageEndpoint=https://play.min.io \
-		--set builder.storageAccesskey=Q3AM3UQ867SPQQA43P2F \
-		--set builder.storageSecretkey=zuf+tfteSlswRu7BJ86wekitnifILbZam1KYY3TG \
+		--set builder.storageEndpoint=https://s3.example.com \
+		--set builder.storageAccesskey=AKIAEXAMPLE \
+		--set builder.storageSecretkey=secretkey \
 		--set builder.storagePathStyle=auto \
 		--set registry.storageBucket=registry \
-		--set registry.storageEndpoint=https://play.min.io \
-		--set registry.storageAccesskey=Q3AM3UQ867SPQQA43P2F \
-		--set registry.storageSecretkey=zuf+tfteSlswRu7BJ86wekitnifILbZam1KYY3TG \
+		--set registry.storageEndpoint=https://s3.example.com \
+		--set registry.storageAccesskey=AKIAEXAMPLE \
+		--set registry.storageSecretkey=secretkey \
 		--set registry.storagePathStyle=auto
 {{% /alert %}}
 
-现在您可以使用所需的集群外对象存储运行 `helm install drycc oci://registry.drycc.cc/drycc/charts/workflow --namespace drycc -f values.yaml`。
+现在您可以使用所需的集群外对象存储运行 `helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow --namespace drycc -f values.yaml`。
 
 
 [storage]: ../understanding-workflow/components.md#object-storage

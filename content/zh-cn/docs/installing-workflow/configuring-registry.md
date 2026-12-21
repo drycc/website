@@ -7,7 +7,7 @@ weight: 5
 
 Drycc Workflow 默认附带 [registry][registry] 组件，它提供集群内容器注册表，由平台配置的 [object storage][storage] 支持。操作员可能出于性能或安全原因想要使用集群外注册表。
 
-## 配置集群外私有注册表
+## 配置集群外私有注册表 {#configuring-off-cluster-private-registry}
 
 每个依赖注册表的组件使用两个输入进行配置：
 
@@ -24,12 +24,12 @@ Drycc Workflow 目前支持：
 
 ## 配置
 
-  1. 如果您尚未获取 values 文件，请使用 `helm inspect values drycc/workflow > values.yaml` 获取
+  1. 如果您尚未获取 values 文件，请使用 `helm show values oci://registry.drycc.cc/drycc/charts/workflow > values.yaml` 获取
   1. 通过修改 values 文件更新注册表位置详细信息：
     * 将 `registry.enabled` 参数更新为引用您使用的注册表位置：`true`、`false`
     * 更新与您的注册表位置类型对应的部分中的值。
 
-现在您可以使用所需的注册表运行 `helm install drycc oci://registry.drycc.cc/drycc/charts/workflow --namespace drycc -f values.yaml`。
+现在您可以使用所需的注册表运行 `helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow --namespace drycc -f values.yaml`。
 
 ## 示例
 在这里，我们展示了获取的 `values.yaml` 文件的相关部分在为特定集群外注册表配置后可能的样子：

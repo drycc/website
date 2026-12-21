@@ -7,7 +7,11 @@ weight: 6
 
 ## 新功能
 
-**新增！** `/v2/apps/{name}/logs` 端点已修复，不再返回 `b'log data'`，而是返回正常的字符串 `log data`
+- 应用属于工作空间。客户应用请求按工作空间角色授权，应用创建、转移、归档和配额都与工作空间相关。
+- 通过 services、gateways 和 routes 端点管理 Gateway API 资源。
+- Addon 取代了旧的 service-catalog 资源端点。
+- `/v2/apps/{name}/logs` 返回 `log data` 等普通字符串，而不是 `b'log data'`。
+- 应用级权限端点已移除；请通过工作空间管理访问权限。
 
 
 ## 认证
@@ -207,10 +211,12 @@ DRYCC_PLATFORM_VERSION: 2.3.0
 
 ### 列出所有应用
 
+应用在工作空间内列出。通过查询参数传入工作空间名称。
+
 示例请求：
 
 ```
-GET /v2/apps HTTP/1.1
+GET /v2/apps?workspace=exampleworkspace HTTP/1.1
 Host: drycc.example.com
 Authorization: token abc123
 ```
@@ -231,10 +237,11 @@ Content-Type: application/json
         {
             "created": "2014-01-01T00:00:00UTC",
             "id": "example-go",
-            "owner": "test",
+            "uid": 1,
+            "archived": false,
+            "workspace": "exampleworkspace",
             "structure": {},
             "updated": "2014-01-01T00:00:00UTC",
-            "url": "example-go.example.com",
             "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75"
         }
     ]
@@ -269,10 +276,11 @@ Content-Type: application/json
 {
     "created": "2014-01-01T00:00:00UTC",
     "id": "example-go",
-    "owner": "test",
+    "uid": 1,
+    "archived": false,
+    "workspace": "exampleworkspace",
     "structure": {},
     "updated": "2014-01-01T00:00:00UTC",
-    "url": "example-go.example.com",
     "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75"
 }
 ```
@@ -316,39 +324,38 @@ Content-Type: application/json
 {
     "created": "2014-01-01T00:00:00UTC",
     "id": "example-go",
-    "owner": "test",
+    "uid": 1,
+    "archived": false,
+    "workspace": "exampleworkspace",
     "structure": {},
     "updated": "2014-01-01T00:00:00UTC",
-    "url": "example-go.example.com",
     "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75"
 }
 ```
 
-### 更新应用详情
+### 将应用转移到其他工作空间
+
+更新应用现在表示将应用转移到另一个工作空间。调用者必须是两个工作空间的 `admin`。
 
 示例请求：
 
 ```
 POST /v2/apps/example-go/ HTTP/1.1
 Host: drycc.example.com
+Content-Type: application/json
 Authorization: token abc123
-```
 
-可选参数：
-
-```
 {
-  "owner": "test"
+  "workspace": "targetworkspace"
 }
 ```
 
 示例响应：
 
 ```
-HTTP/1.1 200 OK
+HTTP/1.1 204 NO CONTENT
 DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 1.8.0
-Content-Type: application/json
+DRYCC_PLATFORM_VERSION: 2.3.0
 ```
 
 ### 获取应用日志
@@ -1297,169 +1304,24 @@ DRYCC_API_VERSION: 2.3
 DRYCC_PLATFORM_VERSION: 2.3.0
 ```
 
-## 权限
+## 工作空间
 
-### 列出应用权限
+应用属于工作空间，工作空间成员身份是访问控制的边界。对应用及其子资源的请求会根据调用者在应用所在工作空间中的角色进行授权：
 
-> **注意**
->
-> 这不包括应用所有者。
+| 请求方法 | 所需角色 |
+|----------|----------|
+| `GET`、`HEAD`、`OPTIONS` | `viewer`、`member` 或 `admin` |
+| `POST`、`PUT`、`PATCH` | `member` 或 `admin` |
+| `DELETE` | `admin` |
 
-示例请求：
+应用转移、归档和恢复还要求源工作空间的 `admin` 角色；转移还要求目标工作空间的 `admin` 角色。
 
-```
-GET /v2/apps/example-go/perms/ HTTP/1.1
-Host: drycc.example.com
-Authorization: token abc123
-```
-
-示例响应：
-
-```
-HTTP/1.1 200 OK
-DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 2.3.0
-Content-Type: application/json
-
-{
-    "users": [
-        "test",
-        "foo"
-    ]
-}
-```
-
-### 创建应用权限
+### 列出工作空间
 
 示例请求：
 
 ```
-POST /v2/apps/example-go/perms/ HTTP/1.1
-Host: drycc.example.com
-Authorization: token abc123
-
-{"username": "example"}
-```
-
-示例响应：
-
-```
-HTTP/1.1 201 CREATED
-DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 2.3.0
-```
-
-### 移除应用权限
-
-示例请求：
-
-```
-DELETE /v2/apps/example-go/perms/example HTTP/1.1
-Host: drycc.example.com
-Authorization: token abc123
-```
-
-示例响应：
-
-```
-HTTP/1.1 204 NO CONTENT
-DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 2.3.0
-```
-
-### 列出管理员
-
-示例请求：
-
-```
-GET /v2/admin/perms/ HTTP/1.1
-Host: drycc.example.com
-Authorization: token abc123
-```
-
-示例响应：
-
-```
-HTTP/1.1 200 OK
-DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 2.3.0
-Content-Type: application/json
-
-{
-    "count": 2,
-    "next": null
-    "previous": null,
-    "results": [
-        {
-            "username": "test",
-            "is_superuser": true
-        },
-        {
-            "username": "foo",
-            "is_superuser": true
-        }
-    ]
-}
-```
-
-### 授予用户管理员权限
-
-> **注意**
->
-> 此命令需要管理员权限
-
-示例请求：
-
-```
-POST /v2/admin/perms HTTP/1.1
-Host: drycc.example.com
-Authorization: token abc123
-
-{"username": "example"}
-```
-
-示例响应：
-
-```
-HTTP/1.1 201 CREATED
-DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 2.3.0
-```
-
-### 移除用户的管理员权限
-
-> **注意**
->
-> 此命令需要管理员权限
-
-示例请求：
-
-```
-DELETE /v2/admin/perms/example HTTP/1.1
-Host: drycc.example.com
-Authorization: token abc123
-```
-
-示例响应：
-
-```
-HTTP/1.1 204 NO CONTENT
-DRYCC_API_VERSION: 2.3
-DRYCC_PLATFORM_VERSION: 2.3.0
-```
-
-## 用户
-
-### 列出所有用户
-
-> **注意**
->
-> 此命令需要管理员权限
-
-示例请求：
-
-```
-GET /v2/users HTTP/1.1
+GET /v2/workspaces/ HTTP/1.1
 Host: drycc.example.com
 Authorization: token abc123
 ```
@@ -1478,19 +1340,507 @@ Content-Type: application/json
     "previous": null,
     "results": [
         {
-            "id": 1,
-            "last_login": "2014-10-19T22:01:00.601Z",
-            "is_superuser": true,
-            "username": "test",
-            "first_name": "test",
-            "last_name": "testerson",
-            "email": "test@example.com",
-            "is_staff": true,
-            "is_active": true,
-            "date_joined": "2014-10-19T22:01:00.601Z",
-            "groups": [],
-            "user_permissions": []
+            "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75",
+            "id": "exampleworkspace",
+            "uid": 1,
+            "email": "team@example.com",
+            "created": "2025-01-10T09:00:00Z",
+            "updated": "2025-01-10T09:00:00Z"
         }
     ]
 }
 ```
+
+### 创建工作空间
+
+示例请求：
+
+```
+POST /v2/workspaces/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "id": "exampleworkspace",
+    "email": "team@example.com"
+}
+```
+
+示例响应：
+
+```
+HTTP/1.1 201 CREATED
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75",
+    "id": "exampleworkspace",
+    "uid": 1,
+    "email": "team@example.com",
+    "created": "2025-01-10T09:00:00Z",
+    "updated": "2025-01-10T09:00:00Z"
+}
+```
+
+创建者会成为工作空间的第一个 `admin`。只有 `admin` 可以更新或删除工作空间，且只有单个成员的工作空间可以删除。
+
+### 列出工作空间成员
+
+```
+GET /v2/workspaces/exampleworkspace/members/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+示例响应：
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "count": 1,
+    "results": [
+        {
+            "id": 1,
+            "user": "admin",
+            "email": "admin@example.com",
+            "role": "admin",
+            "alerts": true,
+            "workspace": "exampleworkspace",
+            "created": "2025-01-10T09:00:00Z",
+            "updated": "2025-01-10T09:00:00Z"
+        }
+    ]
+}
+```
+
+### 更新工作空间成员
+
+```
+PATCH /v2/workspaces/exampleworkspace/members/admin/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "role": "member",
+    "alerts": false
+}
+```
+
+有效角色为 `admin`、`member` 和 `viewer`。非管理员成员只能修改自己的 `alerts` 字段；修改角色需要 `admin`。
+
+### 移除工作空间成员
+
+```
+DELETE /v2/workspaces/exampleworkspace/members/admin/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+示例响应：
+
+```
+HTTP/1.1 204 NO CONTENT
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+```
+
+### 邀请用户
+
+```
+POST /v2/workspaces/exampleworkspace/invitations/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "email": "user@example.com"
+}
+```
+
+响应包含邀请 `token`。访问 `GET /v2/workspaces/{id}/invitations/{token}/` 即接受邀请；配置邮件发送时，邀请邮件中包含该链接。
+
+## 应用配额
+
+Controller 在每个应用命名空间中创建名为 `drycc-app` 的 `ResourceQuota`，并暴露硬限制和当前用量。
+
+示例请求：
+
+```
+GET /v2/apps/example-go/quota/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+示例响应：
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "name": "drycc-app",
+    "hard": {
+        "pods": "20",
+        "limits.cpu": "32",
+        "limits.memory": "64Gi",
+        "services": "20",
+        "requests.storage": "1Ti"
+    },
+    "used": {
+        "pods": "3",
+        "limits.cpu": "2",
+        "limits.memory": "4Gi",
+        "services": "4",
+        "requests.storage": "200M"
+    }
+}
+```
+
+配额不存在时返回 `404`；Kubernetes 故障时返回 `503`。
+
+## 归档和恢复应用
+
+```
+POST /v2/apps/example-go/archive/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+```
+HTTP/1.1 204 NO CONTENT
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+```
+
+归档会把应用命名空间中的所有 Deployment 和 StatefulSet 副本数设置为零，并禁用自动扩缩容的扩容。`POST /v2/apps/example-go/unarchive/` 会恢复记录的副本数和自动扩缩容行为。这两个操作都需要 `admin` 角色。已归档应用的其他操作返回 `409 Conflict`；只允许 `unarchive`。
+
+## 应用服务
+
+Service 按进程类型选择 Pod，并暴露稳定的集群内名称。Service 的 `name` 同时也是 Route `backend_refs` 使用的 Kubernetes Service 名称。
+
+### 列出 Service
+
+```
+GET /v2/apps/example-go/services/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+示例响应：
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "count": 1,
+    "results": [
+        {
+            "app": "example-go",
+            "name": "example-go",
+            "ptype": "web",
+            "domain": "example-go.example-go.svc",
+            "ports": [
+                {"name": "http-80-tcp", "port": 80, "protocol": "TCP", "target_port": 8000}
+            ],
+            "created": "2025-01-10T09:00:00Z",
+            "updated": "2025-01-10T09:00:00Z"
+        }
+    ]
+}
+```
+
+### 创建或更新 Service
+
+```
+PUT /v2/apps/example-go/services/public-web/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "name": "public-web",
+    "ptype": "web",
+    "ports": [
+        {"port": 80, "protocol": "TCP", "target_port": 5000}
+    ]
+}
+```
+
+应用 Service 会替换其端口列表，但保持名称稳定。Service 名称创建后不能更改。
+
+### 删除 Service
+
+```
+DELETE /v2/apps/example-go/services/public-web/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+## 应用网关
+
+### 列出 Gateway
+
+```
+GET /v2/apps/example-go/gateways/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+示例响应：
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "count": 1,
+    "results": [
+        {
+            "app": "example-go",
+            "name": "example-go",
+            "ports": [{"port": 80, "protocol": "HTTP"}],
+            "addresses": [{"type": "IPAddress", "value": "203.0.113.10"}],
+            "created": "2025-01-10T09:00:00Z",
+            "updated": "2025-01-10T09:00:00Z"
+        }
+    ]
+}
+```
+
+### 创建或更新 Gateway
+
+```
+PUT /v2/apps/example-go/gateways/example-go/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "name": "example-go",
+    "ports": [
+        {"port": 80, "protocol": "HTTP"},
+        {"port": 443, "protocol": "HTTPS"}
+    ]
+}
+```
+
+端口协议为 `HTTP`、`HTTPS`、`TCP`、`UDP` 和 `TLS`。应用 Gateway 会替换其端口列表。
+
+### 删除 Gateway
+
+```
+DELETE /v2/apps/example-go/gateways/example-go/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+## 应用路由
+
+### 列出 Route
+
+```
+GET /v2/apps/example-go/routes/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+示例响应：
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "count": 1,
+    "results": [
+        {
+            "app": "example-go",
+            "name": "example-go",
+            "kind": "HTTPRoute",
+            "routable": true,
+            "parent_refs": [{"name": "example-go", "port": 80}],
+            "rules": [
+                {
+                    "backend_refs": [
+                        {"kind": "Service", "name": "example-go", "port": 80, "weight": 100}
+                    ]
+                }
+            ],
+            "created": "2025-01-10T09:00:00Z",
+            "updated": "2025-01-10T09:00:00Z"
+        }
+    ]
+}
+```
+
+### 创建或更新 Route
+
+```
+PUT /v2/apps/example-go/routes/example-go/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "name": "example-go",
+    "kind": "HTTPRoute",
+    "parent_refs": [{"name": "example-go", "port": 80}],
+    "rules": [
+        {
+            "matches": [{"path": {"type": "PathPrefix", "value": "/"}}],
+            "backend_refs": [{"kind": "Service", "name": "example-go", "port": 80, "weight": 100}]
+        }
+    ]
+}
+```
+
+支持的 kind 为 `HTTPRoute`、`GRPCRoute`、`TCPRoute`、`UDPRoute` 和 `TLSRoute`。创建后不能更改 kind。
+
+### 删除 Route
+
+```
+DELETE /v2/apps/example-go/routes/example-go/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+## Addon 类和 Addon
+
+### 列出 Addon 类
+
+```
+GET /v2/addon-classes/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+示例响应：
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "count": 1,
+    "results": [
+        {
+            "name": "valkey",
+            "description": "Valkey in-memory data store",
+            "kind": "Valkey",
+            "storage_model": "persistent",
+            "plans": [
+                {"name": "micro", "description": "Single small instance"}
+            ]
+        }
+    ]
+}
+```
+
+`GET /v2/addon-classes/valkey/` 返回调用者可见的单个类及其计划。
+
+### 列出应用已附加的 Addon
+
+```
+GET /v2/apps/example-go/addons/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+示例响应：
+
+```
+HTTP/1.1 200 OK
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+Content-Type: application/json
+
+{
+    "count": 1,
+    "results": [
+        {
+            "name": "my-valkey",
+            "app": "example-go",
+            "kind": "Valkey",
+            "plan": "micro",
+            "multiplier": 1,
+            "parameters": {},
+            "created": "2025-01-10T09:00:00Z",
+            "updated": "2025-01-10T09:00:00Z"
+        }
+    ]
+}
+```
+
+### 创建或更新 Addon
+
+```
+PUT /v2/apps/example-go/addons/my-valkey/ HTTP/1.1
+Host: drycc.example.com
+Content-Type: application/json
+Authorization: token abc123
+
+{
+    "kind": "valkey",
+    "plan": "micro",
+    "parameters": {}
+}
+```
+
+`kind` 选择 addon 类；`plan` 选择其中一个计划。创建后不能更改 addon 的 kind。Controller 创建 Kubernetes 自定义资源，由 Helm Broker 提供后端服务。
+
+### 获取 Addon 连接详情
+
+```
+GET /v2/apps/example-go/addons/my-valkey/connection/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+响应是解码后的连接 Secret，例如 `{"host": "my-valkey", "port": "6379", "username": "default", "password": "..."}`。
+
+### 删除 Addon
+
+```
+DELETE /v2/apps/example-go/addons/my-valkey/ HTTP/1.1
+Host: drycc.example.com
+Authorization: token abc123
+```
+
+示例响应：
+
+```
+HTTP/1.1 204 NO CONTENT
+DRYCC_API_VERSION: 2.3
+DRYCC_PLATFORM_VERSION: 2.3.0
+```
+
+## 应用 TLS 设置
+
+`POST /v2/apps/example-go/tls/` 接受以下负载之一：
+
+```
+{"https_enforced": true}
+{"certs_auto_enabled": true}
+{"issuer": {"email": "ops@example.com", "server": "https://acme-v02.api.letsencrypt.org/directory", "key_id": "", "key_secret": ""}}
+```
+
+`GET /v2/apps/example-go/tls/` 返回当前设置、issuer 以及 cert-manager 的 Issuer、Certificate 和 CertificateRequest 事件。在 `external` 平台签发模式下，不会创建自动证书资源；请使用证书 API 上传并附加证书。

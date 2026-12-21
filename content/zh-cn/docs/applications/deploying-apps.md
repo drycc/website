@@ -58,7 +58,6 @@ Dockerfiles 是一种强大的方式，可以定义基于您选择的基础操�
 
 设置                                         | 描述
 ----------------------------------------------- | ---------------------------------
-DRYCC_DISABLE_CACHE                             | 如果设置，将禁用 [imagebuilder 缓存][]（默认：未设置）
 DRYCC_DEPLOY_BATCHES                            | 在扩展期间顺序启动和停止的 pod 数量（默认：可用节点数量）
 DRYCC_DEPLOY_TIMEOUT                            | 每个部署批次的部署超时时间（秒）（默认：120）
 IMAGE_PULL_POLICY                               | 应用程序镜像的 Kubernetes [镜像拉取策略][pull-policy]（默认："IfNotPresent"）（允许值："Always"、"IfNotPresent"）
@@ -88,16 +87,14 @@ Kubernetes 负责整个部署，在后台进行滚动更新。因此，只有一
 
 ### Deployments
 
-Workflow 使用 [Deployments][] 进行部署。在之前的版本中，使用 [ReplicationControllers][]，可以通过 `DRYCC_KUBERNETES_DEPLOYMENTS=1` 启用 Deployments。
+Workflow 为每个进程类型使用 Kubernetes [Deployments][]。
 
-[Deployments][] 的优势是滚动更新将在 Kubernetes 服务器端发生，而不是在 Drycc Workflow Controller 中进行，以及其他一些 Pod 管理相关功能。这允许即使 CLI 连接中断，部署也能继续。
+[Deployments][] 的优势是滚动更新在 Kubernetes 服务器端发生，而不是在 Drycc Workflow Controller 中进行，并带来更好的 Pod 管理能力。即使 CLI 连接中断，部署也能继续。
 
-在后台，您的应用程序部署将由每个进程类型的 Deployment 对象组成，每个对象有多个 ReplicaSets（每个发布一个），这些 ReplicaSets 反过来管理运行您的应用程序的 Pods。
+在后台，您的应用部署由每个进程类型的 Deployment 对象组成，每个对象有多个 ReplicaSets（每个发布一个），这些 ReplicaSets 反过来管理运行应用的 Pod。
 
-Drycc Workflow 的行为在启用或禁用 `DRYCC_KUBERNETES_DEPLOYMENTS` 时相同（仅适用于 2.4 版本之前）。
-变化发生在后台。您在使用 CLI 时会看到差异的地方是 `drycc ps:list` 将以不同的方式输出 Pod 名称。
+CLI 行为保持一致，唯一的可见差异是 `drycc ps` 输出的 Pod 名称。
 
-[slugbuilder cache]: ./managing-app-configuration.md#slugbuilder-cache
 [install client]: ../users/cli.md#installation
 [application]: ../reference-guide/terms.md#application
 [controller]: ../understanding-workflow/components.md#controller
@@ -105,3 +102,6 @@ Drycc Workflow 的行为在启用或禁用 `DRYCC_KUBERNETES_DEPLOYMENTS` 时相
 [Deployments]: http://kubernetes.io/docs/user-guide/deployments/
 [kubernetes-deployment-revision]: http://kubernetes.io/docs/user-guide/deployments/#revision-history-limit
 [ReplicationControllers]: http://kubernetes.io/docs/user-guide/replication-controller/
+
+[应用程序]: ../reference-guide/terms.md#application
+[控制器]: ../understanding-workflow/components.md#controller

@@ -36,7 +36,7 @@ weight: 5
 ```
 
 ## [Grafana](https://grafana.com/)
-Grafana 允许用户创建自定义仪表板，可视化捕获到运行中的 VictoriaMetrics 组件的数据。默认情况下，Grafana 通过路由器使用[服务注解](https://github.com/drycc/router#how-it-works)暴露在以下 URL：`http://grafana.mydomain.com`。默认登录是 `admin/admin`。如果您有兴趣更改这些值，请参阅[调整组件设置][]。
+Grafana 允许用户创建自定义仪表板，可视化运行中的 VictoriaMetrics 组件捕获的数据。默认情况下，Grafana 通过平台网关暴露在 `https://drycc-grafana.<platformDomain>`。凭据来自 `grafana.adminUsername` 和 `grafana.adminPassword`；未设置时，chart 会在首次安装时自动生成。如需更改这些值，请参阅[调整组件设置][]。
 
 Grafana 将预加载几个仪表板，帮助操作员开始监控 Kubernetes 和 Drycc Workflow。这些仪表板旨在作为起点，并不包括生产安装中可能需要监控的每个项目。
 
@@ -64,7 +64,7 @@ Drycc Workflow 监控默认情况下不会将数据写入主机文件系统或�
      size: 5Gi # PVC size
 ```
 
-### 集群外 Grafana
+### 集群外 Grafana {#off-cluster-grafana}
 
 如果您希望提供自己的 Grafana 实例，可以在运行 `helm install` 之前在 `values.yaml` 文件中设置 `grafana.enabled`。
 
@@ -100,5 +100,8 @@ victoriametrics:
 要使用外部 VictoriaMetrics，请在运行 `helm install` 之前在 `values.yaml` 文件中提供以下值。
 
 * `victoriametrics.enabled=false`
-* `grafana.prometheusUrl="http://my.prometheus.url:9090"`
-* `controller.prometheusUrl="http://my.prometheus.url:9090"`
+* `grafana.prometheusUrl="https://my.prometheus.url"`
+* `controller.prometheusUrl="https://my.prometheus.url"`
+
+[Tuning Component Settings]: tuning-component-settings.md
+[调整组件设置]: tuning-component-settings.md

@@ -34,30 +34,30 @@ If you are using AWS S3 and your Kubernetes nodes are configured with appropriat
 
 Operators should configure object storage by editing the Helm values file before running `helm install`. To do so:
 
-* Fetch the Helm values by running `helm inspect values oci://registry.drycc.cc/drycc/charts/workflow > values.yaml`
+* Fetch the Helm values by running `helm show values oci://registry.drycc.cc/drycc/charts/workflow > values.yaml`
 * Update the `builder/storage` and `registry/storage` parameters to reference the platform you are using.
 * Find the corresponding section for your storage type and provide appropriate values including region, bucket names, and access credentials.
 * Save your changes.
 
 {{% alert title="Note" color="info" %}}
-Assume we are using MinIO's play for storage, noting that it is only a test server and should not be used in production environments:
+Assume we are using an S3-compatible test service for storage, noting that it is only a test server and should not be used in production environments:
 
-	$ helm install drycc oci://registry.drycc.cc/drycc/charts/workflow \
+	$ helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow \
 		--namespace drycc \
 		--set global.platformDomain=youdomain.com \
 		--set builder.storageBucket=registry \
-		--set builder.storageEndpoint=https://play.min.io \
-		--set builder.storageAccesskey=Q3AM3UQ867SPQQA43P2F \
-		--set builder.storageSecretkey=zuf+tfteSlswRu7BJ86wekitnifILbZam1KYY3TG \
+		--set builder.storageEndpoint=https://s3.example.com \
+		--set builder.storageAccesskey=AKIAEXAMPLE \
+		--set builder.storageSecretkey=secretkey \
 		--set builder.storagePathStyle=auto \
 		--set registry.storageBucket=registry \
-		--set registry.storageEndpoint=https://play.min.io \
-		--set registry.storageAccesskey=Q3AM3UQ867SPQQA43P2F \
-		--set registry.storageSecretkey=zuf+tfteSlswRu7BJ86wekitnifILbZam1KYY3TG \
+		--set registry.storageEndpoint=https://s3.example.com \
+		--set registry.storageAccesskey=AKIAEXAMPLE \
+		--set registry.storageSecretkey=secretkey \
 		--set registry.storagePathStyle=auto
 {{% /alert %}}
 
-You are now ready to run `helm install drycc oci://registry.drycc.cc/drycc/charts/workflow --namespace drycc -f values.yaml` using your desired object storage.
+You are now ready to run `helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow --namespace drycc -f values.yaml` using your desired object storage.
 
 
 [storage]: ../understanding-workflow/components.md#object-storage

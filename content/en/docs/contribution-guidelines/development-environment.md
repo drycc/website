@@ -10,7 +10,7 @@ In this guide, we walk you through the process of setting up a development envir
 We try to make it simple to hack on Drycc components. However, there are necessarily several moving pieces and some setup required. We welcome any suggestions for automating or simplifying this process.
 
 {{% alert title="Note" color="info" %}}
-The Drycc team is actively engaged in containerizing Go and Python based development environments tailored specifically for Drycc development in order to minimize the setup required. This work is ongoing. Refer to the [drycc/router][router] project for a working example of a fully containerized development environment.
+The Drycc team is actively engaged in containerizing Go and Python based development environments tailored specifically for Drycc development in order to minimize the setup required. This work is ongoing. Refer to the [drycc/gateway][gateway] project for a working example of a fully containerized development environment.
 {{% /alert %}}
 
 If you're just getting into the Drycc codebase, look for GitHub issues with the label [easy-fix][]. These are more straightforward or low-risk issues and are a great way to become more familiar with Drycc.
@@ -113,7 +113,7 @@ Although writing and executing tests are critical to ensuring code quality, most
 
 ### Running a Kubernetes Cluster for Development
 
-To run a Kubernetes cluster locally or elsewhere to support your development activities, refer to Drycc installation instructions [here](../quickstart/index.md).
+To run a Kubernetes cluster locally or elsewhere to support your development activities, refer to Drycc installation instructions [here](../quickstart/overview.md).
 
 ### Using a Development Registry
 
@@ -215,7 +215,7 @@ Satisfied with your changes?  Share them!
 Please read [Submitting a Pull Request](submitting-a-pull-request.md). It contains a checklist of
 things you should do when proposing a change to any Drycc component.
 
-[router]: https://github.com/drycc/router
+[gateway]: https://github.com/drycc/gateway
 [easy-fix]: https://github.com/issues?q=user%3Adrycc+label%3Aeasy-fix+is%3Aopen
 [git]: https://git-scm.com/
 [glide]: https://github.com/Masterminds/glide

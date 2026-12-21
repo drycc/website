@@ -31,7 +31,7 @@ Drycc Workflow 将您的应用作为一组可以根据其角色命名、扩展�
 使用 [远程容器镜像][container image] 的应用也会隐含 `web` 进程类型，并运行容器镜像中指定的 `CMD`。
 
 {{% alert title="Note" color="info" %}}
-`web` 进程类型是特殊的，因为它是默认进程类型，将从 Workflow 的路由器接收 HTTP 流量。其他进程类型可以任意命名。
+`web` 进程类型是特殊的，因为它是默认进程类型，通过平台网关接收 HTTP 流量。其他进程类型可以任意命名。
 {{% /alert %}}
 
 ## 声明进程类型
@@ -350,3 +350,5 @@ Readiness:    http-get headers=[] path=/geo/ port=8000 delay=120s timeout=10s pe
 [container image]: ../applications/using-container-images.md
 [HPA]: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
 [autoscale-algo]: https://github.com/kubernetes/community/blob/master/contributors/design-proposals/horizontal-pod-autoscaler.md#autoscaling-algorithm
+
+[进程模型]: https://devcenter.heroku.com/articles/process-model

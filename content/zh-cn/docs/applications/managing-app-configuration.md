@@ -95,29 +95,20 @@ Drycc 将数据库、缓存和队列等后端服务视为[附加资源][]。
 
 ## Buildpacks 缓存
 
-默认情况下，使用 [Imagebuilder][] 的应用将重用最新的镜像数据。
-在部署依赖于必须获取的第三方库的应用程序时，
-这可以大大加快部署速度。为了利用这一点，buildpack 必须通过写入缓存目录来实现
-缓存。大多数 buildpack 已经实现了这一点，但在使用
-自定义 buildpack 时，可能需要更改以充分利用缓存。
-
-### 禁用和重新启用缓存
-
-在某些情况下，缓存可能不会加快您的应用程序速度。要禁用缓存，您可以使用 `drycc config set DRYCC_DISABLE_CACHE=1` 设置
-`DRYCC_DISABLE_CACHE` 变量。当您禁用缓存时，Drycc 将清除它创建的用于存储缓存的文件。关闭后，运行
-`drycc config unset DRYCC_DISABLE_CACHE` 来重新启用缓存。
+使用 [Imagebuilder][] 的应用默认复用最新的镜像缓存，这可以加速需要获取第三方库的部署。Buildpack 通过写入缓存目录实现缓存。
 
 ### 清除缓存
 
-使用以下过程清除缓存：
+在应用根目录添加空的 `.clear-cache` 文件，下一次构建会收到 `--clear-cache` 参数：
 
-    $ drycc config set DRYCC_DISABLE_CACHE=1
-    $ git commit --allow-empty -m "Clearing Drycc cache"
-    $ git push drycc # (如果您使用不同的远程仓库，您应该使用您的远程仓库名称)
-    $ drycc config unset DRYCC_DISABLE_CACHE
+    $ touch .clear-cache
+    $ git add .clear-cache
+    $ git commit -m "Clear Drycc cache"
+    $ git push drycc # （如果远程名称不同请替换）
 
+每次需要从空缓存开始时都必须包含该文件；希望重新使用缓存时删除它。
 
-## 自定义健康检查
+## 自定义健康检查 {#custom-health-checks}
 
 默认情况下，Workflow 仅检查应用程序是否在其容器中启动。可以为应用程序配置健康检查探针来添加健康检查。健康检查作为 Kubernetes 容器探针实现。可以配置 'startup_probe' 'liveness_probe' 和 'readiness_probe'，每个探针可以是 'http_get'、'exec' 或 'tcp_socket' 类型，具体取决于容器所需的探针类型。
 
@@ -257,20 +248,24 @@ Workflow 支持使用 `drycc tags` 将应用程序隔离到一组节点上。
 为了使用标签，您必须首先使用适当的节点标签启动集群。如果您没有这样做，标签命令将失败。通过阅读["将 Pod 分配给节点"][pods-to-nodes]了解更多。
 {{% /alert %}}
 
-一旦您的节点配置了适当的标签选择器，使用 `drycc tags set` 将应用程序 ptype 限制到这些节点：
+一旦您的节点配置了适当的标签选择器，使用 `drycc tags set` 将应用的进程类型限制到这些节点：
 
 ```
-$ drycc tags set web environ=prod
-Applying tags...  done, v4
+$ drycc tags set environ=prod --ptype=web -a peachy-waxworks
+Applying tags... done
 
-environ  prod
+PTYPE    KEY        VALUE
+web      environ    prod
 ```
 
 
 [attached resources]: http://12factor.net/backing-services
+[附加资源]: http://12factor.net/backing-services
 [kubernetes-probes]: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes
 [pods-to-nodes]: http://kubernetes.io/docs/user-guide/node-selection/
 [release]: ../reference-guide/terms.md#release
-[router]:  ../understanding-workflow/components.md#router
-[Slugbuilder]: ../understanding-workflow/components.md#builder-builder-slugbuilder-and-imagebuilder
+[router]:  ../understanding-workflow/components.md#gateway
 [stores config in environment variables]: http://12factor.net/config
+[将配置存储在环境变量中]: http://12factor.net/config
+
+[Imagebuilder]: ../understanding-workflow/components.md#builder

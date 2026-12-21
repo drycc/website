@@ -81,7 +81,8 @@ DRYCC_DEPLOY_HOOK_SECRET_KEY                    | a private key used to compute 
 DRYCC_DEPLOY_REJECT_IF_PROCFILE_MISSING         | rejects a deploy if the previous build had a Procfile but the current deploy is missing it. A 409 is thrown in the API. Prevents accidental process types removal. (default: "false", allowed values: "true", "false")
 DRYCC_DEPLOY_PROCFILE_MISSING_REMOVE            | when turned on (default) any missing process type in a Procfile compared to the previous deploy is removed. When set to false will allow an empty Procfile to go through without removing missing process types, note that new images, configs and so on will get updated on all proc types.  (default: "true", allowed values: "true", "false")
 DRYCC_DEFAULT_CONFIG_TAGS                       | set tags for all applications by default, for example: '{"role": "worker"}'. (default: '')
-KUBERNETES_NAMESPACE_DEFAULT_QUOTA_SPEC         | set resource quota to application namespace by setting [ResourceQuota](http://kubernetes.io/docs/admin/resourcequota/) spec, for example: `{"spec":{"hard":{"pods":"10"}}}`, restrict app owner to spawn more then 10 pods (default: "", no quota will be applied to namespace)
+DRYCC_WORKSPACE_MAX_APPS                       | maximum number of Apps per Workspace; zero disables the limit (default: 10)
+DRYCC_RESOURCE_QUOTA_TEMPLATE                 | Django template rendered into the managed `drycc-app` ResourceQuota in each App namespace; an empty template disables automatic provisioning
 
 ### LDAP authentication settings
 

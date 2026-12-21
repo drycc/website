@@ -17,6 +17,8 @@ Drycc 预计可以在大多数现代 Linux 系统上运行。一些 OSS 有特�
 
 如果您想添加更多 Linux 发行版支持，请在 GitHub 上提交 issue 或直接提交 PR。
 
+安装程序面向 Kubernetes 1.30 或更高版本，并会安装满足该要求的当前 k3s 版本。如果要安装到现有集群，请先验证[系统要求](../installing-workflow/system-requirements.md)。
+
 ## 系统软件
 
 在安装 drycc workflow 之前，需要安装一些基本软件。
@@ -214,7 +216,7 @@ DRYCC_ADMIN_PASSWORD                                      | 必需项，指定 d
 CERTIFICATE_ISSUER                                        | 平台证书签发方式：`selfSigned`（默认，适用于内网）、`acme`（适用于公网域名）或 `external`（使用 Secret `drycc-tls` 中的操作者证书）
 CHANNEL                                                   | 默认安装 `stable` 通道。您也可以指定 `testing`
 DRYCC_REGISTRY                                            | 覆盖容器镜像注册表。默认为 `registry.drycc.cc`
-GATEWAY_CLASS                                             | 为安装的入口/网关资源指定 GatewayClass。默认为 `istio`
+GATEWAY_CLASS                                             | 为安装的网关资源指定 GatewayClass。默认为 `eg`（Envoy Gateway）
 CONTAINERD_RUNTIMES                                      | 要安装的 containerd 运行时列表，用逗号分隔，例如 `runc,crun,kata`。默认为 `runc`
 KUBERNETES_SERVICE_HOST                                   | 设置为 kube-apiserver 前面的负载均衡器的 HOST
 KUBERNETES_SERVICE_PORT                                   | 设置为 kube-apiserver 前面的负载均衡器的 PORT

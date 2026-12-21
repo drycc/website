@@ -19,7 +19,7 @@ Drycc Workflow 包括通过 `git push` 从源代码构建和部署的能力、�
 
 ## 开始使用
 
-要开始使用 Workflow，请遵循我们的 [快速开始](quickstart/index.md) 指南。
+要开始使用 Workflow，请遵循我们的 [快速开始](quickstart/overview.md) 指南。
 
 在我们的 [概念](understanding-workflow/concepts.md)、[架构](understanding-workflow/architecture.md) 和 [组件](understanding-workflow/components.md) 部分深入了解 Drycc Workflow。
 

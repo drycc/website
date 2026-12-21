@@ -1,134 +1,110 @@
 ---
-title: Managing App Resources
-linkTitle: Managing App Resources
-description: Learn how to create, bind, and manage external resources and services for Drycc applications using the service catalog.
+title: Managing App Addons
+linkTitle: Managing App Addons
+description: Learn how to inspect the addon catalog, create addons from TOML, read connection credentials, and remove addons from Drycc applications.
 weight: 10
 ---
 
-You can use the commands below to create resources and bind them to applications. These commands depend on the [service-catalog](https://service-catalog.drycc.cc).
+An **addon** is a managed backing service, such as a database, cache, or message queue, that Drycc provisions for an application. Addons are declared as Kubernetes custom resources through the Helm Broker and are managed per application. The older `drycc resources` service-catalog commands no longer exist; use `drycc addons` instead.
 
-Use `drycc resources` to create and bind a resource for a deployed application.
+## Browse the Addon Catalog
 
-    $ drycc help resources
-    Manage resources for your applications
+List the addon classes available in the platform catalog:
 
-    Usage:
-    drycc resources [flags]
-    drycc resources [command]
+```
+$ drycc addons classes
+NAME       KIND       DESCRIPTION
+kafka      Kafka      Kafka event streaming platform
+postgres   Postgres   PostgreSQL relational database
+valkey     Valkey     Valkey in-memory data store
+```
 
-    Available Commands:
-    services    List all available resource services
-    plans       List all available plans for a resource service
-    create      Create a resource for the application
-    list        List resources in the application
-    describe    Get a resource's detail in the application
-    update      Update a resource from the application
-    bind        Bind a resource for an application
-    unbind      Unbind a resource for an application
-    destroy     Delete a resource from the application
+Show the plans and configurable fields of one class:
 
-    Flags:
-    -a, --app string   The uniquely identifiable name for the application
-    -l, --limit int    The maximum number of results to display
+```
+$ drycc addons classes valkey
+```
 
-    Global Flags:
-    -c, --config string   Path to configuration file. (default "~/.drycc/client.json")
-    -h, --help            Display help information
-    -v, --version         Display client version
+The detailed output is a TOML document containing the class `name`, `description`, `kind`, `storage_model`, and a list of `plans`. Each plan lists its defaults, the values it overrides, and the parameter paths that may be set at create or update time.
 
-    Use "drycc resources [command] --help" for more information about a command.
+## List Addons Attached to an Application
 
+```
+$ drycc addons list -a peachy-waxworks
+NAME          KIND       PLAN
+my-valkey     Valkey     micro
+```
 
-## List All Available Resource Services
+Running `drycc addons` without a subcommand has the same effect.
 
-You can list available resource services with the `drycc resources services` command:
+## Create or Update an Addon
 
-    $ drycc resources services
-    ID                                      NAME                  UPDATEABLE
-    15032a52-33c2-4b40-97aa-ceb972f51509    airflow               true
-    b7cb26a4-b258-445c-860b-a664239a67f8    cloudbeaver           true
-    9ce3c3ba-33b5-4e4e-a5e9-a338a83d5070    flink                 true
-    b80c51a1-957c-4d93-b3d5-efde84cd8031    fluentbit             true
-    fff5b6c7-ed85-429b-8265-493e40cc53c7    grafana               true
-    412e368f-bf78-4798-92cc-43343119a57d    kafka                 true
-    ea2a9b87-fbc4-4e2a-adee-161c1f91d98d    minio                 true
-    383f7316-84f3-4955-8491-1d4b02b749c8    mongodb               true
-    fbee746b-f3a7-4bef-8b55-cbecfd4c8ac3    mysql-cluster         true
-    5975094d-45cc-4e85-8573-f93937d026c7    opensearch            true
-    1db95161-7193-4544-8c76-e5ad5f6c03f6    pmm                   true
-    5cfb0abf-276c-445b-9060-9aa964ede87d    postgresql-cluster    true
-    b8f70264-eafc-4b2f-848e-2ec0d059032b    prometheus            true
-    e1fd0d37-9046-4152-a29b-d155c5657c8b    redis                 true
-    7d2b64c6-0b59-4f08-a2f5-7b17cea6e5ee    redis-cluster         true
-    2e6877df-86e7-4bcc-a869-2a9b6847a465    seaweedfs             true
-    4aea5c0f-9495-420d-896a-ffc61a3eced5    spark                 true
-    b50db3b5-8d5f-4be9-b8bd-467ecd6cc11d    zookeeper             true
+Addons are created and updated by applying a TOML file. The file contains the instance name and the raw Controller API payload:
 
-## List All Available Plans for a Resource Service
+```toml
+name = "my-valkey"
+kind = "valkey"
+plan = "micro"
 
-You can list all available plans for a resource service with the `drycc resources plans` command:
+[parameters]
+```
 
-    $ drycc resources plans redis
-    ID                                      NAME              DESCRIPTION
-    8d659058-a3b4-4058-b039-cc03a31b9442    standard-128      Redis standard-128 plan which limit resources memory size 128Mi.
-    36e3dbec-fc51-4f6b-9baa-e31e316858be    standard-256      Redis standard-256 plan which limit resources memory size 256Mi.
-    560817c2-5aa1-41c4-9ee6-a77e3ee552d5    standard-512      Redis standard-512 plan which limit resources memory size 512Mi.
-    d544d989-9fb8-43e9-a74e-0840ce1b8f0f    standard-1024     Redis standard-1024 plan which limit resources memory size 1Gi.
-    ad51b7bb-9b12-4ffd-8e49-010c0141b263    standard-2048     Redis standard-2048 plan which limit resources memory size 2Gi.
-    5097d76e-557c-453f-bdb1-54009e0df78d    standard-4096     Redis standard-4096 plan which limit resources memory size 4Gi.
-    be3fa2d0-36d2-47c5-9561-9deffe5ba373    standard-8192     Redis standard-8192 plan which limit resources memory size 8Gi.
-    4ca812a8-d7c3-439f-96cd-26523e88400e    standard-16384    Redis standard-16384 plan which limit resources memory size 16Gi.
-    b7f2a71f-0d97-48fd-8eed-aab24a7822f3    standard-32768    Redis standard-32768 plan which limit resources memory size 32Gi.
-    25c6b5d5-7505-47c8-95b1-dc9bdc698063    standard-65536    Redis standard-65536 plan which limit resources memory size 64Gi.
+Apply the file:
 
-## Create a Resource in an Application
+```
+$ drycc addons apply addon.toml -a peachy-waxworks
+Applying addon my-valkey to peachy-waxworks... done
+```
 
-You can create a resource with the `drycc resources create` command:
+- `name` is the addon instance name and must be unique within the application.
+- `kind` selects an addon class from `drycc addons classes`.
+- `plan` selects one of the class's plans.
+- `parameters` contains plan-specific settings. Only fields allowed by the selected plan are accepted.
 
-    $ drycc resources create redis redis standard-128
-    Creating redis to scenic-icehouse... done
+Applying a file for an existing instance updates that instance. The addon kind cannot be changed after creation.
 
-After resources are created, you can list the resources in this application:
+## View Addon Details
 
-    $ drycc resources list
-    UUID                                    NAME     OWNER    PLAN                  UPDATED
-    07220e9e-d54d-4d74-a88c-f464aa374386    redis    admin    redis:standard-128    2024-05-08T01:01:00Z
+```
+$ drycc addons info my-valkey -a peachy-waxworks
+name = "my-valkey"
+kind = "Valkey"
+plan = "micro"
+multiplier = 1
 
-## Bind Resources
+[parameters]
+```
 
-The resource named "redis" is created. You can bind the redis resource to the application using the `drycc resources bind redis` command:
+The output is valid TOML and can be saved, edited, and applied again. Read-only fields such as `multiplier`, `created`, and `updated` are ignored by `apply`.
 
-    $ drycc resources bind redis
-    Binding resource... done
+## Read Connection Credentials
 
-## Describe Resources
+```
+$ drycc addons conn my-valkey -a peachy-waxworks
+KEY          VALUE
+host         my-valkey
+password     RzG87SJWG1
+port         6379
+username     default
+```
 
-Use `drycc resources describe` to show the binding details. If the binding is successful, this command will show the connection information for the resource:
+The connection values come from the addon's generated Secret. Pass the values to your application with `drycc config set`, for example:
 
-    $ drycc resources describe redis
-    === scenic-icehouse resource redis
-    plan:               redis:1000
-    status:             Ready
-    binding:            Ready
+```
+$ drycc config set VALKEY_URL=redis://default:RzG87SJWG1@my-valkey:6379 -a peachy-waxworks
+```
 
-    REDISPORT:          6379
-    REDIS_PASSWORD:     RzG87SJWG1
-    SENTINELHOST:       172.16.0.2
-    SENTINELPORT:       26379
+## Remove an Addon
 
-## Update Resources
+```
+$ drycc addons remove my-valkey -a peachy-waxworks
+Removing addon my-valkey from peachy-waxworks... done
+```
 
-You can use the `drycc resources update` command to upgrade to a new plan. An example of how to upgrade the plan's capacity to 128MB:
+Removing an addon deletes its custom resource and the resources it owns, including its connection Secret. Unset any application configuration that references the addon first.
 
-    $ drycc resources update redis redis standard-128
-    Updating redis to scenic-icehouse... done
+## Related Topics
 
-## Remove a Resource
-
-If you no longer need a resource, use `drycc resources unbind` to unbind the resource and then use `drycc resources destroy` to delete the resource from the application. The resource must be unbound before it can be deleted.
-
-    $ drycc resources unbind redis
-    Unbinding resource... done
-
-    $ drycc resources destroy redis
-    Deleting redis from scenic-icehouse... done
+- [Managing App Configuration](managing-app-configuration.md) for injecting connection values as environment variables.
+- [Inter-app Communication](inter-app-communication.md) for reaching in-cluster Services directly.
+- [Managing App Volumes](managing-app-volumes.md) for persistent file storage.

@@ -19,7 +19,7 @@ Drycc Workflow includes capabilities for building and deploying from source via 
 
 ## Getting Started
 
-To get started with Workflow, follow our [Quick Start](quickstart/index.md) guide.
+To get started with Workflow, follow our [Quick Start](quickstart/overview.md) guide.
 
 Take a deep dive into Drycc Workflow in our [Concepts](understanding-workflow/concepts.md), [Architecture](understanding-workflow/architecture.md), and [Components](understanding-workflow/components.md) sections.
 

@@ -36,7 +36,7 @@ We now include a monitoring stack for introspection on a running Kubernetes clus
 ```
 
 ## [Grafana](https://grafana.com/)
-Grafana allows users to create custom dashboards that visualize the data captured to the running VictoriaMetrics component. By default Grafana is exposed using a [service annotation](https://github.com/drycc/router#how-it-works) through the router at the following URL: `http://grafana.mydomain.com`. The default login is `admin/admin`. If you are interested in changing these values please see [Tuning Component Settings][].
+Grafana allows users to create custom dashboards that visualize the data captured by the running VictoriaMetrics component. By default Grafana is exposed through the platform gateway at `https://drycc-grafana.<platformDomain>`. The credentials come from `grafana.adminUsername` and `grafana.adminPassword`; when unset, the chart generates them on first install. See [Tuning Component Settings][] to change these values.
 
 Grafana will preload several dashboards to help operators get started with monitoring Kubernetes and Drycc Workflow.
 These dashboards are meant as starting points and don't include every item that might be desirable to monitor in a
@@ -102,5 +102,8 @@ victoriametrics:
 To use false VictoriaMetrics, please provide the following values in the `values.yaml` file before running `helm install`.
 
 * `victoriametrics.enabled=false`
-* `grafana.prometheusUrl="http://my.prometheus.url:9090"`
-* `controller.prometheusUrl="http://my.prometheus.url:9090"`
+* `grafana.prometheusUrl="https://my.prometheus.url"`
+* `controller.prometheusUrl="https://my.prometheus.url"`
+
+[Tuning Component Settings]: tuning-component-settings.md
+[调整组件设置]: tuning-component-settings.md

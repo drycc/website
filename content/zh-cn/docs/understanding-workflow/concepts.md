@@ -93,3 +93,9 @@ Workflow 将所有持久服务如数据库、缓存、存储、消息系统和�
 [environment variables]: http://12factor.net/config
 [helm]: https://github.com/kubernetes/helm
 [release]: ../reference-guide/terms.md#release
+
+[容器]: ../reference-guide/terms.md#container
+
+[应用程序]: ../reference-guide/terms.md#application
+[环境变量]: http://12factor.net/config
+[后备服务]: http://12factor.net/backing-services

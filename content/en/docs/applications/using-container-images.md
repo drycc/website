@@ -5,7 +5,7 @@ description: Deploy applications using container images from Drycc Container Reg
 weight: 4
 ---
 
-Drycc supports deploying applications using existing [Docker Images][]. This approach integrates well with Docker-based CI/CD pipelines.
+Drycc supports deploying applications using existing [Docker Image][]. This approach integrates well with Docker-based CI/CD pipelines.
 
 ## Prepare an Application
 
@@ -51,7 +51,7 @@ Deploy from [DockerHub][] or a public registry using `drycc pull`:
     $ drycc pull <username>/example-dockerfile-http:latest
     Creating build...  done, v2
 
-    $ curl -s http://example-dockerfile-http.local3.dryccapp.com
+    $ curl -sk https://example-dockerfile-http.local3.dryccapp.com
     Powered by Drycc
 
 Drycc automatically detects container images and scales the `web` process type to 1 on first deployment.

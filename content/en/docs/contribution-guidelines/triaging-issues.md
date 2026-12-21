@@ -53,7 +53,7 @@ security     | Security-related issues such as TLS encryption, network segregati
 - docs
 - kubernetes
 - registry
-- router
+- gateway
 - store (Ceph)
 - tests
 

@@ -62,7 +62,7 @@ builder:
 DEBUG                       | 启用调试日志输出（默认：false）
 BUILDER_POD_NODE_SELECTOR   | builder 作业的节点选择器设置。由于它有时会消耗大量节点资源，您可能希望给定的 builder 作业仅在特定节点上运行，这样就不会影响关键节点。例如 `pool:testing,disk:magnetic`
 
-## 自定义 Controller
+## 自定义 Controller {#customizing-the-controller}
 
 [Controller][] 组件可以调整以下环境变量：
 
@@ -76,7 +76,8 @@ DRYCC_DEPLOY_HOOK_SECRET_KEY                    | 用于计算部署钩子 HMAC 
 DRYCC_DEPLOY_REJECT_IF_PROCFILE_MISSING         | 如果之前的构建有 Procfile 但当前部署缺少它，则拒绝部署。API 中抛出 409。防止意外删除进程类型。（默认："false"，允许值："true"、"false"）
 DRYCC_DEPLOY_PROCFILE_MISSING_REMOVE            | 开启时（默认），与之前部署相比，Procfile 中缺少的任何进程类型都会被移除。设置为 false 时，将允许空的 Procfile 通过而不移除缺少的进程类型，请注意，新镜像、配置等将在所有进程类型上更新。（默认："true"，允许值："true"、"false"）
 DRYCC_DEFAULT_CONFIG_TAGS                       | 默认情况下为所有应用程序设置标签，例如：'{"role": "worker"}'。（默认：''）
-KUBERNETES_NAMESPACE_DEFAULT_QUOTA_SPEC         | 通过设置 [ResourceQuota](http://kubernetes.io/docs/admin/resourcequota/) 规范为应用程序命名空间设置资源配额，例如：`{"spec":{"hard":{"pods":"10"}}}`, 限制应用所有者生成超过 10 个 pod（默认："", 不会对命名空间应用配额）
+DRYCC_WORKSPACE_MAX_APPS                       | 每个工作空间的最大应用数；0 表示不限制（默认：10）
+DRYCC_RESOURCE_QUOTA_TEMPLATE                 | 渲染到每个应用命名空间托管 `drycc-app` ResourceQuota 的 Django 模板；空模板禁用自动创建
 
 ### LDAP 认证设置
 
@@ -120,7 +121,7 @@ config.outputs    | 输出部分指定某些记录在标签匹配后应遵循的
 
 有关可以设置的各种变量的更多信息，请参阅 [fluentbit](https://github.com/drycc/fluentbit)。
 
-## 自定义监控
+## 自定义监控 {#customizing-the-monitor}
 
 ### [Grafana](https://grafana.com/)
 我们直接在图表中暴露了一些更有用的配置值。这允许使用 `values.yaml` 文件或 Helm CLI 的 `--set` 标志来设置它们。您可以在下面看到这些选项：
@@ -154,3 +155,5 @@ allow_sign_up | "true" | 允许用户注册账户。
 [pull-policy]: http://kubernetes.io/docs/user-guide/images/
 [registry]: ../understanding-workflow/components.md#registry
 [ReplicationControllers]: http://kubernetes.io/docs/user-guide/replication-controller/
+
+[部署应用]: ../applications/deploying-apps.md

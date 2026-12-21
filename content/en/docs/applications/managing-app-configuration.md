@@ -90,21 +90,18 @@ Remove attachments using `drycc config unset`.
 
 ## Buildpacks Cache
 
-Applications using [Imagebuilder][] reuse the latest image data by default. This speeds up deployments for applications that fetch third-party libraries. Buildpacks must implement caching by writing to the cache directory.
+Applications using [Imagebuilder][] reuse the latest image cache by default. This speeds up deployments for applications that fetch third-party libraries. Buildpacks implement caching by writing to the cache directory.
 
-### Disable and Re-enable Cache
+### Clear the Cache
 
-Disable caching by setting `DRYCC_DISABLE_CACHE=1`. Drycc clears cache files when disabled. Re-enable by unsetting the variable.
+Add an empty `.clear-cache` file to the application root to pass `--clear-cache` to the next build:
 
-### Clear Cache
-
-Clear the cache using this procedure:
-
-    $ drycc config set DRYCC_DISABLE_CACHE=1
-    $ git commit --allow-empty -m "Clearing Drycc cache"
+    $ touch .clear-cache
+    $ git add .clear-cache
+    $ git commit -m "Clear Drycc cache"
     $ git push drycc # (use your remote name if different)
-    $ drycc config unset DRYCC_DISABLE_CACHE
 
+The file must be present for every build that should start with an empty cache; remove it when the cache should be reused again.
 
 ## Custom Health Checks
 
@@ -229,10 +226,11 @@ Configure your cluster with proper node labels before using tags. Commands will 
 Once nodes have appropriate labels, restrict application process types to those nodes:
 
 ```
-$ drycc tags set web environ=prod
-Applying tags...  done, v4
+$ drycc tags set environ=prod --ptype=web -a peachy-waxworks
+Applying tags... done
 
-environ  prod
+PTYPE    KEY        VALUE
+web      environ    prod
 ```
 
 
@@ -240,6 +238,8 @@ environ  prod
 [kubernetes-probes]: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes
 [pods-to-nodes]: http://kubernetes.io/docs/user-guide/node-selection/
 [release]: ../reference-guide/terms.md#release
-[router]:  ../understanding-workflow/components.md#router
-[Slugbuilder]: ../understanding-workflow/components.md#builder-builder-slugbuilder-and-imagebuilder
+[router]:  ../understanding-workflow/components.md#gateway
 [stores config in environment variables]: http://12factor.net/config
+[store configuration in environment variables]: http://12factor.net/config
+
+[Imagebuilder]: ../understanding-workflow/components.md#builder

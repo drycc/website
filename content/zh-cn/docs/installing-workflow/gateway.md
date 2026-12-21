@@ -1,104 +1,169 @@
 ---
 title: 指定网关
 linkTitle: 安装网关
-description: 选择最适合您需求和平台的网关提供商。
+description: 安装 Envoy Gateway、cert-manager 以及将流量路由到 Drycc 应用所需的 Workflow 网关资源。
 weight: 2
 ---
 
-## 安装 Drycc Workflow（指定网关）
+Drycc Workflow 使用 Kubernetes [Gateway API][gateway-api] 暴露 Controller、Builder、Passport、Grafana、存储控制台以及每个应用。支持的数据面是 [Envoy Gateway][envoy-gateway]，并安装名为 `eg` 的 `GatewayClass`。
 
-现在 Helm 已安装并添加了仓库，通过运行以下命令使用原生网关安装 Workflow：
+平台始终提供 HTTPS。网关 chart 会创建 `Gateway/drycc-gateway`、用于各组件主机名的 `ListenerSet`，以及从 80 端口到 443 端口的重定向。`global.certificateIssuer` 决定平台证书的签发方式。
 
-```
-$ helm install drycc oci://registry.drycc.cc/drycc/charts/workflow \
-    --namespace drycc \
-    --set gateway.gatewayClass=istio \
-    --set controller.appGatewayClass=istio \
-    --set global.platformDomain=drycc.cc \
-    --set builder.service.type=LoadBalancer
-```
+## 推荐：使用脚本安装全部组件
 
-当然，如果您在裸机上部署，您可能没有负载均衡器。您需要使用 NodePort：
-```
-$ helm install drycc oci://registry.drycc.cc/drycc/charts/workflow \
-    --namespace drycc \
-    --set gateway.gatewayClass=istio \
-    --set controller.appGatewayClass=istio \
-    --set global.platformDomain=drycc.cc \
-    --set builder.service.type=NodePort \
-    --set builder.service.nodePort=32222
-```
-
-如果您想在裸机上使用负载均衡器，您可以查看 [metallb](https://github.com/metallb/metallb)
-
-其中 `global.platformDomain` 是一个**必需**参数，对于 Workflow 传统上不是必需的，这在下一节中会解释。在此示例中，我们使用 `drycc.cc` 作为 `$hostname`。
-
-Helm 将在 `drycc` 命名空间中安装各种 Kubernetes 资源。
-等待 Helm 启动的 pod 准备就绪。通过运行以下命令监控其状态：
+Workflow 安装程序会按顺序部署 Cilium、MetalLB、Envoy Gateway、cert-manager、`eg` GatewayClass、平台和 JuiceFS：
 
 ```
-$ kubectl --namespace=drycc get pods
+$ export PLATFORM_DOMAIN=drycc.cc
+$ export CERTIFICATE_ISSUER=selfSigned
+$ curl -sfL https://www.drycc.cc/install.sh | bash -
 ```
 
-您还应该注意到您的集群上已安装了几个 Kubernetes gatewayclass。您可以通过运行以下命令查看它：
+相关安装变量：
+
+| 变量 | 默认值 | 用途 |
+|------|--------|------|
+| `GATEWAY_CLASS` | `eg` | 平台网关使用的 GatewayClass。 |
+| `CONTROLLER_APP_GATEWAY_CLASS` | `GATEWAY_CLASS` 的值 | 每个应用网关使用的 GatewayClass。 |
+| `CERTIFICATE_ISSUER` | `selfSigned` | `selfSigned`、`acme` 或 `external`；参见[系统要求](system-requirements.md#cert-manager)。 |
+| `ENVOY_GATEWAY_VERSION` | `v1.10.0` | Envoy Gateway chart 版本。 |
+
+安装后验证网关及其数据面：
 
 ```
 $ kubectl get gatewayclass
+NAME   CONTROLLER                                      ACCEPTED   AGE
+eg     gateway.envoyproxy.io/gatewayclass-controller   True       5m
+
+$ kubectl -n drycc get gateway
+NAME            CLASS   ADDRESS         PROGRAMMED   AGE
+drycc-gateway   eg      203.0.113.10    True         5m
+
+$ kubectl -n drycc get service drycc-envoy
+NAME          TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)                      AGE
+drycc-envoy   LoadBalancer   10.43.120.10    203.0.113.10    80:30180/TCP,443:30443/TCP   5m
 ```
 
-根据 Workflow 组件初始化的顺序，一些 pod 可能会重新启动。这在安装期间很常见：如果组件的依赖项尚不可用，该组件将退出，Kubernetes 将自动重新启动它。
+每个 Gateway 命名空间都有自己的 `drycc-envoy` 数据面 Service：平台主机名使用平台命名空间，应用主机名使用各自的应用命名空间。
 
-在这里，可以看到控制器、构建器和注册表都花了几次循环等待存储才能启动：
+## 手动 Helm 安装
 
-```
-$ kubectl --namespace=drycc get pods
-NAME                          READY     STATUS    RESTARTS   AGE
-drycc-builder-hy3xv            1/1       Running   5          5m
-drycc-controller-g3cu8         1/1       Running   5          5m
-drycc-controller-celery-cmxxn  3/3       Running   0          5m
-drycc-database-rad1o           1/1       Running   0          5m
-drycc-fluentbit-1v8uk          1/1       Running   0          5m
-drycc-fluentbit-esm60          1/1       Running   0          5m
-drycc-storage-4ww3t            1/1       Running   0          5m
-drycc-registry-asozo           1/1       Running   1          5m
-```
+如果集群已经提供前置组件，请在安装 Workflow chart 之前安装它们：
 
-## 安装 Kubernetes 网关
+### 1. 安装 Envoy Gateway
 
-现在 Workflow 已使用 `gatewayClass` 部署，我们需要安装 Kubernetes 网关来开始路由流量。
-
-以下是如何使用 [istio](https://istio.io/) 作为 Workflow 网关的示例。当然，您可以随意使用任何您希望的控制器。
+Envoy Gateway 的 CRD chart 必须渲染后应用，而不是作为 release 安装；渲染出的 Gateway API CRD 超过了 Helm release Secret 的大小限制。以下步骤与 Workflow 安装程序一致：
 
 ```
-$ helm repo add istio https://istio-release.storage.googleapis.com/charts
-$ helm repo update
-$ kubectl create namespace istio-system
-$ helm install istio-base istio/base -n istio-system
-$ helm install istiod istio/istiod -n istio-system --wait
-$ kubectl create namespace istio-ingress
-$ helm install istio-ingress istio/gateway -n istio-ingress --wait
+$ helm template envoy-gateway-crds oci://docker.io/envoyproxy/gateway-crds-helm \
+    --version v1.10.0 \
+    --set crds.gatewayAPI.enabled=true \
+    --set crds.gatewayAPI.channel=standard \
+    --set crds.envoyGateway.enabled=true \
+    | kubectl apply --server-side --force-conflicts -f -
+
+$ helm upgrade --install envoy-gateway oci://docker.io/envoyproxy/gateway-helm \
+    --version v1.10.0 \
+    --namespace envoy-gateway-system --create-namespace \
+    --set crds.enabled=false \
+    --set config.envoyGateway.provider.kubernetes.deploy.type=GatewayNamespace \
+    --wait
 ```
+
+创建 `EnvoyProxy` 默认值和 `eg` GatewayClass。`drycc-envoy` Service 名称是必需的，因为它同时也是 Controller 在集群内的后端：
+
+```
+$ kubectl apply --server-side -f - <<'EOF'
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: eg
+  namespace: envoy-gateway-system
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        replicas: 1
+        container:
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+      envoyService:
+        name: drycc-envoy
+        type: LoadBalancer
+  telemetry:
+    metrics:
+      enableRequestResponseSizesStats: true
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: eg
+    namespace: envoy-gateway-system
+EOF
+```
+
+### 2. 安装 cert-manager
+
+```
+$ helm upgrade --install cert-manager oci://registry.drycc.cc/charts/cert-manager \
+    --namespace cert-manager --create-namespace \
+    --set clusterResourceNamespace=drycc \
+    --set config.gatewayAPI.enabled=true \
+    --set crds.enabled=true --wait
+```
+
+如果不使用 Drycc 镜像，请替换为您自己的 cert-manager chart 源。
+
+### 3. 安装 Workflow
+
+```
+$ kubectl create namespace drycc
+$ helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow \
+    --namespace drycc \
+    --set global.platformDomain=drycc.cc \
+    --set global.certificateIssuer=selfSigned \
+    --set gateway.gatewayClass=eg \
+    --set controller.appGatewayClass=eg \
+    --set builder.service.type=LoadBalancer
+```
+
+对于没有负载均衡器的裸机集群，请使用 `--set builder.service.type=NodePort --set builder.service.nodePort=32222`。
 
 ## 配置 DNS
 
-用户必须安装 [drycc](../quickstart/install-workflow.md) 然后设置主机名，并采用 `*.$host` 约定。
-
-我们需要将 `*.$host` 记录指向您的网关的公共 IP 地址。您可以使用以下命令获取公共 IP。这里需要通配符条目，因为应用程序在部署后将使用相同的规则。
+将平台域名的通配符记录指向网关地址：
 
 ```
-$ kubectl get gateway --namespace drycc
-NAME      CLASS   ADDRESS         PROGRAMMED   AGE
-gateway   istio   138.91.243.152  True         36d
+$ kubectl -n drycc get gateway drycc-gateway
+NAME            CLASS   ADDRESS         PROGRAMMED   AGE
+drycc-gateway   eg      203.0.113.10    True         5m
 ```
 
-如果我们使用 `drycc.cc` 作为主机名，我们需要创建以下 A DNS 记录。
+对于 `drycc.cc`，创建一条 `A` 记录：
 
-| 名称                         | 类型          | 值            |
-| ---------------------------- |:-------------:| --------------:|
-| *.drycc.cc                   | A             | 138.91.243.152 |
+| 名称 | 类型 | 值 |
+|------|------|-----|
+| `*.drycc.cc` | A | `203.0.113.10` |
 
-一旦所有 pod 都处于 `READY` 状态，并且 `*.$host` 解析为上面找到的外部 IP，网关的准备就完成了！
+该通配符覆盖 `drycc.<domain>`（Controller）、`drycc-builder.<domain>`（通过 SSH 的 git push）、`drycc-passport.<domain>`、`drycc-grafana.<domain>` 以及应用主机名。
 
-安装 Workflow 后，[注册用户并部署应用程序](../quickstart/deploy-an-app.md)。
+如果集群没有公网负载均衡器，请参阅[配置 DNS](../managing-workflow/configuring-dns.md)中的节点 IP 和 `ip.drycc.cc` 方案。
 
-如果您的 k8s 不提供公共网络负载均衡器，您需要在可以访问内部和外部网络的机器上安装 haproxy 等 TCP 代理服务，然后公开 `80` 和 `443`。
+## 验证
+
+```
+$ curl -I https://drycc.<your-domain>
+```
+
+明文请求会以 `301` 重定向到 HTTPS。在平台使用自签名证书时，请使用 `--ca-cert` 或 `--insecure` 登录；参见 [CLI TLS 证书校验](../users/cli.md#tls-证书校验)。
+
+[gateway-api]: https://gateway-api.sigs.k8s.io/
+[envoy-gateway]: https://gateway.envoyproxy.io/

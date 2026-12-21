@@ -36,11 +36,11 @@ Drycc Workflow 为您的 Kubernetes 集群提供额外功能，包括：
 
 ![应用程序配置](/images/diagrams/Application_Layout.png)
 
-路由器组件负责将 HTTP/s 流量路由到您的应用程序，以及代理 `git push` 和平台 API 流量。
+网关负责将 HTTP/S 流量路由到您的应用程序、使用平台证书提供 HTTPS，并将明文 HTTP 重定向到 HTTPS。它使用 Kubernetes Gateway API 和 Envoy Gateway 实现。
 
-默认情况下，路由器组件作为类型为 `LoadBalancer` 的 Kubernetes 服务部署；根据您的配置，这将自动配置云原生负载均衡器。
+默认情况下，网关通过类型为 `LoadBalancer` 的 Service 暴露；根据您的配置，这将自动配置云负载均衡器。每个应用在自己的命名空间中拥有自己的 Gateway 和 Envoy 数据面。
 
-路由器通过使用 Kubernetes 注解自动发现可路由的应用程序、SSL/TLS 证书和应用程序特定配置。对路由器配置或证书的任何更改都会在几秒钟内应用。
+Controller 会为可路由的应用、其域名和证书协调 Gateway、ListenerSet、Route 以及 cert-manager 资源。路由或证书的更改会在几秒钟内应用。
 
 ## 拓扑
 
