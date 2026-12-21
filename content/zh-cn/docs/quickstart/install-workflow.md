@@ -131,11 +131,19 @@ $ kubectl -n drycc create secret tls drycc-tls \
 $ curl -sfL https://www.drycc.cc/install.sh | bash -
 ```
 
-安装完成后，在工作站上登录。使用默认自签名证书时，请在浏览器中接受证书警告并加上 `--insecure`；使用 ACME 或公共信任的 external 证书时去掉该参数。
+安装完成后，在工作站上登录。使用默认自签名证书时，请使用 `--ca-cert` 信任平台 CA（推荐），或使用 `--insecure` 跳过校验；使用 ACME 或公共信任的 external 证书时不需要这两个参数。
 
 ```
-$ drycc login https://drycc.<your-domain>                       # ACME
-$ drycc login https://drycc.<your-domain> --insecure    # self-signed
+# 自签名：信任平台证书（推荐）
+$ kubectl -n drycc get secret drycc-tls \
+    -o go-template='{{index .data "tls.crt" | base64decode}}' > drycc-ca.crt
+$ drycc login https://drycc.<your-domain> --ca-cert drycc-ca.crt
+
+# 自签名：或跳过校验
+$ drycc login https://drycc.<your-domain> --insecure
+
+# ACME 或公共信任的外部证书
+$ drycc login https://drycc.<your-domain>
 ```
 
 如果需要安装测试版，请使用如下脚本安装。

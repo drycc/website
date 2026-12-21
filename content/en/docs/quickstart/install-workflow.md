@@ -138,13 +138,21 @@ $ curl -sfL https://www.drycc.cc/install.sh | bash -
 ```
 
 After installation, log in from your workstation. With the default
-self-signed certificate, accept the browser warning and pass
-`--insecure`; with ACME or a publicly trusted external certificate,
-omit the flag.
+self-signed certificate, either trust the platform CA with `--ca-cert`
+(recommended) or skip verification with `--insecure`; with ACME or a publicly
+trusted external certificate, omit both.
 
 ```
-$ drycc login https://drycc.<your-domain>                       # ACME
-$ drycc login https://drycc.<your-domain> --insecure    # self-signed
+# self-signed: trust the platform certificate (recommended)
+$ kubectl -n drycc get secret drycc-tls \
+    -o go-template='{{index .data "tls.crt" | base64decode}}' > drycc-ca.crt
+$ drycc login https://drycc.<your-domain> --ca-cert drycc-ca.crt
+
+# self-signed: or skip verification
+$ drycc login https://drycc.<your-domain> --insecure
+
+# ACME or a publicly trusted external certificate
+$ drycc login https://drycc.<your-domain>
 ```
 
 To install the beta version, please use the following script for installation.

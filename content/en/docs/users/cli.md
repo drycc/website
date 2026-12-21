@@ -24,52 +24,80 @@ The Drycc client comes with comprehensive documentation for every command.
 Use `drycc help` to explore the commands available to you:
 
     $ drycc help
-    The Drycc command-line client issues API calls to a Drycc controller.
+    The Drycc command-line client issues API calls to a Drycc controller
 
-    Usage: drycc <command> [<args>...]
+    Usage:
+      drycc [command]
 
-    Auth commands::
+    Shortcut Commands:
+      login        Authenticate against a controller
+      logout       Clear the current user session
+      whoami       Display the current user
+      create       Create a new application
+      destroy      Destroy an application
+      info         View info about an application
+      open         Open the application in a browser
+      run          Run a command in an ephemeral app container
+      ...
 
-      login         login to a controller
-      logout        logout from the current controller
+    Additional Commands:
+      apps         Manage applications used to provide services
+      addons       Manage addons for your applications
+      auth         Manage authentication
+      config       Manage environment variables that define app config
+      ...
 
-    Subcommands, use `drycc help [subcommand]` to learn more::
-    ...
+    Flags:
+      -c, --config string       Path to configuration file (default "~/.drycc/client.json")
+      -h, --help[=true|false]   Display help information
+
+    Use "drycc [command] --help" for more information about a command.
 
 To get help on subcommands, use `drycc help [subcommand]`:
 
     $ drycc help apps
-    Valid commands for apps:
+    Manage applications used to provide services
 
-    apps:create        create a new application
-    apps:list          list accessible applications
-    apps:info          view info about an application
-    apps:open          open the application in a browser
-    apps:logs          view aggregated application logs
-    apps:run           run a command in an ephemeral app container
-    apps:destroy       destroy an application
-    apps:transfer      transfer app to another workspace
+    Usage:
+      drycc apps [flags]
+      drycc apps [command]
 
-    Use `drycc help [command]` to learn more
+    Available Commands:
+      create      Create a new application
+      list        List accessible applications
+      info        View info about an application
+      quota       View resource quota for an application
+      open        Open the application in a browser
+      run         Run a command in an ephemeral app container
+      archive     Archive an application
+      unarchive   Unarchive an application
+      destroy     Destroy an application
+      transfer    Transfer app to another workspace
+
+    Use "drycc apps [command] --help" for more information about a command.
 
 ## Workspace commands
 
-Drycc now uses workspace-based collaboration. Use `drycc help workspaces` to manage workspace membership, invitations, and roles:
+Drycc uses workspace-based collaboration. Use `drycc help workspaces` to manage workspace membership, invitations, and roles:
 
     $ drycc help workspaces
-    Valid commands for workspaces:
+    Manage workspaces
 
-    workspaces:create   create a new workspace
-    workspaces:list     list workspaces for current user
-    workspaces:info     view info about a workspace
-    workspaces:delete   delete a workspace
-    workspaces:invite   invite user to workspace
-    workspaces:remove   remove a user from a workspace
-    workspaces:update   update a workspace member's role or alerts
-    workspaces:switch   switch your default workspace
+    Usage:
+      drycc workspaces [flags]
+      drycc workspaces [command]
 
-Use `drycc help workspaces` for full command details.
+    Available Commands:
+      list        Lists workspaces for current user
+      create      Create a workspace
+      info        Print information about a workspace
+      delete      Delete a workspace
+      invite      Invite a user to a workspace
+      remove      Remove a user from a workspace
+      switch      Switch the default workspace
+      update      Update a member's role and/or alerts in a workspace
 
+    Use "drycc workspaces [command] --help" for more information about a command.
 
 ## Support for Multiple Profiles
 
@@ -85,27 +113,80 @@ There are two ways to set the `$DRYCC_PROFILE` option.
 2. Profile name. If you set profile to just a name, it will be saved alongside the default profile,
    in `$HOME/.drycc/<name>.json`.
 
-If the platform uses the default self-signed certificate, add
-`--insecure` and accept the browser certificate warning. Clusters
-using ACME or a publicly trusted external certificate need neither.
+If the platform uses the default self-signed certificate, trust it with
+`--ca-cert` (recommended), or add `--insecure` and accept the browser
+certificate warning. Clusters using ACME or a publicly trusted external
+certificate need neither. See
+[TLS certificate verification](#tls-certificate-verification).
 
 Examples:
 
-    $ DRYCC_PROFILE=production drycc login drycc.production.com
+    $ DRYCC_PROFILE=production drycc login https://drycc.production.com
+    ...
+    Opening browser to https://drycc.production.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
+    Waiting for login... .o.Logged in as drycc
+    Configuration file written to /home/testuser/.drycc/production.json
+    $ DRYCC_PROFILE=~/config.json drycc login https://drycc.example.com --insecure
     ...
     Opening browser to https://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
     Waiting for login... .o.Logged in as drycc
-    Configuration saved to /home/testuser/.drycc/production.json
-    $ DRYCC_PROFILE=~/config.json drycc login drycc.example.com
-    ...
-    Opening browser to https://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
-    Waiting for login... .o.Logged in as drycc
-    Configuration saved to /home/testuser/config.json
+    Configuration file written to /home/testuser/config.json
 
 The configuration flag works identically to and overrides `$DRYCC_PROFILE`:
 
     $ drycc whoami -c ~/config.json
-    You are drycc at drycc.example.com
+    You are drycc at https://drycc.example.com
+
+## TLS certificate verification
+
+The platform always serves HTTPS. Controller URLs without a scheme default to
+`https://`, and `http://` URLs in older profiles or `DRYCC_ENDPOINT` are
+upgraded automatically. When `CERTIFICATE_ISSUER` is `selfSigned` (the default
+for private clusters), trust the platform certificate instead of disabling
+verification:
+
+    $ kubectl -n drycc get secret drycc-tls \
+        -o go-template='{{index .data "tls.crt" | base64decode}}' > drycc-ca.crt
+    $ drycc login https://drycc.<your-domain> --ca-cert drycc-ca.crt
+
+`--ca-cert` keeps certificate verification enabled and stores the CA path in the
+client profile, so later commands reuse it. For CI or environment-based
+settings, set `DRYCC_CA_CERT` to the same file.
+
+If the certificate cannot be obtained, `--insecure` skips verification (the
+profile stores `ssl_verify: false`):
+
+    $ drycc login https://drycc.<your-domain> --insecure
+
+Prefer `--ca-cert`: `--insecure` removes protection against man-in-the-middle
+attacks. ACME (`CERTIFICATE_ISSUER=acme`) and publicly trusted external
+certificates need neither flag.
+
+## Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `DRYCC_PROFILE` | Path to, or name of, the client profile. |
+| `DRYCC_TOKEN` | Raw Controller token for non-interactive use. Requires `DRYCC_ENDPOINT`. |
+| `DRYCC_ENDPOINT` | Controller URL for non-interactive use. Requires `DRYCC_TOKEN`. |
+| `DRYCC_WORKSPACE` | Default workspace for non-interactive use. |
+| `DRYCC_SSL_VERIFY` | `true`/`false`; `false` skips TLS verification (equivalent to `--insecure`). |
+| `DRYCC_CA_CERT` | Path to a PEM CA file used to verify the controller. |
+| `DRYCC_RESPONSE_LIMIT` | Default result limit for list commands. |
+| `DRYCC_USER` | Username shown by `drycc whoami` in non-interactive mode. |
+
+When either `DRYCC_TOKEN` or `DRYCC_ENDPOINT` is set, both must be set; these
+environment settings take precedence over the profile and are read-only.
+
+## Language
+
+Command help and runtime output are available in English (`en_US`) and
+Simplified Chinese (`zh_CN`). The CLI follows the standard locale variables
+(`LC_ALL`, `LC_MESSAGES`, `LANG`) and falls back to English for unsupported
+locales:
+
+    $ LANG=zh_CN.UTF-8 drycc apps list --help
+    $ LANG=zh_CN.UTF-8 drycc login https://drycc.<your-domain> --insecure
 
 ## Proxy Support
 

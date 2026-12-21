@@ -21,52 +21,80 @@ Drycc Workflow 命令行界面 (CLI) 或客户端允许您与 Drycc Workflow 进
 Drycc 客户端为每个命令提供了全面的文档。使用 `drycc help` 来探索可用的命令：
 
     $ drycc help
-    The Drycc command-line client issues API calls to a Drycc controller.
+    The Drycc command-line client issues API calls to a Drycc controller
 
-    Usage: drycc <command> [<args>...]
+    Usage:
+      drycc [command]
 
-    Auth commands::
+    Shortcut Commands:
+      login        Authenticate against a controller
+      logout       Clear the current user session
+      whoami       Display the current user
+      create       Create a new application
+      destroy      Destroy an application
+      info         View info about an application
+      open         Open the application in a browser
+      run          Run a command in an ephemeral app container
+      ...
 
-      login         login to a controller
-      logout        logout from the current controller
+    Additional Commands:
+      apps         Manage applications used to provide services
+      addons       Manage addons for your applications
+      auth         Manage authentication
+      config       Manage environment variables that define app config
+      ...
 
-    Subcommands, use `drycc help [subcommand]` to learn more::
-    ...
+    Flags:
+      -c, --config string       Path to configuration file (default "~/.drycc/client.json")
+      -h, --help[=true|false]   Display help information
+
+    Use "drycc [command] --help" for more information about a command.
 
 要获取子命令的帮助，请使用 `drycc help [subcommand]`：
 
     $ drycc help apps
-    Valid commands for apps:
+    Manage applications used to provide services
 
-    apps:create        create a new application
-    apps:list          list accessible applications
-    apps:info          view info about an application
-    apps:open          open the application in a browser
-    apps:logs          view aggregated application logs
-    apps:run           run a command in an ephemeral app container
-    apps:destroy       destroy an application
-    apps:transfer      transfer app to another workspace
+    Usage:
+      drycc apps [flags]
+      drycc apps [command]
 
-    Use `drycc help [command]` to learn more
+    Available Commands:
+      create      Create a new application
+      list        List accessible applications
+      info        View info about an application
+      quota       View resource quota for an application
+      open        Open the application in a browser
+      run         Run a command in an ephemeral app container
+      archive     Archive an application
+      unarchive   Unarchive an application
+      destroy     Destroy an application
+      transfer    Transfer app to another workspace
+
+    Use "drycc apps [command] --help" for more information about a command.
 
 ## Workspace commands
 
-Drycc 现在使用基于 Workspace 的协作。使用 `drycc help workspaces` 管理工作区成员、邀请和角色：
+Drycc 使用基于工作空间的协作。使用 `drycc help workspaces` 管理工作空间成员、邀请和角色：
 
     $ drycc help workspaces
-    Valid commands for workspaces:
+    Manage workspaces
 
-    workspaces:create   create a new workspace
-    workspaces:list     list workspaces for current user
-    workspaces:info     view info about a workspace
-    workspaces:delete   delete a workspace
-    workspaces:invite   invite user to workspace
-    workspaces:remove   remove a user from a workspace
-    workspaces:update   update a workspace member's role or alerts
-    workspaces:switch   switch your default workspace
+    Usage:
+      drycc workspaces [flags]
+      drycc workspaces [command]
 
-使用 `drycc help workspaces` 查看完整命令详情。
+    Available Commands:
+      list        Lists workspaces for current user
+      create      Create a workspace
+      info        Print information about a workspace
+      delete      Delete a workspace
+      invite      Invite a user to a workspace
+      remove      Remove a user from a workspace
+      switch      Switch the default workspace
+      update      Update a member's role and/or alerts in a workspace
 
+    Use "drycc workspaces [command] --help" for more information about a command.
 
 ## 支持多个配置文件
 
@@ -79,25 +107,63 @@ CLI 从默认的 `client` 配置文件读取，该文件位于您工作站上的
 1. json 配置文件的路径。
 2. 配置文件名称。如果您将配置文件设置为仅名称，它将与默认配置文件一起保存，在 `$HOME/.drycc/<name>.json` 中。
 
-如果平台使用默认的自签名证书，请加上 `--insecure` 并在浏览器中接受证书警告。使用 ACME 或公共信任的 external 证书的集群不需要这两个操作。
+如果平台使用默认的自签名证书，请使用 `--ca-cert` 信任平台证书（推荐），或加上 `--insecure` 并在浏览器中接受证书警告。使用 ACME 或公共信任的 external 证书的集群不需要这两个操作。参见 [TLS 证书校验](#tls-证书校验)。
 
 示例：
 
-    $ DRYCC_PROFILE=production drycc login drycc.production.com
+    $ DRYCC_PROFILE=production drycc login https://drycc.production.com
+    ...
+    Opening browser to https://drycc.production.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
+    Waiting for login... .o.Logged in as drycc
+    Configuration file written to /home/testuser/.drycc/production.json
+    $ DRYCC_PROFILE=~/config.json drycc login https://drycc.example.com --insecure
     ...
     Opening browser to https://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
     Waiting for login... .o.Logged in as drycc
-    Configuration saved to /home/testuser/.drycc/production.json
-    $ DRYCC_PROFILE=~/config.json drycc login drycc.example.com
-    ...
-    Opening browser to https://drycc.example.com/v2/login/drycc/?key=4ccc81ee2dce4349ad5261ceffe72c71
-    Waiting for login... .o.Logged in as drycc
-    Configuration saved to /home/testuser/config.json
+    Configuration file written to /home/testuser/config.json
 
 配置标志的工作方式与 `$DRYCC_PROFILE` 相同并覆盖它：
 
     $ drycc whoami -c ~/config.json
-    You are drycc at drycc.example.com
+    You are drycc at https://drycc.example.com
+
+## TLS 证书校验
+
+平台始终提供 HTTPS。未写协议的 Controller URL 默认使用 `https://`，旧配置或 `DRYCC_ENDPOINT` 中的 `http://` 会自动升级。当 `CERTIFICATE_ISSUER` 为 `selfSigned`（私有集群默认值）时，应信任平台证书而不是关闭校验：
+
+    $ kubectl -n drycc get secret drycc-tls \
+        -o go-template='{{index .data "tls.crt" | base64decode}}' > drycc-ca.crt
+    $ drycc login https://drycc.<your-domain> --ca-cert drycc-ca.crt
+
+`--ca-cert` 会保持证书校验，并把 CA 路径写入客户端配置，后续命令自动使用。CI 或环境变量模式可设置 `DRYCC_CA_CERT` 指向同一文件。
+
+如果无法获取证书，可用 `--insecure` 跳过校验（配置中记录 `ssl_verify: false`）：
+
+    $ drycc login https://drycc.<your-domain> --insecure
+
+优先使用 `--ca-cert`：`--insecure` 会失去对中间人攻击的防护。ACME（`CERTIFICATE_ISSUER=acme`）和公共信任的外部证书都不需要这两个参数。
+
+## 环境变量
+
+| 变量 | 用途 |
+| --- | --- |
+| `DRYCC_PROFILE` | 客户端配置文件的路径或名称。 |
+| `DRYCC_TOKEN` | 非交互使用的原始 Controller token，需同时设置 `DRYCC_ENDPOINT`。 |
+| `DRYCC_ENDPOINT` | 非交互使用的 Controller URL，需同时设置 `DRYCC_TOKEN`。 |
+| `DRYCC_WORKSPACE` | 非交互使用的默认工作空间。 |
+| `DRYCC_SSL_VERIFY` | `true`/`false`；`false` 跳过 TLS 校验（等价于 `--insecure`）。 |
+| `DRYCC_CA_CERT` | 用于校验控制器的 PEM CA 文件路径。 |
+| `DRYCC_RESPONSE_LIMIT` | 列表命令的默认结果数量。 |
+| `DRYCC_USER` | 非交互模式下 `drycc whoami` 显示的用户名。 |
+
+`DRYCC_TOKEN` 与 `DRYCC_ENDPOINT` 只要设置了其中一个，另一个也必须设置；环境变量设置优先于配置文件且为只读。
+
+## 语言
+
+命令帮助和运行期输出支持英文（en_US）和简体中文（zh_CN）。CLI 遵循标准 locale 变量（`LC_ALL`、`LC_MESSAGES`、`LANG`），不支持的语言会回退到英文：
+
+    $ LANG=zh_CN.UTF-8 drycc apps list --help
+    $ LANG=zh_CN.UTF-8 drycc login https://drycc.<your-domain> --insecure
 
 ## 代理支持
 
