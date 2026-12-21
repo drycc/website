@@ -108,7 +108,7 @@ $ export PLATFORM_DOMAIN=dryccdoman.com
 
 The platform always serves HTTPS. The default `CERTIFICATE_ISSUER=selfSigned`
 is intended for intranet or private-IP domains: browsers show a certificate
-warning and CLI logins need `--ssl-verify=false`. On a public domain, set
+warning and CLI logins need `--insecure`. On a public domain, set
 `CERTIFICATE_ISSUER=acme` so cert-manager obtains a publicly trusted
 certificate through ACME.
 
@@ -139,12 +139,12 @@ $ curl -sfL https://www.drycc.cc/install.sh | bash -
 
 After installation, log in from your workstation. With the default
 self-signed certificate, accept the browser warning and pass
-`--ssl-verify=false`; with ACME or a publicly trusted external certificate,
+`--insecure`; with ACME or a publicly trusted external certificate,
 omit the flag.
 
 ```
 $ drycc login https://drycc.<your-domain>                       # ACME
-$ drycc login https://drycc.<your-domain> --ssl-verify=false    # self-signed
+$ drycc login https://drycc.<your-domain> --insecure    # self-signed
 ```
 
 To install the beta version, please use the following script for installation.

@@ -86,7 +86,7 @@ There are two ways to set the `$DRYCC_PROFILE` option.
    in `$HOME/.drycc/<name>.json`.
 
 If the platform uses the default self-signed certificate, add
-`--ssl-verify=false` and accept the browser certificate warning. Clusters
+`--insecure` and accept the browser certificate warning. Clusters
 using ACME or a publicly trusted external certificate need neither.
 
 Examples:

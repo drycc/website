@@ -109,7 +109,7 @@ $ export PLATFORM_DOMAIN=dryccdoman.com
 
 ## 安装
 
-平台始终提供 HTTPS。默认的 `CERTIFICATE_ISSUER=selfSigned` 适用于内网或私网 IP 域名：浏览器会显示证书警告，CLI 登录需要 `--ssl-verify=false`。在公网域名上请设置 `CERTIFICATE_ISSUER=acme`，由 cert-manager 通过 ACME 申请公共信任的证书。
+平台始终提供 HTTPS。默认的 `CERTIFICATE_ISSUER=selfSigned` 适用于内网或私网 IP 域名：浏览器会显示证书警告，CLI 登录需要 `--insecure`。在公网域名上请设置 `CERTIFICATE_ISSUER=acme`，由 cert-manager 通过 ACME 申请公共信任的证书。
 
 ```
 $ export CERTIFICATE_ISSUER=acme
@@ -131,11 +131,11 @@ $ kubectl -n drycc create secret tls drycc-tls \
 $ curl -sfL https://www.drycc.cc/install.sh | bash -
 ```
 
-安装完成后，在工作站上登录。使用默认自签名证书时，请在浏览器中接受证书警告并加上 `--ssl-verify=false`；使用 ACME 或公共信任的 external 证书时去掉该参数。
+安装完成后，在工作站上登录。使用默认自签名证书时，请在浏览器中接受证书警告并加上 `--insecure`；使用 ACME 或公共信任的 external 证书时去掉该参数。
 
 ```
 $ drycc login https://drycc.<your-domain>                       # ACME
-$ drycc login https://drycc.<your-domain> --ssl-verify=false    # self-signed
+$ drycc login https://drycc.<your-domain> --insecure    # self-signed
 ```
 
 如果需要安装测试版，请使用如下脚本安装。
