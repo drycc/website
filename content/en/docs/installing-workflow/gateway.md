@@ -113,14 +113,15 @@ EOF
 ### 2. Install cert-manager
 
 ```
-$ helm upgrade --install cert-manager oci://registry.drycc.cc/charts/cert-manager \
+$ helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager \
+    --version v1.22.0 \
     --namespace cert-manager --create-namespace \
     --set clusterResourceNamespace=drycc \
     --set config.gatewayAPI.enabled=true \
     --set crds.enabled=true --wait
 ```
 
-Use your own cert-manager chart source if you do not use the Drycc mirror.
+The chart is the upstream OCI release; set `INSTALL_DRYCC_MIRROR=cn` in `install.sh` to pull it through `oci://m.drycc.cc/quay.io/jetstack/charts/cert-manager`.
 
 ### 3. Install Workflow
 
