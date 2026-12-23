@@ -26,8 +26,8 @@ For more information about managing SSH keys, see [this guide](../users/ssh-keys
 
 If you don't have an existing application, clone this example application to explore the Dockerfile workflow:
 
-    $ git clone https://github.com/drycc/helloworld.git
-    $ cd helloworld
+    $ git clone https://github.com/drycc/samples.git
+    $ cd samples/dockerfile/python
 
 ### Dockerfile Requirements
 
@@ -53,75 +53,34 @@ Create an application on the [Controller][]:
 
 ## Push to Deploy
 
-Deploy your application using `git push drycc master`:
+Deploy your application with `git push` (use the branch name of the sample repository, here `main`):
 
-    $ git push drycc master
-    Counting objects: 13, done.
-    Delta compression using up to 8 threads.
-    Compressing objects: 100% (13/13), done.
-    Writing objects: 100% (13/13), 1.99 KiB | 0 bytes/s, done.
-    Total 13 (delta 2), reused 0 (delta 0)
-    -----> Building Docker image
-    Uploading context 4.096 kB
-    Uploading context
-    Step 0 : FROM drycc/base:latest
-     ---> 60024338bc63
-    Step 1 : RUN wget -O /tmp/go1.2.1.linux-amd64.tar.gz -q https://go.googlecode.com/files/go1.2.1.linux-amd64.tar.gz
-     ---> Using cache
-     ---> cf9ef8c5caa7
-    Step 2 : RUN tar -C /usr/local -xzf /tmp/go1.2.1.linux-amd64.tar.gz
-     ---> Using cache
-     ---> 515b1faf3bd8
-    Step 3 : RUN mkdir -p /go
-     ---> Using cache
-     ---> ebf4927a00e9
-    Step 4 : ENV GOPATH /go
-     ---> Using cache
-     ---> c6a276eded37
-    Step 5 : ENV PATH /usr/local/go/bin:/go/bin:$PATH
-     ---> Using cache
-     ---> 2ba6f6c9f108
-    Step 6 : ADD . /go/src/github.com/drycc/helloworld
-     ---> 94ab7f4b977b
-    Removing intermediate container 171b7d9fdb34
-    Step 7 : RUN cd /go/src/github.com/drycc/helloworld && go install -v .
-     ---> Running in 0c8fbb2d2812
-    github.com/drycc/helloworld
-     ---> 13b5af931393
-    Removing intermediate container 0c8fbb2d2812
-    Step 8 : ENV PORT 80
-     ---> Running in 9b07da36a272
-     ---> 2dce83167874
-    Removing intermediate container 9b07da36a272
-    Step 9 : CMD ["/go/bin/helloworld"]
-     ---> Running in f7b215199940
-     ---> b1e55ce5195a
-    Removing intermediate container f7b215199940
-    Step 10 : EXPOSE 80
-     ---> Running in 7eb8ec45dcb0
-     ---> ea1a8cc93ca3
-    Removing intermediate container 7eb8ec45dcb0
-    Successfully built ea1a8cc93ca3
-    -----> Pushing image to private registry
+```
+$ git push drycc main
+...
+-----> Building Docker image
+-----> Pushing image to the platform registry
+       Launching... done, v2
 
-           Launching... done, v2
+       folksy-offshoot deployed to Drycc
+       https://folksy-offshoot.example.com
 
-    -----> folksy-offshoot deployed to Drycc
-           http://folksy-offshoot.local3.dryccapp.com
+       To learn more, use `drycc help` or visit https://www.drycc.cc
+```
 
-           To learn more, use `drycc help` or visit https://www.drycc.cc
+Add the application domain before requesting it:
 
-    To ssh://git@local3.dryccapp.com:2222/folksy-offshoot.git
-     * [new branch]      master -> master
+```
+$ drycc domains add folksy-offshoot.example.com --ptype=web -a folksy-offshoot
+$ curl https://folksy-offshoot.example.com
+<h1>Powered by Drycc</h1>
+```
 
-    $ curl -sk https://folksy-offshoot.local3.dryccapp.com
-    Welcome to Drycc!
-    See the documentation at https://www.drycc.cc/ for more information.
+Use `curl --cacert drycc-ca.crt` (or `-k`) when the platform uses its default self-signed certificate; omit it for ACME or a publicly trusted certificate.
 
 Drycc automatically detects Dockerfile applications and scales the `web` process type to 1 on first deployment.
 
 Scale your application by adjusting the number of containers. For example, use `drycc scale web=3` to run 3 web containers.
-
 
 ## Container Build Arguments
 
@@ -132,14 +91,16 @@ $ cat .build-arg
 POWERED_BY=Workflow
 ```
 
-The same arguments can be declared per process type in `.drycc` YAML under `build.arg`:
+The same arguments can be declared per process type in a `.drycc/*.toml` manifest under `build.arg`:
 
-```yaml
-ptype: web
-build:
-  docker: Dockerfile
-  arg:
-    POWERED_BY: Workflow
+```toml
+ptype = "web"
+
+[build]
+docker = "Dockerfile"
+
+[build.arg]
+POWERED_BY = "Workflow"
 ```
 
 Then use the argument in the Dockerfile:
@@ -157,6 +118,5 @@ Only values written into `.build-arg` or `.drycc` are passed to the build; appli
 [Dockerfile]: https://docs.docker.com/reference/builder/
 [Docker Image]: https://docs.docker.com/introduction/understanding-docker/
 [CMD instruction]:  https://docs.docker.com/reference/builder/#cmd
-[Procfile]: https://devcenter.heroku.com/articles/procfile
 
 [Container Image]: ../reference-guide/terms.md#container

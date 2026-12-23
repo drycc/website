@@ -19,7 +19,7 @@ Before opening a new issue, it's helpful to search and see if anyone else has al
 
 ## Write Documentation
 
-We are always looking to improve and expand our documentation. Most docs reside in the [drycc/workflow][workflow] repository. Simply fork the project, update docs, and send us a pull request.
+We are always looking to improve and expand our documentation. The documentation site lives in the [drycc/website][website] repository. Fork the project, update the English and Chinese pages together, and send us a pull request.
 
 ## Contribute Code
 
@@ -35,14 +35,15 @@ If you don't have time to code, consider helping with triage. The community will
 
 ## Share your Experience
 
-Interact with the community on our user mailing list or live in our [GitHub Discussions](https://github.com/orgs/drycc/discussions), where you can chat with other Drycc Workflow users any time of day.
+Interact with the community in our [GitHub Discussions](https://github.com/orgs/drycc/discussions), where you can chat with other Drycc Workflow users any time of day.
 
+[website]: https://github.com/drycc/website
 [workflow]: https://github.com/drycc/workflow
 [dd]: design-documents.md
 [dev-environment]: development-environment.md
-[easy fix]: https://github.com/pulls?utf8=%E2%9C%93&q=user%3Adrycc+label%3A%22easy+fix%22+is%3Aopen
+[easy fix]: https://github.com/search?q=org%3Adrycc+label%3A%22easy+fix%22+is%3Aissue+is%3Aopen&type=issues
 [dco]: https://github.com/drycc/workflow/blob/main/DCO
-[help wanted]: https://github.com/pulls?utf8=%E2%9C%93&q=user%3Adrycc+label%3A%22help+wanted%22+is%3Aopen
+[help wanted]: https://github.com/search?q=org%3Adrycc+label%3A%22help+wanted%22+is%3Aissue+is%3Aopen&type=issues
 [troubleshooting]: ../troubleshooting/index.md
-[issues]: https://github.com/pulls?utf8=%E2%9C%93&q=user%3Adrycc+user%3Ahelm
+[issues]: https://github.com/search?q=org%3Adrycc+is%3Aissue&type=issues
 [discussions]: https://github.com/orgs/drycc/discussions

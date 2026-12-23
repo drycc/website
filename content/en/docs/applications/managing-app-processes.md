@@ -349,4 +349,4 @@ Readiness:    http-get headers=[] path=/geo/ port=8000 delay=120s timeout=10s pe
 [dockerfile]: ../applications/using-dockerfiles.md
 [container-image]: ../applications/using-container-images.md
 [HPA]: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
-[autoscale-algo]: https://github.com/kubernetes/community/blob/master/contributors/design-proposals/horizontal-pod-autoscaler.md#autoscaling-algorithm
+[autoscale-algo]: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/#algorithm-details

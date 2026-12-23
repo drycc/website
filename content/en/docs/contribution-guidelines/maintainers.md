@@ -7,7 +7,7 @@ weight: 9
 
 # What is a maintainer?
 
-(Unabashedly stolen from the [Podman](https://github.com/containers/podman/blob/master/MAINTAINERS) project)
+(Unabashedly stolen from the [Podman](https://github.com/containers/podman/blob/main/MAINTAINERS.md) project)
 
 There are different types of maintainers, with different responsibilities, but all maintainers have 3 things in common:
 
@@ -40,7 +40,7 @@ The duties of a core maintainer include:
 
 The current list of core maintainers can be seen [here](https://github.com/orgs/drycc/teams/core-maintainers).
 
-No pull requests can be merged until at least one core maintainer signs off with an [LGTM](http://docs.drycc.cc/en/latest/contributing/standards/#merge-approval). The other LGTM can come from either a core maintainer or contributing maintainer.
+No pull requests can be merged until at least one core maintainer signs off with an [LGTM](submitting-a-pull-request.md#merge-approval). The other LGTM can come from either a core maintainer or contributing maintainer.
 
 ## Contributing maintainers
 

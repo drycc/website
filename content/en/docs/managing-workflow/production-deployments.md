@@ -7,7 +7,7 @@ weight: 6
 
 ## Run Workflow with External Object Storage
 
-In production, persistent storage should use an external object store. On AWS, GCE/GKE, or Azure, Amazon S3, Google Cloud Storage, or Azure Blob Storage remove state from worker nodes, reduce resource usage, and simplify operations.
+In production, persistent storage should use an external S3-compatible object store. An external object store removes state from worker nodes, reduces resource usage, and simplifies operations.
 
 Running Workflow without the in-cluster storage component provides several advantages:
 
@@ -42,17 +42,12 @@ Production clusters should bound resource growth with:
 
 See [Workspaces and Access](../users/workspaces.md#app-limits-and-quotas) and [Tuning Component Settings][customizing controller].
 
-## Disable Grafana Signups
+## Grafana Access
 
-It is also recommended to disable signups for the Grafana dashboards.
-
-Please see the following documentation to learn about disabling Grafana signups:
-
-- [Customizing Monitor][]
+Grafana authenticates users through Passport, and self-service signups are disabled in the chart configuration. Grant Grafana access by adding the user to Passport. See [Platform Monitoring](../managing-workflow/platform-monitoring.md) for the Grafana endpoint and persistence settings.
 
 [configuring object storage]: ../installing-workflow/configuring-object-storage.md
 [customizing controller]: tuning-component-settings.md#customizing-the-controller
-[customizing monitor]: tuning-component-settings.md#customizing-the-monitor
-[security considerations]: ../security/1d6a97d0.txt
+[security considerations]: /docs/security/1d6a97d0.txt
 [storage]: ../understanding-workflow/components.md#object-storage
 [registry]: ../understanding-workflow/components.md#registry

@@ -9,7 +9,7 @@ Multi-process applications often feature one public-facing process supported by 
 
 ## DNS Service Discovery
 
-Workflow creates a default [Kubernetes Service](https://kubernetes.io/docs/user-guide/services/) for the web process type. You can also create named Services for any process type, including multiple Services that select the same process type with different ports.
+Workflow creates a default [Kubernetes Service](https://kubernetes.io/docs/concepts/services-networking/service/) for the web process type. You can also create named Services for any process type, including multiple Services that select the same process type with different ports.
 
 The default web Service uses the application name and listens on port 80. Custom Services use their configured names and ports. Every Service receives a cluster-internal DNS name in the form `<service-name>.<app-id>.svc`.
 

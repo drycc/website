@@ -9,7 +9,8 @@ weight: 6
 
 - 应用属于工作空间。客户应用请求按工作空间角色授权，应用创建、转移、归档和配额都与工作空间相关。
 - 通过 services、gateways 和 routes 端点管理 Gateway API 资源。
-- Addon 取代了旧的 service-catalog 资源端点。
+- Addon 类和实例通过 `/v2/addon-classes/` 和 `/v2/apps/{name}/addons/` 端点管理，后端为 Crossplane addon 平台。
+- 应用 TLS 遵循平台 `certificateIssuer` 模式（`selfSigned`、`acme` 或 `external`），并暴露 cert-manager 事件。
 - `/v2/apps/{name}/logs` 返回 `log data` 等普通字符串，而不是 `b'log data'`。
 - 应用级权限端点已移除；请通过工作空间管理访问权限。
 
@@ -588,6 +589,14 @@ DRYCC_PLATFORM_VERSION: 2.3.0
 
 ### 启用或禁用 TLS
 
+`POST /v2/apps/{name}/tls/` 接受以下负载之一：
+
+```
+{"https_enforced": true}
+{"certs_auto_enabled": true}
+{"issuer": {"email": "ops@example.com", "server": "https://acme-v02.api.letsencrypt.org/directory", "key_id": "", "key_secret": ""}}
+```
+
 示例请求：
 
 ```
@@ -612,8 +621,15 @@ Content-Type: application/json
 {
     "created": "2014-01-01T00:00:00UTC",
     "app": "example-go",
-    "owner": "test",
     "https_enforced": true,
+    "certs_auto_enabled": false,
+    "issuer": {
+        "email": "anonymous@cert-manager.io",
+        "server": "https://acme-v02.api.letsencrypt.org/directory",
+        "key_id": "",
+        "key_secret": ""
+    },
+    "events": [],
     "updated": "2014-01-01T00:00:00UTC",
     "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75"
 }
@@ -640,8 +656,24 @@ Content-Type: application/json
 {
     "created": "2014-01-01T00:00:00UTC",
     "app": "example-go",
-    "owner": "test",
     "https_enforced": false,
+    "certs_auto_enabled": true,
+    "issuer": {
+        "email": "ops@example.com",
+        "server": "https://acme-v02.api.letsencrypt.org/directory",
+        "key_id": "",
+        "key_secret": ""
+    },
+    "events": [
+        {
+            "name": "example-go",
+            "kind": "Issuer",
+            "time": "2025-01-10T09:00:00Z",
+            "type": "Ready",
+            "status": "True",
+            "message": "The ACME account was registered with the ACME server"
+        }
+    ],
     "updated": "2014-01-01T00:00:00UTC",
     "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75"
 }
@@ -1746,9 +1778,9 @@ Content-Type: application/json
             "name": "valkey",
             "description": "Valkey in-memory data store",
             "kind": "Valkey",
-            "storage_model": "persistent",
+            "storage_model": "bundle",
             "plans": [
-                {"name": "micro", "description": "Single small instance"}
+                {"name": "micro", "description": "1 GB per node, Standalone"}
             ]
         }
     ]
@@ -1805,7 +1837,7 @@ Authorization: token abc123
 }
 ```
 
-`kind` 选择 addon 类；`plan` 选择其中一个计划。创建后不能更改 addon 的 kind。Controller 创建 Kubernetes 自定义资源，由 Helm Broker 提供后端服务。
+`kind` 选择 addon 类；`plan` 选择其中一个计划。创建后不能更改 addon 的 kind。Controller 在应用命名空间中创建 `addons.drycc.cc/v1` 复合资源；配置的 provider（例如 `provider-helm`）负责提供后端服务并发布连接 Secret。
 
 ### 获取 Addon 连接详情
 
@@ -1815,7 +1847,7 @@ Host: drycc.example.com
 Authorization: token abc123
 ```
 
-响应是解码后的连接 Secret，例如 `{"host": "my-valkey", "port": "6379", "username": "default", "password": "..."}`。
+响应是解码后的连接 Secret，例如 `{"host": "valkey-my-valkey.example-go.svc", "port": "6379"}`。
 
 ### 删除 Addon
 
@@ -1832,15 +1864,3 @@ HTTP/1.1 204 NO CONTENT
 DRYCC_API_VERSION: 2.3
 DRYCC_PLATFORM_VERSION: 2.3.0
 ```
-
-## 应用 TLS 设置
-
-`POST /v2/apps/example-go/tls/` 接受以下负载之一：
-
-```
-{"https_enforced": true}
-{"certs_auto_enabled": true}
-{"issuer": {"email": "ops@example.com", "server": "https://acme-v02.api.letsencrypt.org/directory", "key_id": "", "key_secret": ""}}
-```
-
-`GET /v2/apps/example-go/tls/` 返回当前设置、issuer 以及 cert-manager 的 Issuer、Certificate 和 CertificateRequest 事件。在 `external` 平台签发模式下，不会创建自动证书资源；请使用证书 API 上传并附加证书。

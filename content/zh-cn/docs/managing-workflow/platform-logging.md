@@ -5,7 +5,7 @@ description: 日志是从您的应用程序所有运行进程的输出流中聚�
 weight: 4
 ---
 
-我们正在与 Quickwit 合作，为您提供应用程序日志集群和搜索界面。
+平台使用 Fluent Bit 收集容器日志，并存储在 Quickwit 中，通过 Grafana 进行搜索。Quickwit 日志索引保留时间由 `quickwit.logIndexRetention` 控制（默认 `30 days`）。
 
 ## 架构图
 

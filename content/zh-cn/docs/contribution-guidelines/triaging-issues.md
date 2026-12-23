@@ -44,17 +44,24 @@ security     | 与安全相关的问题，如 TLS 加密、网络隔离、身份
 
 ### 功能区域
 
+- addons
 - builder
-- cache
-- contrib and provisioning
-- client
 - controller
+- controller-sdk-go
 - database
 - docs
-- kubernetes
-- registry
+- fluentbit
 - gateway
-- store (Ceph)
+- grafana
+- imagebuilder
+- kubernetes
+- passport
+- quickwit
+- registry
+- storage
+- valkey
+- victoriametrics
+- workflow-cli
 - tests
 
 ## 简单修复

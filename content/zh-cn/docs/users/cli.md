@@ -71,6 +71,13 @@ Drycc 客户端为每个命令提供了全面的文档。使用 `drycc help` 来
       destroy     Destroy an application
       transfer    Transfer app to another workspace
 
+    Flags:
+      -l, --limit int   Maximum number of results to display
+
+    Global Flags:
+      -c, --config string       Path to configuration file (default "~/.drycc/client.json")
+      -h, --help[=true|false]   Display help information
+
     Use "drycc apps [command] --help" for more information about a command.
 
 ## Workspace commands

@@ -43,7 +43,7 @@ A Route is a Gateway API route (`HTTPRoute`, `GRPCRoute`, `TCPRoute`, `UDPRoute`
 
 ## Addon
 
-An Addon is a managed backing service, such as a database, cache, or message queue, provisioned for an application from an addon class. See [Managing App Addons](../applications/managing-app-resources.md).
+An Addon is a managed backing service, such as a database, cache, or message queue, provisioned for an application from an addon class through the Crossplane addon platform and a provider such as `provider-helm`. See [Managing App Addons](../applications/managing-app-resources.md).
 
 ## Volume
 
@@ -55,7 +55,7 @@ A Workspace groups applications and collaborators and is the unit of access cont
 
 ## Domain
 
-A Domain is a hostname that routes to an application. The default domain is derived from the application name and platform domain; custom domains are added with `drycc domains add` and served with uploaded or automatically issued certificates.
+A Domain is a hostname that routes to an application process type. Applications do not get a default domain automatically; add hostnames with `drycc domains add <hostname> --ptype web` and serve them with uploaded or automatically issued certificates.
 
 ## Certificate
 

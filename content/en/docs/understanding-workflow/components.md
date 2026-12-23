@@ -28,12 +28,13 @@ The passport component exposes a web API and provide OAuth2 authentication.
 
 ## Database
 
-**Project Location:** [drycc/postgres](https://github.com/drycc/postgres)
+**Project Location:** [drycc/database](https://github.com/drycc/database)
 
-The database component is a managed instance of [PostgreSQL][] which holds a
-majority of the platforms state. Backups and WAL files are pushed to object
-storage via [WAL-E][]. When the database is restarted, backups are fetched and
-replayed from object storage so no data is lost.
+The database component is a managed [PostgreSQL][] cluster which holds a
+majority of the platform state. It runs with Patroni-managed replication and
+pushes backups and WAL files to object storage via [WAL-G][]. When the database
+is restarted or restored, backups are fetched and replayed from object storage
+so no data is lost.
 
 ## Builder
 
@@ -59,9 +60,17 @@ default and custom buildpacks (declared in `project.toml`). The completed image
 is pushed to the managed Container registry on cluster. For more information
 about buildpacks see [using buildpacks][using-buildpacks].
 
-Unlike buildpack-based, For Applications which contain a `Dockerfile` in the root
-of the repository, it generates a Container image (using the underlying Container engine).
+Unlike buildpack-based builds, for applications which contain a `Dockerfile` in
+the root of the repository, it builds a Container image from that Dockerfile.
 For more information see [using Dockerfiles][using-dockerfiles].
+
+## Filer
+
+**Project Location:** [drycc/filer](https://github.com/drycc/filer)
+
+The filer component serves volume files through `rclone serve` and adds a
+liveness ping so the serving Pod exits when the session ends. It backs the
+WebDAV file access provided by `drycc volumes serve`.
 
 ## Gateway
 
@@ -75,9 +84,9 @@ The gateway chart does not run a pod itself. It attaches to the `GatewayClass` s
 
 **Project Location:** [drycc/storage](https://github.com/drycc/storage)
 
-All of the Workflow components that need to persist data will ship them to the
-object storage that was configured for the cluster.For example, database ships
-its WAL files, registry stores Container images, and slugbuilder stores slugs.
+All of the Workflow components that need to persist data ship them to the
+object storage configured for the cluster. For example, the database ships its
+WAL files, the registry stores Container images, and Quickwit stores log data.
 
 Workflow supports either on or off-cluster storage. For production deployments
 we highly recommend that you configure [off-cluster object storage][configure-objectstorage].
@@ -94,9 +103,11 @@ configure storage to use persistent storage available in your environment.
 **Project Location:** [drycc/registry](https://github.com/drycc/registry)
 
 The registry component is a managed container registry which holds application
-images generated from the builder component. Registry persists the Container image
-images to either local storage (in development mode) or to object storage
-configured for the cluster.
+images built by the builder and imagebuilder components. Registry persists
+images to the object storage configured for the cluster. The in-cluster
+registry always serves HTTPS; its generated CA and serving certificate persist
+in the `drycc-registry-tls` Secret, and a node-level proxy DaemonSet exposes the
+registry to container runtimes on each node.
 
 ## Quickwit
 
@@ -120,18 +131,22 @@ collection and processing of telemetry data from different sources without compl
 
 ## Addons
 
-**Project Location:** [drycc-addons](https://github.com/drycc-addons)
+**Project Location:** [drycc-addons/provider-helm](https://github.com/drycc-addons/provider-helm)
 
-Addons are managed backing services. The addon platform exposes a catalog of addon classes; the Controller creates one Kubernetes custom resource per addon instance, and the Helm Broker materializes the class's chart into the application namespace. Users inspect the catalog and manage instances with `drycc addons`.
+Addons are managed backing services. The addon platform uses Crossplane and
+per-provider charts such as `provider-helm`: the Controller creates one
+namespaced composite resource per addon instance, and the provider's
+Composition provisions the backing service and publishes its connection Secret.
+Users inspect the catalog and manage instances with `drycc addons`.
 
 ## Victoriametrics
 
 **Project Location:** [drycc/victoriametrics](https://github.com/drycc/victoriametrics)
 
-Victoriametrics is a system monitoring and alerting system. It was open-sourced by SoundCloud in 2012 and is
-the second project both to join and to graduate within the Cloud Native Computing Foundation after Kubernetes.
-Victoriametrics stores all metrics data as time series, that is, metrics information is stored along with the
-timestamp at which it was recorded; optional key-value pairs called labels can also be stored along with metrics.
+VictoriaMetrics is a time series database and monitoring system compatible with
+the Prometheus query and ingestion ecosystem. It stores metrics as time series
+with optional labels, and the platform bundles vmagent, vminsert, vmselect,
+vmstorage, node-exporter, and kube-state-metrics alongside Grafana dashboards.
 
 ## See Also
 
@@ -141,9 +156,8 @@ timestamp at which it was recorded; optional key-value pairs called labels can a
 [Application]: ../reference-guide/terms.md#application
 [Config]: ../reference-guide/terms.md#config
 [Git]: http://git-scm.com/
-[Nginx]: http://nginx.org/
 [PostgreSQL]: http://www.postgresql.org/
-[WAL-E]: https://github.com/wal-e/wal-e
+[WAL-G]: https://github.com/wal-g/wal-g
 [architecture]: architecture.md
 [concepts]: concepts.md
 [configure-objectstorage]: ../installing-workflow/configuring-object-storage.md

@@ -15,10 +15,10 @@ Drycc Workflow 跟踪对您的应用的所有更改。应用更改来自推送�
 
 ```
 $ drycc releases
-OWNER    STATE      VERSION    CREATED                 SUMMARY
-dev      succeed    v3         2023-12-04T10:17:46Z    dev deleted PIP_INDEX_URL, DISABLE_COLLECTSTATIC
-dev      succeed    v2         2023-12-01T10:20:22Z    dev added IMAGE_PULL_POLICY, PIP_INDEX_URL, PORT, DISABLE_COLLEC[...]
-dev      succeed    v1         2023-11-30T17:54:57Z    dev created initial release
+STATE      VERSION    CREATED                 SUMMARY
+succeed    v3         2023-12-04T10:17:46Z    dev deleted PIP_INDEX_URL, DISABLE_COLLECTSTATIC
+succeed    v2         2023-12-01T10:20:22Z    dev added IMAGE_PULL_POLICY, PIP_INDEX_URL, PORT, DISABLE_COLLEC[...]
+succeed    v1         2023-11-30T17:54:57Z    dev created initial release
 ```
 
 ## 回滚发布
@@ -33,20 +33,20 @@ Drycc Workflow 支持回滚到以前的发布。如果有缺陷的代码或错�
 
 ```
 $ drycc releases
-OWNER    STATE      VERSION    CREATED                 SUMMARY
-dev      succeed    v3         2023-12-04T10:17:46Z    dev deleted PIP_INDEX_URL, DISABLE_COLLECTSTATIC
-dev      succeed    v2         2023-12-01T10:20:22Z    dev added IMAGE_PULL_POLICY, PIP_INDEX_URL, PORT, DISABLE_COLLEC[...]
-dev      succeed    v1         2023-11-30T17:54:57Z    dev created initial release
+STATE      VERSION    CREATED                 SUMMARY
+succeed    v3         2023-12-04T10:17:46Z    dev deleted PIP_INDEX_URL, DISABLE_COLLECTSTATIC
+succeed    v2         2023-12-01T10:20:22Z    dev added IMAGE_PULL_POLICY, PIP_INDEX_URL, PORT, DISABLE_COLLEC[...]
+succeed    v1         2023-11-30T17:54:57Z    dev created initial release
 
 $ drycc releases rollback v2
 Rolled back to v2
 
 $ drycc releases
-OWNER    STATE      VERSION    CREATED                 SUMMARY
-dev      succeed    v4         2023-12-04T10:20:46Z    dev rolled back to v2
-dev      succeed    v3         2023-12-04T10:17:46Z    dev deleted PIP_INDEX_URL, DISABLE_COLLECTSTATIC
-dev      succeed    v2         2023-12-01T10:20:22Z    dev added IMAGE_PULL_POLICY, PIP_INDEX_URL, PORT, DISABLE_COLLEC[...]
-dev      succeed    v1         2023-11-30T17:54:57Z    dev created initial release
+STATE      VERSION    CREATED                 SUMMARY
+succeed    v4         2023-12-04T10:20:46Z    dev rolled back to v2
+succeed    v3         2023-12-04T10:17:46Z    dev deleted PIP_INDEX_URL, DISABLE_COLLECTSTATIC
+succeed    v2         2023-12-01T10:20:22Z    dev added IMAGE_PULL_POLICY, PIP_INDEX_URL, PORT, DISABLE_COLLEC[...]
+succeed    v1         2023-11-30T17:54:57Z    dev created initial release
 ```
 
 只回滚 web 进程类型：

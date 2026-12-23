@@ -28,8 +28,8 @@ Uploading id_drycc.pub to drycc... done
 
 如果您没有现有应用程序，您可以克隆演示 Dockerfile 工作流的示例应用程序。
 
-    $ git clone https://github.com/drycc/helloworld.git
-    $ cd helloworld
+    $ git clone https://github.com/drycc/samples.git
+    $ cd samples/dockerfile/python
 
 
 ### Dockerfile 要求
@@ -57,75 +57,34 @@ Uploading id_drycc.pub to drycc... done
 
 ## 推送部署
 
-使用 `git push drycc master` 部署您的应用程序。
+使用 `git push` 部署应用程序（请使用示例仓库的分支名，此处为 `main`）：
 
-    $ git push drycc master
-    Counting objects: 13, done.
-    Delta compression using up to 8 threads.
-    Compressing objects: 100% (13/13), done.
-    Writing objects: 100% (13/13), 1.99 KiB | 0 bytes/s, done.
-    Total 13 (delta 2), reused 0 (delta 0)
-    -----> Building Docker image
-    Uploading context 4.096 kB
-    Uploading context
-    Step 0 : FROM drycc/base:latest
-     ---> 60024338bc63
-    Step 1 : RUN wget -O /tmp/go1.2.1.linux-amd64.tar.gz -q https://go.googlecode.com/files/go1.2.1.linux-amd64.tar.gz
-     ---> Using cache
-     ---> cf9ef8c5caa7
-    Step 2 : RUN tar -C /usr/local -xzf /tmp/go1.2.1.linux-amd64.tar.gz
-     ---> Using cache
-     ---> 515b1faf3bd8
-    Step 3 : RUN mkdir -p /go
-     ---> Using cache
-     ---> ebf4927a00e9
-    Step 4 : ENV GOPATH /go
-     ---> Using cache
-     ---> c6a276eded37
-    Step 5 : ENV PATH /usr/local/go/bin:/go/bin:$PATH
-     ---> Using cache
-     ---> 2ba6f6c9f108
-    Step 6 : ADD . /go/src/github.com/drycc/helloworld
-     ---> 94ab7f4b977b
-    Removing intermediate container 171b7d9fdb34
-    Step 7 : RUN cd /go/src/github.com/drycc/helloworld && go install -v .
-     ---> Running in 0c8fbb2d2812
-    github.com/drycc/helloworld
-     ---> 13b5af931393
-    Removing intermediate container 0c8fbb2d2812
-    Step 8 : ENV PORT 80
-     ---> Running in 9b07da36a272
-     ---> 2dce83167874
-    Removing intermediate container 9b07da36a272
-    Step 9 : CMD ["/go/bin/helloworld"]
-     ---> Running in f7b215199940
-     ---> b1e55ce5195a
-    Removing intermediate container f7b215199940
-    Step 10 : EXPOSE 80
-     ---> Running in 7eb8ec45dcb0
-     ---> ea1a8cc93ca3
-    Removing intermediate container 7eb8ec45dcb0
-    Successfully built ea1a8cc93ca3
-    -----> Pushing image to private registry
+```
+$ git push drycc main
+...
+-----> Building Docker image
+-----> Pushing image to the platform registry
+       Launching... done, v2
 
-           Launching... done, v2
+       folksy-offshoot deployed to Drycc
+       https://folksy-offshoot.example.com
 
-    -----> folksy-offshoot deployed to Drycc
-           http://folksy-offshoot.local3.dryccapp.com
+       To learn more, use `drycc help` or visit https://www.drycc.cc
+```
 
-           To learn more, use `drycc help` or visit https://www.drycc.cc
+在请求应用之前添加应用域名：
 
-    To ssh://git@local3.dryccapp.com:2222/folksy-offshoot.git
-     * [new branch]      master -> master
+```
+$ drycc domains add folksy-offshoot.example.com --ptype=web -a folksy-offshoot
+$ curl https://folksy-offshoot.example.com
+<h1>Powered by Drycc</h1>
+```
 
-    $ curl -sk https://folksy-offshoot.local3.dryccapp.com
-    Welcome to Drycc!
-    See the documentation at https://www.drycc.cc/ for more information.
+平台使用默认自签名证书时请使用 `curl --cacert drycc-ca.crt`（或 `-k`）；使用 ACME 或公共信任证书时请省略该参数。
 
 因为检测到 Dockerfile 应用程序，`web` 进程类型在首次部署时自动扩展到 1。
 
 使用 `drycc scale web=3` 将 `web` 进程增加到 3，例如。直接扩展进程类型会更改运行该进程的 [容器][container] 数量。
-
 
 ## 容器构建参数
 
@@ -136,14 +95,16 @@ $ cat .build-arg
 POWERED_BY=Workflow
 ```
 
-也可以在 `.drycc` YAML 的 `build.arg` 中按进程类型声明：
+也可以在 `.drycc/*.toml` 清单的 `build.arg` 中按进程类型声明：
 
-```yaml
-ptype: web
-build:
-  docker: Dockerfile
-  arg:
-    POWERED_BY: Workflow
+```toml
+ptype = "web"
+
+[build]
+docker = "Dockerfile"
+
+[build.arg]
+POWERED_BY = "Workflow"
 ```
 
 然后在 Dockerfile 中使用该参数：

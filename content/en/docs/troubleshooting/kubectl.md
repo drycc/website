@@ -33,48 +33,49 @@ To fetch the logs of a specific component, use `kubectl logs`:
 
 	$ kubectl --namespace=drycc logs drycc-controller-h6lk6
 	system information:
-	Django Version: 1.9.6
-	Python 3.5.1
-	addgroup: gid '0' in use
+	Django Version: 5.x
+	Python 3.x
 	Django checks:
-	System check identified no issues (2 silenced).
+	System check identified no issues.
 	[...]
 
 To dive into a running container to inspect its environment, use `kubectl exec`:
 
-	$ kubectl --namespace=drycc exec -it drycc-database-56v39 gosu postgres psql
-    psql (13.4 (Debian 13.4-1.pgdg100+1))
-    Type "help" for help.
+	$ kubectl --namespace=drycc exec -it drycc-database-0 -- psql -U postgres
+	psql (18.6)
+	Type "help" for help.
 
 	postgres=# \l
 	                                                List of databases
 	     Name          |  Owner   | Encoding |  Collate   |   Ctype    |   Access privileges
 	-------------------+----------+----------+------------+------------+-----------------------
-	 drycc_controller  | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
-	 drycc_passport    | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
+	 controller        | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
+	 passport          | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
+	 grafana           | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
+	 quickwit          | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
 	 postgres          | postgres | UTF8     | en_US.utf8 | en_US.utf8 |
 	 template0         | postgres | UTF8     | en_US.utf8 | en_US.utf8 | =c/postgres          +
 	                   |          |          |            |            | postgres=CTc/postgres
 	 template1         | postgres | UTF8     | en_US.utf8 | en_US.utf8 | =c/postgres          +
 	                   |          |          |            |            | postgres=CTc/postgres
 	(4 rows)
-	postgres=# \connect drycc_controller
-	You are now connected to database "drycc_controller" as user "postgres".
-	drycc_controller=# \dt
+	postgres=# \connect controller
+	You are now connected to database "controller" as user "postgres".
+	controller=# \dt
 	                                 List of relations
 	 Schema |              Name              | Type  |      Owner
 	--------+--------------------------------+-------+-------------------
-	 public | api_app                        | table | drycc_controller
-	 public | api_build                      | table | drycc_controller
-	 public | api_certificate                | table | drycc_controller
-	 public | api_config                     | table | drycc_controller
-	 public | api_domain                     | table | drycc_controller
-	 public | api_key                        | table | drycc_controller
-	 public | api_push                       | table | drycc_controller
-	 public | api_release                    | table | drycc_controller
-	 public | auth_group                     | table | drycc_controller
+	 public | api_app                        | table | postgres
+	 public | api_build                      | table | postgres
+	 public | api_certificate                | table | postgres
+	 public | api_config                     | table | postgres
+	 public | api_domain                     | table | postgres
+	 public | api_key                        | table | postgres
+	 public | api_push                       | table | postgres
+	 public | api_release                    | table | postgres
+	 public | auth_group                     | table | postgres
 	 --More--
-	 drycc_controller=# SELECT COUNT(*) from api_app;
+	 controller=# SELECT COUNT(*) from api_app;
 	 count
 	-------
 	     0

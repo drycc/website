@@ -51,8 +51,15 @@ entrypoint 会拒绝启动数据库，避免 Patroni 在新版本上创建空集
    `pg_upgrade --link` 的 Job。`upgrade.sourceMinor` 是源镜像 PostgreSQL 的
    minor 版本（例如 18.6 填 `6`）；数据目录只记录 major 版本。
 
-4. Job 成功后，清理 Patroni DCS 的 initialize 状态，并删除副本 PVC。
-   副本需要从升级后的主库重新 clone。
+4. Job 成功后，使用 `patronictl -c /data/patroni.yaml remove drycc-database`
+   清理 Patroni DCS 的 initialize 状态（需要对 DCS 的临时管理员权限），然后删除副本
+   PVC，让副本从升级后的主库重新 clone：
+
+   ```bash
+   kubectl -n drycc delete pvc \
+     database-data-drycc-database-1 \
+     database-data-drycc-database-2
+   ```
 
 5. 启动新大版本：
 

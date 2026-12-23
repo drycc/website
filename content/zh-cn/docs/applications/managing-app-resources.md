@@ -5,7 +5,7 @@ description: 了解如何查看 addon 目录、通过 TOML 创建 addon、读取
 weight: 10
 ---
 
-**addon** 是 Drycc 为应用提供的托管后端服务，例如数据库、缓存或消息队列。addon 通过 Helm Broker 以 Kubernetes 自定义资源的形式按应用管理。旧的 `drycc resources` service-catalog 命令已不存在，请使用 `drycc addons`。
+**addon** 是 Drycc 为应用提供的托管后端服务，例如数据库、缓存或消息队列。addon 通过基于 Crossplane 的 addon 平台和 provider（例如 [drycc-addons/provider-helm](https://github.com/drycc-addons/provider-helm)）按应用管理：Controller 为每个实例创建一个命名空间级复合资源，provider 负责提供后端服务并发布连接 Secret。
 
 ## 浏览 addon 目录
 
@@ -14,9 +14,8 @@ weight: 10
 ```
 $ drycc addons classes
 NAME       KIND       DESCRIPTION
-kafka      Kafka      Kafka event streaming platform
-postgres   Postgres   PostgreSQL relational database
-valkey     Valkey     Valkey in-memory data store
+generic    Generic    Generic application workload — deploy any container image with platform-enforced resource limits and optional persistent storage
+valkey     Valkey     Valkey high-performance in-memory data structure store
 ```
 
 查看某个类的计划和可配置字段：
@@ -82,16 +81,14 @@ multiplier = 1
 ```
 $ drycc addons conn my-valkey -a peachy-waxworks
 KEY          VALUE
-host         my-valkey
-password     RzG87SJWG1
+host         valkey-my-valkey.peachy-waxworks.svc
 port         6379
-username     default
 ```
 
 连接值来自 addon 生成的 Secret。可通过 `drycc config set` 将其注入应用，例如：
 
 ```
-$ drycc config set VALKEY_URL=redis://default:RzG87SJWG1@my-valkey:6379 -a peachy-waxworks
+$ drycc config set VALKEY_URL=redis://valkey-my-valkey.peachy-waxworks.svc:6379 -a peachy-waxworks
 ```
 
 ## 移除 addon

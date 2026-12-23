@@ -26,21 +26,17 @@ weight: 1
 影响路线图的主要决定在每个月的第一个星期四的发布规划会议上讨论，与 [发布计划][] 保持一致。
 
 发布规划会议对公众开放，通过 Drycc 社区的 [GitHub Discussions](https://github.com/orgs/drycc/discussions) 协调访问。
-过去会议的笔记如下，以及整个会议在 YouTube 上的录像链接。
 
 ## 致谢
 
 感谢 [Amy Lindburg][] 和我们在 [Podman][] 的朋友们的启发。
 
 [Amy Lindburg]: https://twitter.com/amylindburg
-[community]: ../contributing/community.md
 [Podman]: https://podman.io/
-[event]: https://goo.gl/q27Jyh
-[Maintainers]: ../contributing/maintainers.md
 [Release Schedule]: releases.md
 
 [发布计划]: releases.md
 
-[社区]: ../community/_index.md
+[社区]: ../contribution-guidelines/community.md
 
 [维护者]: ../contribution-guidelines/maintainers.md

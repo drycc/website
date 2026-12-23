@@ -5,7 +5,7 @@ description: Learn how to inspect the addon catalog, create addons from TOML, re
 weight: 10
 ---
 
-An **addon** is a managed backing service, such as a database, cache, or message queue, that Drycc provisions for an application. Addons are declared as Kubernetes custom resources through the Helm Broker and are managed per application. The older `drycc resources` service-catalog commands no longer exist; use `drycc addons` instead.
+An **addon** is a managed backing service, such as a database, cache, or message queue, that Drycc provisions for an application. Addons are managed per application through the Crossplane-based addon platform and a provider such as [drycc-addons/provider-helm](https://github.com/drycc-addons/provider-helm): the Controller creates one namespaced composite resource per instance, and the provider provisions the backing service and publishes its connection Secret.
 
 ## Browse the Addon Catalog
 
@@ -14,9 +14,8 @@ List the addon classes available in the platform catalog:
 ```
 $ drycc addons classes
 NAME       KIND       DESCRIPTION
-kafka      Kafka      Kafka event streaming platform
-postgres   Postgres   PostgreSQL relational database
-valkey     Valkey     Valkey in-memory data store
+generic    Generic    Generic application workload — deploy any container image with platform-enforced resource limits and optional persistent storage
+valkey     Valkey     Valkey high-performance in-memory data structure store
 ```
 
 Show the plans and configurable fields of one class:
@@ -82,16 +81,14 @@ The output is valid TOML and can be saved, edited, and applied again. Read-only 
 ```
 $ drycc addons conn my-valkey -a peachy-waxworks
 KEY          VALUE
-host         my-valkey
-password     RzG87SJWG1
+host         valkey-my-valkey.peachy-waxworks.svc
 port         6379
-username     default
 ```
 
 The connection values come from the addon's generated Secret. Pass the values to your application with `drycc config set`, for example:
 
 ```
-$ drycc config set VALKEY_URL=redis://default:RzG87SJWG1@my-valkey:6379 -a peachy-waxworks
+$ drycc config set VALKEY_URL=redis://valkey-my-valkey.peachy-waxworks.svc:6379 -a peachy-waxworks
 ```
 
 ## Remove an Addon

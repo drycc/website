@@ -7,40 +7,40 @@ weight: 6
 
 This upgrade process requires:
 
-* Helm version [2.1.0 or newer](https://github.com/kubernetes/helm/releases/tag/v2.1.0)
-* Configured Off-Cluster Storage
+* Helm 4.0 or later
+* Configured off-cluster storage for production installations (see [Configuring Object Storage](../installing-workflow/configuring-object-storage.md))
 
 ## Upgrade Process
 
-{{% alert title="Note" color="info" %}}
-If upgrading from a [Helm Classic](https://github.com/helm/helm-classic) install, you'll need to 'migrate' the cluster to a [Kubernetes Helm](https://github.com/kubernetes/helm) installation.  See [Workflow-Migration][] for steps.
-{{% /alert %}}
-
 ### Step 1: Apply the Workflow upgrade
 
-Helm will remove all components from the previous release. Traffic to applications deployed through
-Workflow will continue to flow during the upgrade. No service interruptions should occur.
+Helm updates the Workflow release in place. Traffic to applications deployed through
+Workflow continues to flow during the upgrade. No service interruptions should occur.
 
-If Workflow is not configured to use off-cluster Postgres, the Workflow API will experience a brief
+If Workflow is not configured to use off-cluster Postgres, the Workflow API may experience a brief
 period of downtime while the database recovers from backup.
 
-First, find the name of the release helm gave to your deployment with `helm ls`, then run
+First, find the name of the release Helm manages in the `drycc` namespace:
 
 ```
-$ helm upgrade <release-name> oci://registry.drycc.cc/drycc/charts/workflow
+$ helm list --namespace drycc
 ```
 
-
-**Note:** If using off-cluster object storage on [gcs](https://cloud.google.com/storage/) and/or off-cluster registry using [gcr](https://cloud.google.com/container-registry/) and intending to upgrade from a pre-`v2.10.0` chart to `v2.10.0` or greater, the `key_json` values will now need to be pre-base64-encoded.  Therefore, assuming the rest of the custom/off-cluster values are defined in the existing `values.yaml` used for previous installs, the following may be run:
+Then upgrade the release. `--reset-then-reuse-values` preserves your existing values while applying the new chart defaults:
 
 ```
-$ B64_KEY_JSON="$(cat ~/path/to/key.json | base64 -w 0)"
-$ helm upgrade <release_name> drycc/workflow -f values.yaml --set gcs.key_json="${B64_KEY_JSON}",registry-token-refresher.gcr.key_json="${B64_KEY_JSON}"
+$ helm upgrade drycc oci://registry.drycc.cc/drycc/charts/workflow \
+    --namespace drycc \
+    --reset-then-reuse-values --wait
 ```
 
-Alternatively, simply replace the appropriate values in values.yaml and do without the `--set`
-parameter. Make sure to wrap it in single quotes as double quotes will give a parser error when
-upgrading.
+To upgrade the platform components and infrastructure charts together with the same sequence used by the installer, run the installer's `upgrade` function:
+
+```
+$ curl -sfL https://www.drycc.cc/install.sh | bash -s - upgrade
+```
+
+If you customized the Workflow chart values with a values file, pass it with `-f values.yaml` instead of relying on the stored release values.
 
 ### Step 2: Verify Upgrade
 
@@ -54,16 +54,15 @@ drycc-controller-1410285775-ipc34         1/1       Running   3          5m
 drycc-controller-celery-694f75749b-cmxxn  3/3       Running   0          5m
 drycc-database-e7c5z                      1/1       Running   0          5m
 drycc-fluentbit-45h7j                     1/1       Running   0          5m
-drycc-fluentbit-4z7lw                     1/1       Running   0          5m
-drycc-fluentbit-k2wsw                     1/1       Running   0          5m
-drycc-fluentbit-skdw4                     1/1       Running   0          5m
-drycc-valkey-8nazu                        1/1       Running   0          5m
 drycc-grafana-tm266                       1/1       Running   0          5m
 drycc-registry-1814324048-yomz5           1/1       Running   0          5m
-drycc-registry-proxy-4m3o4                1/1       Running   0          5m
-drycc-registry-proxy-no3r1                1/1       Running   0          5m
-drycc-registry-proxy-ou8is                1/1       Running   0          5m
-drycc-registry-proxy-zyajl                1/1       Running   0          5m
+```
+
+Also verify the platform gateway and certificate remain healthy:
+
+```
+$ kubectl --namespace drycc get gateway drycc-gateway
+$ kubectl --namespace drycc get certificate drycc-tls
 ```
 
 ### Step 3: Upgrade the Drycc Client
@@ -75,4 +74,3 @@ curl -sfL https://www.drycc.cc/install-cli.sh | bash - && sudo mv drycc $(which 
 ```
 
 [Configuring Object Storage]: ../installing-workflow/configuring-object-storage.md
-[Workflow-Migration]: https://github.com/drycc/workflow-migration/blob/main/README.md

@@ -7,46 +7,21 @@ weight: 2
 
 # Drycc Workflow 路线图
 
-Drycc Workflow 路线图是一个社区文档，作为开放 [规划过程](planning-process.md) 的一部分创建。每个路线图项目描述了一个高级功能或功能分组，这些被认为对 Drycc 的未来很重要。
+Drycc Workflow 路线图是一个社区文档，作为开放[规划过程](planning-process.md)的一部分创建。它描述平台跨版本的发展方向；当前工作通过 GitHub 里程碑跟踪，并在 [drycc/workflow GitHub Discussions](https://github.com/orgs/drycc/discussions) 中讨论。
 
-鉴于项目的快速 [发布计划](releases.md)，路线图项目旨在提供跨越多个发布的方向感。
+## 已交付能力
 
-## 交互式 `drycc run /bin/bash`
+平台目前提供：
 
-为开发者提供在他们的应用程序环境中启动交互式终端会话的能力。
+* **工作空间和访问控制** — 应用属于工作空间，成员拥有 `admin`、`member` 和 `viewer` 角色，支持邀请和每个工作空间的应用数量限制。
+* **应用交付** — 使用 Cloud Native Buildpacks 或 Dockerfiles 的 git push 构建、使用 `drycc pull` 部署容器镜像、发布、回滚、扩缩容，以及使用 `drycc run` 执行一次性命令。
+* **Gateway API 网络** — 每个应用的 Gateway 和 Envoy 数据面、域名、Service、Route 以及 Gateway API TLS。
+* **自动和上传 TLS** — 由 cert-manager 管理或通过 `drycc certs` 上传的平台和应用证书。
+* **存储** — JuiceFS CSI 卷、NFS 和基于 S3 的对象存储卷。
+* **Addon** — 通过 Crossplane addon 平台和 `provider-helm` 参考 provider 提供的托管后端服务。
+* **可观测性** — VictoriaMetrics 和 Grafana 监控，以及 Quickwit/Fluent Bit 应用日志收集和搜索。
+* **部署钩子** — 应用发布时的出站 HTTP 通知。
 
-相关问题：
+## 当前重点
 
-* <https://github.com/drycc/workflow-cli/issues/28>
-* <https://github.com/drycc/drycc/issues/117>
-
-## 日志流式传输
-
-通过 Drycc Grafana 查看流式传输应用日志。
-
-## 团队和权限
-
-团队和权限代表了一个更灵活的权限模型，允许对平台上的应用程序、能力和资源进行更细致的控制。在这个领域有许多提议，需要在开始实施 Drycc Workflow 之前进行协调。
-
-相关问题：
-
-* 部署密钥： <https://github.com/drycc/drycc/issues/3875>
-* 团队： <https://github.com/drycc/drycc/issues/4173>
-* 细粒度权限： <https://github.com/drycc/drycc/issues/4150>
-* 仅管理员创建应用： <https://github.com/drycc/drycc/issues/4052>
-* 管理员证书权限： <https://github.com/drycc/drycc/issues/4576#issuecomment-170987223>
-
-## 监控
-
-* [ ] 使用 Kapacitor 定义和交付警报： <https://github.com/drycc/monitor/issues/44>
-
-## Workflow 插件/服务
-
-开发者应该能够使用服务或插件抽象快速轻松地配置应用程序依赖项。
-<https://github.com/drycc/drycc/issues/231>
-
-## 入站/出站 Webhooks
-
-Drycc Workflow 应该能够从外部系统发送和接收 webhooks。促进与第三方服务如 GitHub、Gitlab、Slack、Hipchat 的集成。
-
-* [X] 在平台事件上发送 webhook： <https://github.com/drycc/drycc/issues/1486> (Workflow v2.10)
+正在进行的工作集中在 Crossplane addon 平台及其 provider、进一步的 TLS 和安全加固，以及平台升级和运维体验。请在 [drycc/workflow GitHub Discussions](https://github.com/orgs/drycc/discussions) 中提出和讨论路线图项目。

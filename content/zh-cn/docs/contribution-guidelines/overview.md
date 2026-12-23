@@ -19,7 +19,7 @@ weight: 1
 
 ## 编写文档
 
-我们一直在寻求改进和扩展我们的文档。大多数文档位于 [drycc/workflow][workflow] 仓库中。只需 fork 项目，更新文档并向我们发送拉取请求。
+我们一直在寻求改进和扩展我们的文档。文档站点位于 [drycc/website][website] 仓库中。请 fork 项目，同时更新英文和中文页面，并向我们发送拉取请求。
 
 ## 贡献代码
 
@@ -35,16 +35,17 @@ weight: 1
 
 ## 分享您的经验
 
-在我们的用户邮件列表或实时在 [GitHub Discussions](https://github.com/orgs/drycc/discussions)中与社区互动，您可以随时与其他 Drycc Workflow 用户聊天。
+在我们的 [GitHub Discussions](https://github.com/orgs/drycc/discussions) 中与社区互动，您可以随时与其他 Drycc Workflow 用户聊天。
 
+[website]: https://github.com/drycc/website
 [workflow]: https://github.com/drycc/workflow
 [dd]: design-documents.md
 [dev-environment]: development-environment.md
-[easy fix]: https://github.com/pulls?utf8=%E2%9C%93&q=user%3Adrycc+label%3A%22easy+fix%22+is%3Aopen
+[easy fix]: https://github.com/search?q=org%3Adrycc+label%3A%22easy+fix%22+is%3Aissue+is%3Aopen&type=issues
 [dco]: https://github.com/drycc/workflow/blob/main/DCO
-[help wanted]: https://github.com/pulls?utf8=%E2%9C%93&q=user%3Adrycc+label%3A%22help+wanted%22+is%3Aopen
+[help wanted]: https://github.com/search?q=org%3Adrycc+label%3A%22help+wanted%22+is%3Aissue+is%3Aopen&type=issues
 [troubleshooting]: ../troubleshooting/index.md
-[issues]: https://github.com/pulls?utf8=%E2%9C%93&q=user%3Adrycc+user%3Ahelm
+[issues]: https://github.com/search?q=org%3Adrycc+is%3Aissue&type=issues
 [discussions]: https://github.com/orgs/drycc/discussions
 
 [故障排除]: ../troubleshooting/index.md

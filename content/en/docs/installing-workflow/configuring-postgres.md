@@ -1,13 +1,13 @@
 ---
 title: Configuring Postgres
 linkTitle: Configuring Postgres
-description: Drycc Workflow's controller and passport component rely on a PostgreSQL database to store platform state.
+description: Drycc Workflow's controller, passport, grafana, and quickwit components rely on a PostgreSQL database to store platform state.
 weight: 5
 ---
 
 # Configuring Postgres
 
-By default, Drycc Workflow ships with the [database] component, which provides an in-cluster PostgreSQL database backed up to in-cluster or off-cluster [object storage]. Currently, for object storage, which is utilized by several Workflow components, only off-cluster solutions such as S3 or GCS are recommended in production environments. Experience has shown that many operators who already opt for off-cluster object storage similarly prefer to host Postgres off-cluster as well, using Amazon RDS or similar. When exercising both options, a Workflow installation becomes entirely stateless, and is thus restored or rebuilt with greater ease should the need ever arise.
+By default, Drycc Workflow ships with the [database] component, which provides an in-cluster PostgreSQL database backed up to in-cluster or off-cluster [object storage]. Experience has shown that many operators who already opt for off-cluster object storage also prefer to host Postgres off-cluster, using Amazon RDS or similar. When exercising both options, a Workflow installation becomes entirely stateless, and is thus restored or rebuilt with greater ease should the need ever arise.
 
 ## Provisioning off-cluster Postgres
 
@@ -16,36 +16,36 @@ First, provision a PostgreSQL RDBMS using the cloud provider or other infrastruc
 Take note of the following:
 
 1. The hostname or public IP of your PostgreSQL RDBMS
-2. The port on which your PostgreSQL RDBMS runs-- typically 5432
+2. The port on which your PostgreSQL RDBMS runs — typically 5432
 
-Within the off-cluster RDBMS, manually provision the following:
-
-1. A database user (take note of the username and password)
-2. A database owned by that user (take note of its name)
+Within the off-cluster RDBMS, manually provision a database user and one database for each Workflow component that uses PostgreSQL: `controller`, `passport`, `grafana`, and `quickwit` (the defaults created by `database.initDatabases`).
 
 If you can log into the RDBMS as a superuser or a user with appropriate permissions, this process typically looks like this:
 
 ```
 $ psql -h <host> -p <port> -d postgres -U <"postgres" or your own username>
-> create user <drycc username; typically "drycc"> with password '<password>';
-> create database <database name; typically "drycc"> with owner <drycc username>;
+> create user drycc with password '<password>';
+> create database controller with owner drycc;
+> create database passport with owner drycc;
+> create database grafana with owner drycc;
+> create database quickwit with owner drycc;
 > \q
 ```
 
 ## Configuring Workflow
 
-The Helm chart for Drycc Workflow can be easily configured to connect the Workflow controller component to an off-cluster PostgreSQL database.
+The Helm chart for Drycc Workflow can be configured to connect each component to an off-cluster PostgreSQL database.
 
-* **Step 1:** If you haven't already fetched the values, do so with `helm inspect values drycc/workflow > values.yaml`
-* **Step 2:** Update database connection details by modifying `values.yaml`:
-    * Update the `database.enabled` parameter to `false`.
-    * Update the values in the `database` configuration section to properly reflect all connection details.
-    * Update the values in the `controller` configuration section to properly reflect platformDomain details.
+* **Step 1:** If you haven't already fetched the values, do so with `helm show values oci://registry.drycc.cc/drycc/charts/workflow > values.yaml`
+* **Step 2:** Update database connection details in `values.yaml`:
+    * Set `database.enabled` to `false`.
+    * Set `controller.databaseUrl` and `passport.databaseUrl` to the component database URLs. `controller.databaseReplicaUrl` and `passport.databaseReplicaUrl` are optional read-replica URLs.
+    * Set `grafana.databaseUrl` and `quickwit.databaseUrl` to their database URLs.
+    * Set `global.platformDomain` to your platform domain.
     * Save your changes.
-    * Note: you do not need to (and must not) base64 encode any values, as the Helm chart will automatically handle encoding as necessary.
+    * Note: you do not need to (and must not) base64 encode any values, as the Helm chart handles encoding as necessary.
 
-You are now ready to `helm install drycc oci://registry.drycc.cc/drycc/charts/workflow --namespace drycc -f values.yaml` [as usual][installing].
+You are now ready to `helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow --namespace drycc -f values.yaml` [as usual](workflow.md).
 
 [database]: ../understanding-workflow/components.md#database
 [object storage]: configuring-object-storage.md
-[installing]: ../installing-workflow/index.md

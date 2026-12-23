@@ -15,10 +15,10 @@ You can see a record of changes to your application using `drycc releases`:
 
 ```
 $ drycc releases
-OWNER    STATE      VERSION    CREATED                 SUMMARY
-dev      succeed    v3         2023-12-04T10:17:46Z    dev deleted PIP_INDEX_URL, DISABLE_COLLECTSTATIC
-dev      succeed    v2         2023-12-01T10:20:22Z    dev added IMAGE_PULL_POLICY, PIP_INDEX_URL, PORT, DISABLE_COLLEC[...]
-dev      succeed    v1         2023-11-30T17:54:57Z    dev created initial release
+STATE      VERSION    CREATED                 SUMMARY
+succeed    v3         2023-12-04T10:17:46Z    dev deleted PIP_INDEX_URL, DISABLE_COLLECTSTATIC
+succeed    v2         2023-12-01T10:20:22Z    dev added IMAGE_PULL_POLICY, PIP_INDEX_URL, PORT, DISABLE_COLLEC[...]
+succeed    v1         2023-11-30T17:54:57Z    dev created initial release
 ```
 
 ## Rollback a Release
@@ -33,20 +33,20 @@ In this example, the application is currently running release v4. Using `drycc r
 
 ```
 $ drycc releases
-OWNER    STATE      VERSION    CREATED                 SUMMARY
-dev      succeed    v3         2023-12-04T10:17:46Z    dev deleted PIP_INDEX_URL, DISABLE_COLLECTSTATIC
-dev      succeed    v2         2023-12-01T10:20:22Z    dev added IMAGE_PULL_POLICY, PIP_INDEX_URL, PORT, DISABLE_COLLEC[...]
-dev      succeed    v1         2023-11-30T17:54:57Z    dev created initial release
+STATE      VERSION    CREATED                 SUMMARY
+succeed    v3         2023-12-04T10:17:46Z    dev deleted PIP_INDEX_URL, DISABLE_COLLECTSTATIC
+succeed    v2         2023-12-01T10:20:22Z    dev added IMAGE_PULL_POLICY, PIP_INDEX_URL, PORT, DISABLE_COLLEC[...]
+succeed    v1         2023-11-30T17:54:57Z    dev created initial release
 
 $ drycc releases rollback v2
 Rolled back to v2
 
 $ drycc releases
-OWNER    STATE      VERSION    CREATED                 SUMMARY
-dev      succeed    v4         2023-12-04T10:20:46Z    dev rolled back to v2
-dev      succeed    v3         2023-12-04T10:17:46Z    dev deleted PIP_INDEX_URL, DISABLE_COLLECTSTATIC
-dev      succeed    v2         2023-12-01T10:20:22Z    dev added IMAGE_PULL_POLICY, PIP_INDEX_URL, PORT, DISABLE_COLLEC[...]
-dev      succeed    v1         2023-11-30T17:54:57Z    dev created initial release
+STATE      VERSION    CREATED                 SUMMARY
+succeed    v4         2023-12-04T10:20:46Z    dev rolled back to v2
+succeed    v3         2023-12-04T10:17:46Z    dev deleted PIP_INDEX_URL, DISABLE_COLLECTSTATIC
+succeed    v2         2023-12-01T10:20:22Z    dev added IMAGE_PULL_POLICY, PIP_INDEX_URL, PORT, DISABLE_COLLEC[...]
+succeed    v1         2023-11-30T17:54:57Z    dev created initial release
 ```
 
 To roll back only the web process type:

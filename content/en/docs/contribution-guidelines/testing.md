@@ -5,11 +5,11 @@ description: Each Drycc component is one among an ecosystem of such components -
 weight: 4
 ---
 
-Each Drycc component includes its own suite of style checks, [unit tests][], and black-box type [functional tests][].
+Each Drycc component includes its own suite of style checks, [unit tests][], and black-box functional tests.
 
-[Integration tests][] verify the behavior of the Drycc components together as a system and are provided separately by the [drycc/workflow-e2e][workflow-e2e] project.
+The assembled platform is verified on a disposable kind cluster by the [drycc/workflow][workflow] platform E2E suite (`_tests/platform-e2e.sh`). Components that change cluster behavior also provide a `make test-e2e` target.
 
-GitHub pull requests for all Drycc components are tested automatically by the [Travis CI][travis] [continuous integration][] system. Contributors should run the same tests locally before proposing any changes to the Drycc codebase.
+GitHub pull requests for all Drycc components are tested automatically by [Woodpecker CI][woodpecker]. Contributors should run the same checks locally before proposing any changes to the Drycc codebase.
 
 ## Set Up the Environment
 
@@ -17,38 +17,22 @@ Successfully executing the unit and functional tests for any Drycc component req
 
 ## Run the Tests
 
-The style checks, unit tests, and functional tests for each component can all be executed via make targets:
-
-To execute style checks:
+Components expose shared Make targets for the checks that CI runs:
 
 ```
 $ make test-style
-```
-
-To execute unit tests:
-
-```
 $ make test-unit
-```
-
-To execute functional tests:
-
-```
-$ make test-functional
-```
-
-To execute style checks, unit tests, and functional tests all in one shot:
-
-```
 $ make test
 ```
 
-To execute integration tests, refer to [drycc/workflow-e2e][workflow-e2e] documentation.
+`make test` runs the repository's full test suite. Where a repository documents a kind-based E2E suite, run `make test-e2e` as well when the change affects real cluster behavior. Component builds and tests usually run inside the shared `go-dev` or `python-dev` container image; set `DEV_REGISTRY` and `CODENAME` as described in the component's `AGENTS.md` when a target requires them.
+
+To execute the platform integration tests, refer to the [drycc/workflow][workflow] repository's `_tests/README.md`.
 
 [unit tests]: http://en.wikipedia.org/wiki/Unit_testing
 [functional tests]: http://en.wikipedia.org/wiki/Functional_testing
 [integration tests]: http://en.wikipedia.org/wiki/Integration_testing
-[workflow-e2e]: https://github.com/drycc/workflow-e2e
-[travis]: https://travis-ci.org/drycc
+[workflow]: https://github.com/drycc/workflow
+[woodpecker]: https://woodpecker.drycc.cc
 [continuous integration]: http://en.wikipedia.org/wiki/Continuous_integration
 [dev-environment]: development-environment.md

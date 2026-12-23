@@ -7,9 +7,11 @@ weight: 1
 
 ## Kubernetes 版本
 
-Drycc Workflow 需要 **Kubernetes v1.30 或更高版本**以及匹配的 `kubectl`。默认安装流程通过 TiDB Operator v2 提供 JuiceFS 应用存储，而 TiDB Operator v2 要求 Kubernetes 1.30 或更高版本。
+Drycc Workflow 需要 **Kubernetes v1.34 或更高版本**以及匹配的 `kubectl`。网关栈面向 Envoy Gateway v1.10，其兼容性基线是 Kubernetes 1.34。默认安装流程还通过 TiDB Operator v2 提供 JuiceFS 应用存储，TiDB Operator v2 要求 Kubernetes 1.30 或更高版本（1.34 的最低要求已满足）。
 
-平台使用 Gateway API 的**标准通道**（`gateway.networking.k8s.io/v1`），包括 `Gateway`、`HTTPRoute`、`GRPCRoute`、`TCPRoute`、`UDPRoute`、`TLSRoute` 和 `ListenerSet`。不需要实验通道。
+安装 Workflow chart 需要 Helm 4.0 或更高版本。
+
+平台使用 Gateway API 的**标准通道**（v1.6 或更高版本，`gateway.networking.k8s.io/v1`），包括 `Gateway`、`HTTPRoute`、`GRPCRoute`、`TCPRoute`、`UDPRoute`、`TLSRoute` 和 `ListenerSet`。不需要实验通道。
 
 ## 组件要求
 
@@ -39,15 +41,17 @@ Drycc 使用 [Envoy Gateway][envoy-gateway] 作为 Gateway API 实现。Workflow
 
 ### Addon
 
-应用 addon 是由 Helm Broker 和 addon 目录管理的 Kubernetes 自定义资源。默认安装包含 addon 平台；安装完成后可通过 `drycc addons classes` 列出可用的 addon 类。
+应用 addon 使用基于 Crossplane 的 addon 平台。`drycc-addons/provider-helm` 是参考 provider：它发布一个包含 AddonClass 目录和各 addon 实例模板的 chart。Controller 为每个 addon 创建一个命名空间级复合资源，provider 的 Composition 负责提供后端服务并发布连接 Secret。
+
+Workflow 主 chart 不会安装 Crossplane 或 addon provider。请单独安装 runtime、API 和 provider chart（以及所需的第三方 operator）；目录安装完成后，`drycc addons classes` 会列出可用的 addon 类。
 
 ## 存储要求
 
-各种 Drycc Workflow 组件依赖对象存储，包括存储应用 slug、容器镜像和数据库备份。
+各种 Drycc Workflow 组件依赖对象存储，包括存储构建产物、容器镜像、日志数据和数据库备份。
 
 Drycc Workflow 默认附带 [storage][storage] 组件（RustFS），提供集群内 S3 兼容存储。
 
-Workflow 支持 Amazon Simple Storage Service (S3)、Google Cloud Storage (GCS)、OpenShift Swift 和 Azure Blob Storage。设置说明请参阅[配置对象存储](configuring-object-storage.md)。
+Workflow 使用 S3 兼容的对象存储。设置说明请参阅[配置对象存储](configuring-object-storage.md)。
 
 ## 资源要求
 

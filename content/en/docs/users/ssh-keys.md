@@ -60,5 +60,5 @@ admin@subgenius.local           admin    ssh-rsa 123 AAAAB3Nz...nius.local
 Remove keys by their name:
 ```
 $ drycc keys remove admin@plinth-23437.local
-Removing admin@plinth-23437.local SSH Key... don
+Removing admin@plinth-23437.local SSH Key... done
 ```

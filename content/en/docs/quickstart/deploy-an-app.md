@@ -4,11 +4,11 @@ description: Deploy an application using the Drycc CLI.
 weight: 4
 ---
 
-## Determine Your Host and Hostname Values
+## Determine Your Platform Domain and Hostname Values
 
 Drycc Workflow requires a wildcard DNS record to dynamically map application names to the platform gateway.
 
-You should already have DNS set up pointing to your known host. The `$hostname` value can be calculated by prepending `drycc.` to the value set in `global.platformDomain`.
+You should already have DNS set up pointing to your platform gateway. In the examples below, `global.platformDomain` is `example.com`, so the Controller hostname is `drycc.example.com` and an application hostname is `proper-barbecue.example.com`. The Controller does not create an application domain automatically; add one with `drycc domains add` before sending traffic to the app.
 
 ## Login to Workflow
 
@@ -21,34 +21,50 @@ Waiting for login... .o.Logged in as admin
 Configuration file written to /root/.drycc/client.json
 ```
 
+With the default self-signed platform certificate, pass the platform CA with `--ca-cert drycc-ca.crt` (see [CLI TLS certificate verification](../users/cli.md#tls-certificate-verification)) or add `--insecure`. ACME and publicly trusted external certificates need neither.
+
 ## Deploy an Application
 
-Drycc Workflow supports three different types of applications: Buildpacks, Dockerfiles, and Container Images. Our first application will be a simple container image-based application, so you don't have to wrestle with checking out code.
+Drycc Workflow supports three different types of applications: Buildpacks, Dockerfiles, and Container Images. Our first application will be a simple buildpack-based application from the [drycc/samples][samples] repository.
 
-Run `drycc create` to create a new application on Drycc Workflow. If you do not specify a name for your application, Workflow automatically generates a friendly (and sometimes funny) name.
-
-```
-$ drycc create --no-remote
-Creating Application... done, created proper-barbecue
-If you want to add a git remote for this app later, use `drycc git remote -a proper-barbecue`
-```
-
-Our application has been created and named `proper-barbecue`. As with the `drycc` hostname, any HTTPS traffic to `proper-barbecue` is automatically routed to your application pods by the platform gateway.
-
-Let's use the CLI to tell the platform to deploy an application and then use curl to send a request to the app:
+Add your SSH key first (see [Users and SSH Keys](../users/ssh-keys.md)), then clone the sample and create the application:
 
 ```
-$ drycc pull drycc/example-go -a proper-barbecue
-Creating build... done
-$ curl -k https://proper-barbecue.$hostname
+$ git clone https://github.com/drycc/samples.git
+$ cd samples/buildpacks/python
+$ drycc create proper-barbecue
+Creating application... done, created proper-barbecue
+Git remote drycc added
+```
+
+Push the sample to build and deploy it:
+
+```
+$ git push drycc main
+...
+-----> Done, proper-barbecue:v2 deployed to Workflow
+```
+
+Add a hostname for the web process type:
+
+```
+$ drycc domains add proper-barbecue.example.com --ptype=web -a proper-barbecue
+Adding proper-barbecue.example.com to proper-barbecue... done
+```
+
+Then send a request to the app. With a self-signed platform certificate, either trust the platform CA (`curl --cacert drycc-ca.crt ...`) or use `curl -k`; omit both when the platform uses ACME or a publicly trusted certificate:
+
+```
+$ curl https://proper-barbecue.example.com
 Powered by Drycc
+Release v2 on proper-barbecue-v2-web-...
 ```
 
 {{% alert title="Note" color="info" %}}
-If you see a 404 error, make sure you specified your application name with `-a <appname>`!
+If you see a 404 error, make sure you added the domain with `--ptype=web` and that the hostname resolves to the platform gateway.
 {{% /alert %}}
 
-Workflow's gateway knows all about application names and automatically sends traffic to the right application. The gateway sends traffic for `proper-barbecue.example.drycc.com` to your app, just like `drycc.example.drycc.com` is sent to the Workflow API service. The `-k` flag accepts the default self-signed platform certificate; omit it when the platform uses ACME or a publicly trusted certificate.
+Workflow's gateway routes requests by hostname: `proper-barbecue.example.com` goes to your application, while `drycc.example.com` goes to the Workflow API service.
 
 ## Change Application Configuration
 
@@ -64,7 +80,7 @@ Behind the scenes, Workflow creates a new release for your application and uses 
 Validate that our configuration change has worked:
 
 ```
-$ curl -k https://proper-barbecue.example.drycc.com
+$ curl https://proper-barbecue.example.com
 Powered by Container Images + Kubernetes
 ```
 
@@ -102,3 +118,5 @@ For more information, please check [Users and SSH Keys](../users/ssh-keys/) and 
     * [drycc/php-getting-started](https://github.com/drycc/php-getting-started)
 * Read about using application [Buildpacks](../applications/using-buildpacks.md) or [Dockerfiles](../applications/using-dockerfiles.md)
 * Join our [GitHub Discussions](https://github.com/orgs/drycc/discussions) and meet the team!
+
+[samples]: https://github.com/drycc/samples

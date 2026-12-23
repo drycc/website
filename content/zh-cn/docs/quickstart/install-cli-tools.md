@@ -60,7 +60,7 @@ $ sudo mv $PWD/drycc /usr/local/bin/drycc
 
 ```
 $ drycc version
-v1.1.0
+v1.10.2
 ```
 
 将 workflow cli 更新到最新发布。

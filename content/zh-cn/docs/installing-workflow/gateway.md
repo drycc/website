@@ -14,7 +14,9 @@ Drycc Workflow 使用 Kubernetes [Gateway API][gateway-api] 暴露 Controller、
 Workflow 安装程序会按顺序部署 Cilium、MetalLB、Envoy Gateway、cert-manager、`eg` GatewayClass、平台和 JuiceFS：
 
 ```
-$ export PLATFORM_DOMAIN=drycc.cc
+$ export PLATFORM_DOMAIN=drycc.example.com
+$ export DRYCC_ADMIN_USERNAME=admin
+$ export DRYCC_ADMIN_PASSWORD='<strong-password>'
 $ export CERTIFICATE_ISSUER=selfSigned
 $ curl -sfL https://www.drycc.cc/install.sh | bash -
 ```
@@ -27,6 +29,12 @@ $ curl -sfL https://www.drycc.cc/install.sh | bash -
 | `CONTROLLER_APP_GATEWAY_CLASS` | `GATEWAY_CLASS` 的值 | 每个应用网关使用的 GatewayClass。 |
 | `CERTIFICATE_ISSUER` | `selfSigned` | `selfSigned`、`acme` 或 `external`；参见[系统要求](system-requirements.md#cert-manager)。 |
 | `ENVOY_GATEWAY_VERSION` | `v1.10.0` | Envoy Gateway chart 版本。 |
+| `CILIUM_VERSION` | `1.20.6` | Cilium chart 版本。 |
+| `METALLB_VERSION` | `0.16.2` | MetalLB chart 版本。 |
+| `CERT_MANAGER_VERSION` | `v1.22.0` | cert-manager chart 版本。 |
+
+基础设施 chart（Cilium、MetalLB、Envoy Gateway 和 cert-manager）从各自的上游 OCI
+仓库拉取。设置 `INSTALL_DRYCC_MIRROR=cn` 可将它们改为通过 `m.drycc.cc` 拉取。
 
 安装后验证网关及其数据面：
 
@@ -48,7 +56,7 @@ drycc-envoy   LoadBalancer   10.43.120.10    203.0.113.10    80:30180/TCP,443:30
 
 ## 手动 Helm 安装
 
-如果集群已经提供前置组件，请在安装 Workflow chart 之前安装它们：
+如果集群已经提供前置组件，请在安装 Workflow chart 之前安装它们。脚本方式还会部署作为 CNI 的 Cilium 和用于裸机负载均衡的 MetalLB；在现有集群上，需要自行提供 CNI，并在没有云负载均衡器时提供 MetalLB 等负载均衡实现。
 
 ### 1. 安装 Envoy Gateway
 
@@ -121,7 +129,7 @@ $ helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager
     --set crds.enabled=true --wait
 ```
 
-该 chart 为上游 OCI 发布版本；在 `install.sh` 中设置 `INSTALL_DRYCC_MIRROR=cn` 可通过 `oci://m.drycc.cc/quay.io/jetstack/charts/cert-manager` 拉取。
+该 chart 为上游 OCI 发布版本；在 `install.sh` 中设置 `INSTALL_DRYCC_MIRROR=cn` 可通过 `m.drycc.cc` 拉取基础设施 chart，包括 `oci://m.drycc.cc/quay.io/jetstack/charts/cert-manager`。
 
 ### 3. 安装 Workflow
 
@@ -129,14 +137,15 @@ $ helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager
 $ kubectl create namespace drycc
 $ helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow \
     --namespace drycc \
-    --set global.platformDomain=drycc.cc \
+    --set global.platformDomain=drycc.example.com \
     --set global.certificateIssuer=selfSigned \
     --set gateway.gatewayClass=eg \
     --set controller.appGatewayClass=eg \
-    --set builder.service.type=LoadBalancer
+    --set passport.adminUsername=admin \
+    --set passport.adminPassword='<strong-password>'
 ```
 
-对于没有负载均衡器的裸机集群，请使用 `--set builder.service.type=NodePort --set builder.service.nodePort=32222`。
+builder 保持在网关后方的 `ClusterIP` Service；网关在 2222 端口上的 TCP 监听器将 git SSH 流量转发给它，无需单独暴露 builder Service。
 
 ## 配置 DNS
 
@@ -148,13 +157,13 @@ NAME            CLASS   ADDRESS         PROGRAMMED   AGE
 drycc-gateway   eg      203.0.113.10    True         5m
 ```
 
-对于 `drycc.cc`，创建一条 `A` 记录：
+对于 `drycc.example.com`，创建一条 `A` 记录：
 
 | 名称 | 类型 | 值 |
 |------|------|-----|
-| `*.drycc.cc` | A | `203.0.113.10` |
+| `*.example.com` | A | `203.0.113.10` |
 
-该通配符覆盖 `drycc.<domain>`（Controller）、`drycc-builder.<domain>`（通过 SSH 的 git push）、`drycc-passport.<domain>`、`drycc-grafana.<domain>` 以及应用主机名。
+该通配符覆盖 `drycc.<domain>`（Controller 和通过 SSH 的 git push）、`drycc-passport.<domain>`、`drycc-grafana.<domain>` 以及应用主机名。
 
 如果集群没有公网负载均衡器，请参阅[配置 DNS](../managing-workflow/configuring-dns.md)中的节点 IP 和 `ip.drycc.cc` 方案。
 

@@ -5,20 +5,14 @@ description: Helm Charts are a set of Kubernetes manifests that reflect best pra
 weight: 1
 ---
 
-After you add the Drycc Chart Repository, you can customize the chart using
-`helm inspect values drycc/workflow > values.yaml` before using `helm install` to complete the
-installation.
+Fetch the Workflow chart values with `helm show values oci://registry.drycc.cc/drycc/charts/workflow > values.yaml`,
+then edit them before running `helm upgrade --install`.
 
 There are a few ways to customize the respective component:
 
  - If the value is exposed in the `values.yaml` file as derived above, one may modify the section of the component to tune these settings.  The modified value(s) will then take effect at chart installation or release upgrade time via either of the two respective commands:
 
-        $ helm install drycc oci://registry.drycc.cc/drycc/charts/workflow \
-            -n drycc \
-            --namespace drycc \
-            -f values.yaml
-        $ helm upgrade drycc oci://registry.drycc.cc/drycc/charts/workflow \
-            -n drycc \
+        $ helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow \
             --namespace drycc \
             -f values.yaml
 
@@ -30,10 +24,10 @@ There are a few ways to customize the respective component:
 
  - Lastly, one may also fetch and edit the chart as served by version control/the chart repository itself:
 
-        $ helm fetch oci://registry.drycc.cc/drycc/charts/workflow --untar
+        $ helm pull oci://registry.drycc.cc/drycc/charts/workflow --untar
         $ $EDITOR workflow/charts/controller/templates/controller-deployment.yaml
 
-    Then run `helm install ./workflow --namespace drycc --name drycc` to apply the changes, or `helm upgrade drycc ./workflow` if the cluster is already running.
+    Then run `helm upgrade --install drycc ./workflow --namespace drycc` to apply the changes.
 
 ## Setting Resource limits
 
@@ -86,7 +80,7 @@ DRYCC_RESOURCE_QUOTA_TEMPLATE                 | Django template rendered into th
 
 ### LDAP authentication settings
 
-Configuration options for LDAP authentication are detailed [here](https://pythonhosted.org/django-auth-ldap/reference.html).
+Configuration options for LDAP authentication are detailed [here](https://django-auth-ldap.readthedocs.io/en/latest/reference.html).
 
 The following environment variables are available for enabling LDAP
 authentication of user accounts in the [Passport][] component:
@@ -131,15 +125,16 @@ For more information about the various variables that can be set please see the 
 ## Customizing the Monitor
 
 ### [Grafana](https://grafana.com/)
-We have exposed some of the more useful configuration values directly in the chart. This allows them to be set using either the `values.yaml` file or by using the `--set` flag with the Helm CLI. You can see these options below:
+Grafana is exposed at `https://drycc-grafana.<platformDomain>` and authenticates users through Passport; self-service signups are disabled. The following values are available in the `grafana` section of the Workflow chart:
 
-Setting           | Default Value  | Description
+Setting | Default Value | Description
 ----------------- | -------------- |------------ |
-user   | "admin" | The first user created in the database (this user has admin privileges)
-password | "admin" | Password for the first user.
-allow_sign_up | "true" | Allows users to sign up for an account.
+adminUsername | "" (generated) | Local administrator username stored in the `grafana-creds` Secret.
+adminPassword | "" (generated) | Local administrator password stored in the `grafana-creds` Secret.
+persistence.enabled | false | Persist Grafana data across Pod restarts.
+databaseUrl | "" (in-cluster database) | External PostgreSQL URL when `database.enabled=false`.
 
-For a list of other options you can set by using environment variables please see the [configuration file](https://github.com/drycc/monitor/blob/main/grafana/rootfs/usr/share/grafana/grafana.ini.tpl) in GitHub.
+For additional Grafana settings, override `grafana.environment` or see the [Grafana configuration template](https://github.com/drycc/grafana/blob/main/charts/grafana/templates/grafana-configmap.yaml).
 
 
 ### [Victoriametrics](https://victoriametrics.com/)
@@ -156,11 +151,10 @@ The [Registry][] component can be tuned by following the
 [passport]: ../understanding-workflow/components.md#passport
 [database]: ../understanding-workflow/components.md#database
 [deploy hooks]: deploy-hooks.md#http-post-hook
-[Deployments]: http://kubernetes.io/docs/user-guide/deployments/
-[downward-api]: http://kubernetes.io/docs/user-guide/downward-api/
+[Deployments]: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+[downward-api]: https://kubernetes.io/docs/tasks/inject-data-application/downward-api-volume-expose-pod-information/
 [gunicorn]: http://gunicorn.org/
-[kubernetes-deployment-revision]: http://kubernetes.io/docs/user-guide/deployments/#revision-history-limit
-[monitor]: ../understanding-workflow/components.md#monitor
-[pull-policy]: http://kubernetes.io/docs/user-guide/images/
+[kubernetes-deployment-revision]: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#revision-history-limit
+[pull-policy]: https://kubernetes.io/docs/concepts/containers/images/#image-pull-policy
 [registry]: ../understanding-workflow/components.md#registry
-[ReplicationControllers]: http://kubernetes.io/docs/user-guide/replication-controller/
+[ReplicationControllers]: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller/

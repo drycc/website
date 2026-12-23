@@ -7,9 +7,11 @@ weight: 1
 
 ## Kubernetes Versions
 
-Drycc Workflow requires **Kubernetes v1.30 or later** and a matching `kubectl`. The default install path provisions JuiceFS application storage through TiDB Operator v2, which requires Kubernetes 1.30 or later.
+Drycc Workflow requires **Kubernetes v1.34 or later** and a matching `kubectl`. The gateway stack targets Envoy Gateway v1.10, whose compatibility baseline is Kubernetes 1.34. The default install path also provisions JuiceFS application storage through TiDB Operator v2, which requires Kubernetes 1.30 or later (satisfied by the 1.34 requirement).
 
-The platform uses the Gateway API **standard channel** (`gateway.networking.k8s.io/v1`), including `Gateway`, `HTTPRoute`, `GRPCRoute`, `TCPRoute`, `UDPRoute`, `TLSRoute`, and `ListenerSet`. The experimental channel is not required.
+Helm 4.0 or later is required to install the Workflow charts.
+
+The platform uses the Gateway API **standard channel** (v1.6 or later, `gateway.networking.k8s.io/v1`), including `Gateway`, `HTTPRoute`, `GRPCRoute`, `TCPRoute`, `UDPRoute`, `TLSRoute`, and `ListenerSet`. The experimental channel is not required.
 
 ## Components Requirements
 
@@ -39,15 +41,17 @@ If you use NFS or object storage volumes instead, the corresponding driver and a
 
 ### Addons
 
-Application addons are Kubernetes custom resources managed by the Helm Broker and the addon catalog. The default installation includes the addon platform; `drycc addons classes` lists the available classes after installation.
+Application addons use the Crossplane-based addon platform. `drycc-addons/provider-helm` is the reference provider: it publishes one chart containing the AddonClass catalog and the per-addon instance templates. The Controller creates one namespaced composite resource per addon, and the provider's Composition provisions the backing service and publishes its connection Secret.
+
+The Workflow umbrella chart does not install Crossplane or the addon providers. Install the runtime, API, and provider charts (and any required third-party operators) separately; `drycc addons classes` lists the available classes once the catalog is installed.
 
 ## Storage Requirements
 
-A variety of Drycc Workflow components rely on object storage, including storing application slugs, container images, and database backups.
+A variety of Drycc Workflow components rely on object storage, including storing build artifacts, container images, log data, and database backups.
 
 Drycc Workflow ships with the [storage][storage] component (RustFS) by default, which provides in-cluster S3-compatible storage.
 
-Workflow supports Amazon Simple Storage Service (S3), Google Cloud Storage (GCS), OpenShift Swift, and Azure Blob Storage. See [configuring object storage](configuring-object-storage.md) for setup instructions.
+Workflow uses S3-compatible object storage. See [configuring object storage](configuring-object-storage.md) for setup instructions.
 
 ## Resource Requirements
 

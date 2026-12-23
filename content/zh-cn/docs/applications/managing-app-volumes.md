@@ -28,6 +28,16 @@ Available Commands:
   serve       Serve a WebDAV service for the volume
   mount       Mount a volume to process of the application
   unmount     Unmount a volume from process of the application
+
+Flags:
+  -a, --app string   The uniquely identifiable name for the application
+  -l, --limit int    The maximum number of results to display
+
+Global Flags:
+  -c, --config string       Path to configuration file (default "~/.drycc/client.json")
+  -h, --help[=true|false]   Display help information
+
+Use "drycc volumes [command] --help" for more information about a command.
 ```
 
 ## 创建卷

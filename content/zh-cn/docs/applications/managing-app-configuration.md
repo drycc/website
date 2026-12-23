@@ -18,30 +18,30 @@ Drycc 应用程序[将配置存储在环境变量中][]。
     $ drycc help config
     管理定义应用配置的环境变量
 
-    用法：
-    drycc config [flags]
-    drycc config [command]
+    Usage:
+      drycc config [flags]
+      drycc config [command]
 
-    可用命令：
-    info        应用配置信息
-    set         为应用设置环境变量
-    unset       取消设置应用的环境变量
-    pull        将环境变量拉取到路径
-    push        从路径推送环境变量
-    attach      选择要附加到应用 ptype 的环境组
-    detach      选择要从应用 ptype 分离的环境组
+    Available Commands:
+      info        应用程序配置信息
+      set         设置应用环境变量
+      unset       清除应用环境变量
+      pull        将环境变量拉取到指定路径
+      push        从指定路径推送环境变量
+      attach      选择要附加配置组的环境组
+      detach      选择要分离配置组的环境组
 
-    标志：
-    -a, --app string     应用程序的唯一可识别名称
-    -g, --group string   需要列出配置的组
-    -p, --ptype string   需要列出配置的 ptype
-    -v, --version int    需要列出配置的版本
+    Flags:
+      -a, --app string     应用唯一标识名称
+      -g, --group string   要列出配置的组
+      -p, --ptype string   要列出配置的进程类型
+      -v, --version int    要查询对应版本的配置
 
-    全局标志：
-    -c, --config string   配置文件路径。（默认 "~/.drycc/client.json"）
-    -h, --help            显示帮助信息
+    Global Flags:
+      -c, --config string       配置文件的路径 (default "~/.drycc/client.json")
+      -h, --help[=true|false]   显示帮助信息
 
-    使用 "drycc config [command] --help" 获取有关命令的更多信息。
+    Use "drycc config [command] --help" for more information about a command.
 
 当配置更改时，会自动创建并部署新版本。
 
@@ -148,7 +148,7 @@ Owner:           dev
 Created:         2023-12-08T10:25:00Z
 Updated:         2023-12-08T10:25:00Z
 Healthchecks:
-                 liveness_probe web http_get headers=[] path=/ port=80 delay=50s timeout=50s period=10s #success=1 #failure=3
+                 liveness_probe web http-get headers=[] path=/ port=80 delay=50s timeout=50s period=10s #success=1 #failure=3
 ```
 
 If the application relies on certain headers being set (such as the `Host` header) or a specific
@@ -166,7 +166,7 @@ Owner:           dev
 Created:         2023-12-08T10:25:00Z
 Updated:         2023-12-08T10:25:00Z
 Healthchecks:
-                 liveness_probe web http_get headers=[X-Client-Version=v1.0] path=/welcome/index.html port=80 delay=50s timeout=50s period=10s #success=1 #failure=3
+                 liveness_probe web http-get headers=[X-Client-Version=v1.0] path=/welcome/index.html port=80 delay=50s timeout=50s period=10s #success=1 #failure=3
 ```
 
 To configure an `exec` readiness probe:
@@ -196,7 +196,7 @@ Owner:           dev
 Created:         2023-12-08T10:25:00Z
 Updated:         2023-12-08T10:25:00Z
 Healthchecks:
-                 liveness_probe web http_get headers=[] path=/ port=80 delay=50s timeout=50s period=10s #success=1 #failure=3
+                 liveness_probe web http-get headers=[] path=/ port=80 delay=50s timeout=50s period=10s #success=1 #failure=3
 ```
 
 Configured health checks also modify the default application deploy behavior. When starting a new
@@ -262,7 +262,7 @@ web      environ    prod
 [attached resources]: http://12factor.net/backing-services
 [附加资源]: http://12factor.net/backing-services
 [kubernetes-probes]: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes
-[pods-to-nodes]: http://kubernetes.io/docs/user-guide/node-selection/
+[pods-to-nodes]: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/
 [release]: ../reference-guide/terms.md#release
 [router]:  ../understanding-workflow/components.md#gateway
 [stores config in environment variables]: http://12factor.net/config

@@ -9,15 +9,7 @@ Drycc supports deploying applications using existing [Docker Image][]. This appr
 
 ## Prepare an Application
 
-Clone this example application to get started:
-
-    $ git clone https://github.com/drycc/example-dockerfile-http.git
-    $ cd example-dockerfile-http
-
-Build the image and push it to [DockerHub][] using your local Docker client:
-
-    $ docker build -t <username>/example-dockerfile-http .
-    $ docker push <username>/example-dockerfile-http
+This guide deploys an existing container image. You can use any image that meets the requirements below; the examples use the public `docker.io/library/nginx` image. To build an image from a repository's Dockerfile, see [Using Dockerfiles](using-dockerfiles.md).
 
 ### Docker Image Requirements
 
@@ -36,9 +28,8 @@ For private registries (such as GCR), set a `$PORT` environment variable that ma
 
 Create an application on the [controller][]:
 
-    $ mkdir -p /tmp/example-dockerfile-http && cd /tmp/example-dockerfile-http
-    $ drycc create example-dockerfile-http --no-remote
-    Creating application... done, created example-dockerfile-http
+    $ drycc create example-app --no-remote
+    Creating application... done, created example-app
 
 {{% alert title="Note" color="info" %}}
 For commands other than `drycc create`, the client uses the current directory name as the app name if not specified with `--app`.
@@ -48,11 +39,14 @@ For commands other than `drycc create`, the client uses the current directory na
 
 Deploy from [DockerHub][] or a public registry using `drycc pull`:
 
-    $ drycc pull <username>/example-dockerfile-http:latest
+    $ drycc pull docker.io/library/nginx:latest -a example-app
     Creating build...  done, v2
+    $ drycc domains add example-app.<platformDomain> --ptype=web -a example-app
 
-    $ curl -sk https://example-dockerfile-http.local3.dryccapp.com
-    Powered by Drycc
+    $ curl https://example-app.<platformDomain>
+    <!DOCTYPE html>
+
+Use `curl --cacert drycc-ca.crt` (or `-k`) when the platform uses its default self-signed certificate; omit it for ACME or a publicly trusted certificate.
 
 Drycc automatically detects container images and scales the `web` process type to 1 on first deployment.
 
@@ -86,7 +80,7 @@ When using private registries, Kubernetes manages image pulls directly. This imp
 [DockerHub]: https://registry.hub.docker.com/
 [CMD instruction]: https://docs.docker.com/reference/builder/#cmd
 [Quay.io Robot Account]: https://docs.quay.io/glossary/robot-accounts.html
-[GCR.io Long Lived Token]: https://cloud.google.com/container-registry/docs/auth#using_a_json_key_file
+[GCR.io Long Lived Token]: https://cloud.google.com/artifact-registry/docs/docker/authentication
 [jq]: https://stedolan.github.io/jq/
 [GCR.io]: https://gcr.io
 [ECR]: https://aws.amazon.com/ecr/

@@ -10,16 +10,16 @@ If help is required getting started with Kubernetes and Drycc Workflow, follow t
 ## Prerequisites
 
 1. Verify the [Kubernetes system requirements](system-requirements.md).
-2. Install [Helm and the Drycc Workflow CLI](../quickstart/install-cli-tools.md).
+2. Install [Helm 4.0 or later and the Drycc Workflow CLI](../quickstart/install-cli-tools.md).
 3. Install a Gateway API implementation (Envoy Gateway by default), cert-manager, and the `eg` GatewayClass. The [gateway guide](gateway.md) covers both the scripted and manual paths.
 
 ## Check Your Setup
 
-Check that Helm is available and supports OCI registries (Helm 3.8 or later):
+Check that Helm is available and supports OCI registries (Helm 4.0 or later):
 
 ```
 $ helm version
-version.BuildInfo{Version:"v3.16.0", ...}
+version.BuildInfo{Version:"v4.0.0", ...}
 ```
 
 ## Choose Your Deployment Strategy
@@ -29,7 +29,7 @@ Drycc Workflow includes everything it needs to run out of the box. However, thes
 More rigorous installations can use external services for:
 
 * [Postgres](configuring-postgres.md) — for example AWS RDS.
-* [Registry](configuring-registry.md) — for example Quay.io, Docker Hub, Amazon ECR, or Google Artifact Registry.
+* [Registry](configuring-registry.md) — for example Quay.io, Docker Hub, or a self-hosted registry.
 * Valkey — for example AWS ElastiCache or another Redis-compatible service; set `valkey.enabled=false` and the component `valkeyUrl` values.
 * [Grafana](../managing-workflow/platform-monitoring.md#off-cluster-grafana).
 
@@ -42,10 +42,14 @@ Workflow requires a Gateway API implementation and cert-manager. The platform se
 The Workflow installer provisions Kubernetes, the gateway, cert-manager, the platform, and JuiceFS in one pass:
 
 ```
-$ export PLATFORM_DOMAIN=drycc.cc
+$ export PLATFORM_DOMAIN=drycc.example.com
+$ export DRYCC_ADMIN_USERNAME=admin
+$ export DRYCC_ADMIN_PASSWORD='<strong-password>'
 $ export CERTIFICATE_ISSUER=selfSigned
 $ curl -sfL https://www.drycc.cc/install.sh | bash -
 ```
+
+`PLATFORM_DOMAIN`, `DRYCC_ADMIN_USERNAME`, and `DRYCC_ADMIN_PASSWORD` are required. You can also set `DRYCC_ADMIN_EMAIL` for the administrator account.
 
 To install into an existing cluster with Helm instead:
 
@@ -53,13 +57,17 @@ To install into an existing cluster with Helm instead:
 $ kubectl create namespace drycc
 $ helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow \
     --namespace drycc \
-    --set global.platformDomain=drycc.cc \
+    --set global.platformDomain=drycc.example.com \
     --set global.certificateIssuer=selfSigned \
     --set gateway.gatewayClass=eg \
-    --set controller.appGatewayClass=eg
+    --set controller.appGatewayClass=eg \
+    --set passport.adminUsername=admin \
+    --set passport.adminPassword='<strong-password>'
 ```
 
 To pull images through a different registry, set `imageRegistry` on each component, for example `--set builder.imageRegistry=quay.io --set controller.imageRegistry=quay.io`, or use the installer's `DRYCC_REGISTRY` variable. The full value list is in the Workflow chart's [values.yaml][values].
+
+> Application addons are provided by the separate Crossplane-based addon platform (`drycc-addons/provider-helm`). The Workflow umbrella chart does not install the addon stack; install its catalog and required operators separately before using `drycc addons`.
 
 Helm installs a variety of Kubernetes resources in the `drycc` namespace. Wait for the pods to become ready:
 
@@ -91,11 +99,11 @@ NAME            CLASS   ADDRESS         PROGRAMMED   AGE
 drycc-gateway   eg      203.0.113.10    True         5m
 ```
 
-For `drycc.cc`, create this record:
+For `drycc.example.com`, create this record:
 
 | Name | Type | Value |
 |------|------|-------|
-| `*.drycc.cc` | A | `203.0.113.10` |
+| `*.example.com` | A | `203.0.113.10` |
 
 Once all pods are in the `READY` state and `*.$host` resolves to the gateway address, Workflow is reachable.
 

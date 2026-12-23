@@ -10,16 +10,7 @@ Drycc 支持通过现有的 [Docker 镜像][] 部署应用程序。
 
 ## 准备应用程序
 
-首先克隆示例应用程序：
-
-    $ git clone https://github.com/drycc/example-dockerfile-http.git
-    $ cd example-dockerfile-http
-
-接下来使用您的本地 `docker` 客户端构建镜像并推送
-到 [DockerHub][]。
-
-    $ docker build -t <username>/example-dockerfile-http .
-    $ docker push <username>/example-dockerfile-http
+本指南部署现有容器镜像。您可以使用任何满足以下要求的镜像；示例使用公共镜像 `docker.io/library/nginx`。如需从仓库的 Dockerfile 构建镜像，请参阅[使用 Dockerfiles](using-dockerfiles.md)。
 
 ### Docker 镜像要求
 
@@ -38,9 +29,8 @@ Drycc 支持通过现有的 [Docker 镜像][] 部署应用程序。
 
 使用 `drycc create` 在 [controller][] 上创建应用程序。
 
-    $ mkdir -p /tmp/example-dockerfile-http && cd /tmp/example-dockerfile-http
-    $ drycc create example-dockerfile-http --no-remote
-    Creating application... done, created example-dockerfile-http
+    $ drycc create example-app --no-remote
+    Creating application... done, created example-app
 
 {{% alert title="Note" color="info" %}}
 对于除 `drycc create` 之外的所有命令，如果您没有使用 `--app` 明确指定，`drycc` 客户端会使用当前目录的名称作为应用程序名称。
@@ -51,11 +41,14 @@ Drycc 支持通过现有的 [Docker 镜像][] 部署应用程序。
 使用 `drycc pull` 从 [DockerHub][] 或
 公共注册表部署您的应用程序。
 
-    $ drycc pull <username>/example-dockerfile-http:latest
+    $ drycc pull docker.io/library/nginx:latest -a example-app
     Creating build...  done, v2
+    $ drycc domains add example-app.<platformDomain> --ptype=web -a example-app
 
-    $ curl -sk https://example-dockerfile-http.local3.dryccapp.com
-    Powered by Drycc
+    $ curl https://example-app.<platformDomain>
+    <!DOCTYPE html>
+
+平台使用默认自签名证书时请使用 `curl --cacert drycc-ca.crt`（或 `-k`）；使用 ACME 或公共信任证书时请省略该参数。
 
 因为您正在部署 Docker 镜像，`web` 进程类型在首次部署时自动扩展到 1。
 
@@ -81,9 +74,7 @@ Drycc 支持通过现有的 [Docker 镜像][] 部署应用程序。
 drycc registry set _json_key "$(cat google_cloud_cred.json | jq -c .)"
 ```
 
-当使用私有注册表时，Docker 镜像不再通过 Drycc Workflow Controller 拉取到 Drycc 内部注册表，而是由 Kubernetes 管理。这将提高安全性和整体速度，
-但是应用程序 `port` 信息无法再被发现。相反，应用程序 `port` 信息可以通过
-`drycc config set PORT=80` 在设置注册表信息之前设置。
+当使用私有注册表时，Kubernetes 直接管理镜像拉取。这提高了安全性和整体速度，但需要在配置注册表凭据之前使用 `drycc config set PORT=80` 手动设置应用端口。
 
 {{% alert title="Note" color="info" %}}
 目前不支持短寿命认证令牌模式的 [GCR.io][] 和 [ECR][]。
@@ -95,7 +86,7 @@ drycc registry set _json_key "$(cat google_cloud_cred.json | jq -c .)"
 [DockerHub]: https://registry.hub.docker.com/
 [CMD instruction]: https://docs.docker.com/reference/builder/#cmd
 [Quay.io Robot Account]: https://docs.quay.io/glossary/robot-accounts.html
-[GCR.io Long Lived Token]: https://cloud.google.com/container-registry/docs/auth#using_a_json_key_file
+[GCR.io Long Lived Token]: https://cloud.google.com/artifact-registry/docs/docker/authentication
 [jq]: https://stedolan.github.io/jq/
 [GCR.io]: https://gcr.io
 [ECR]: https://aws.amazon.com/ecr/

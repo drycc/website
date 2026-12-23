@@ -19,48 +19,27 @@ Most pull requests will reference a GitHub issue. In the PR description - not in
 
 ## Include Tests
 
-If you significantly alter or add functionality to a component that impacts the broader Drycc Workflow PaaS, you should submit a complementary PR to modify or amend end-to-end integration tests. These integration tests can be found in the [drycc/workflow-e2e][workflow-e2e] repository.
-
-See [testing](testing.md) for more information.
+Add or update tests at the layer your change affects. Unit tests are required for new logic, and a component's kind-based E2E suite must cover changes to real cluster behavior or chart wiring. See [testing](testing.md) for local commands.
 
 ## Include Docs
 
-Changes to any Drycc Workflow component that could affect a user's experience also require a change or addition to the relevant documentation. For most Drycc components, this involves updating the component's _own_ documentation. In some cases where a component is tightly integrated into [drycc/workflow][workflow], its documentation must also be updated.
+Changes to any Drycc Workflow component that could affect a user's experience also require a change or addition to the relevant documentation. User-facing documentation lives in [drycc/website][website]; update both the English and Chinese pages and keep code examples in sync with the current CLI and Controller API.
 
-## Cross-repo commits
+## Cross-repo changes
 
-If a pull request is part of a larger piece of work involving one or more additional commits in other Workflow repositories, these commits can be referenced in the last PR to be submitted. The downstream [e2e test job](https://ci.drycc.info/job/workflow-e2e-pr/) will then supply every referenced commit (derived from PR issue number supplied) to the test runner so it can source the necessary Container images for inclusion in the generated Workflow chart to be tested.
-
-For example, consider paired commits in [drycc/controller](https://github.com/drycc/controller) and [drycc/workflow-e2e](https://github.com/drycc/workflow-e2e). The commit body for the first PR in `drycc/workflow-e2e` would look like:
-
-```
-feat(foo_test): add e2e test for feature foo
-
-[skip e2e] test for controller#42
-```
-
-Adding `[skip e2e]` forgoes the e2e tests on this commit. This and any other required PRs aside from the final PR should be submitted first, so that their respective build and image push jobs run.
-
-Lastly, the final PR in `drycc/controller` should be created with the required PR number(s) listed, in the form of `[Rr]equires <repoName>#<pullRequestNumber>`, for use by the downstream e2e run.
-
-```
-feat(foo): add feature foo
-
-Requires workflow-e2e#42
-```
+When a change spans repositories, update every downstream consumer in the same delivery. Canonical cases are changes to `controller-sdk-go` that must be pinned and verified in `builder` and `workflow-cli`, and changes to `pkg` that follow the same rule. Run each affected repository's test and E2E suites before claiming the change complete.
 
 ## Code Standards
 
 Drycc components are implemented in [Go][] and [Python][]. For both languages, we agree with [The Zen of Python][zen], which emphasizes simple over clever. Readability counts.
 
-Go code should always be run through `gofmt` on the default settings. Lines of code may be up to 99 characters long. Documentation strings and tests are required for all exported functions. Use of third-party go packages should be minimal, but when doing so, such dependencies should be managed via the [glide][] tool.
+Go code should always be run through `gofmt` on the default settings. Documentation strings and tests are required for all exported functions. Third-party Go dependencies are managed with Go modules and kept minimal.
 
-Python code should always adhere to [PEP8][], the python code style guide, with the exception that lines of code may be up to 99 characters long. Docstrings and tests are required for all public methods, although the [flake8][] tool used by Drycc does not enforce this.
+Python code should follow [PEP 8][pep8]. Docstrings and tests are required for all public methods; components use [flake8][] for style checks.
 
 ## Commit Style
 
-We follow a convention for commit messages borrowed from CoreOS, who borrowed theirs
-from AngularJS. This is an example of a commit:
+We follow a convention for commit messages borrowed from CoreOS, who borrowed theirs from AngularJS. This is an example of a commit:
 
 ```
 feat(scripts/test-cluster): add a cluster test command
@@ -91,23 +70,17 @@ The allowed `{types}` are as follows:
 
 The `{scope}` can be anything specifying the location(s) of the commit change(s).
 
-The `{subject}` needs to be an imperative, present tense verb: “change”, not “changed” nor
-“changes”. The first letter should not be capitalized, and there is no dot (.) at the end.
+The `{subject}` needs to be an imperative, present tense verb: “change”, not “changed” nor “changes”. The first letter should not be capitalized, and there is no dot (.) at the end.
 
-Just like the `{subject}`, the message `{body}` needs to be in the present tense, and includes
-the motivation for the change, as well as a contrast with the previous behavior. The first
-letter in a paragraph must be capitalized.
+Just like the `{subject}`, the message `{body}` needs to be in the present tense, and includes the motivation for the change, as well as a contrast with the previous behavior. The first letter in a paragraph must be capitalized.
 
-All breaking changes need to be mentioned in the `{footer}` with the description of the
-change, the justification behind the change and any migration notes required.
+All breaking changes need to be mentioned in the `{footer}` with the description of the change, the justification behind the change and any migration notes required.
 
-Any line of the commit message cannot be longer than 72 characters, with the subject line
-limited to 50 characters. This allows the message to be easier to read on GitHub as well
-as in various git tools.
+Any line of the commit message cannot be longer than 72 characters, with the subject line limited to 50 characters. This allows the message to be easier to read on GitHub as well as in various git tools.
 
 ## Merge Approval
 
-Any code change - other than a simple typo fix or one-line documentation change - requires at least two [Drycc maintainers][maintainers] to accept it.  Maintainers tag pull requests with "**LGTM1**" and "**LGTM2**" (Looks Good To Me) labels to indicate acceptance.
+Any code change - other than a simple typo fix or one-line documentation change - requires at least two [Drycc maintainers][maintainers] to accept it. Maintainers tag pull requests with "**LGTM1**" and "**LGTM2**" (Looks Good To Me) labels to indicate acceptance.
 
 No pull requests can be merged until at least one core maintainer signs off with an LGTM. The other LGTM can come from either a core maintainer or contributing maintainer.
 
@@ -116,11 +89,9 @@ If the PR is from a Drycc maintainer, then he or she should be the one to close 
 An exception to this is when an errant commit needs to be reverted urgently. If necessary, a PR that only reverts a previous commit can be merged without waiting for LGTM approval.
 
 [go]: http://golang.org/
-[glide]: https://github.com/Masterminds/glide
-[flake8]: https://pypi.python.org/pypi/flake8/
+[flake8]: https://pypi.org/project/flake8/
 [maintainers]: maintainers.md
-[pep8]: http://www.python.org/dev/peps/pep-0008/
-[python]: http://www.python.org/
-[zen]: http://www.python.org/dev/peps/pep-0020/
-[workflow]: https://github.com/drycc/workflow
-[workflow-e2e]: https://github.com/drycc/workflow-e2e
+[pep8]: https://peps.python.org/pep-0008/
+[python]: https://www.python.org/
+[zen]: https://peps.python.org/pep-0020/
+[website]: https://github.com/drycc/website

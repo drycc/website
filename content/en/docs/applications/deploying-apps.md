@@ -100,8 +100,8 @@ The CLI behavior remains the same. The only visible difference is in `drycc ps` 
 [application]: ../reference-guide/terms.md#application
 [controller]: ../understanding-workflow/components.md#controller
 [Twelve-Factor App]: http://12factor.net/
-[Deployments]: http://kubernetes.io/docs/user-guide/deployments/
-[kubernetes-deployment-revision]: http://kubernetes.io/docs/user-guide/deployments/#revision-history-limit
-[ReplicationControllers]: http://kubernetes.io/docs/user-guide/replication-controller/
+[Deployments]: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+[kubernetes-deployment-revision]: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#revision-history-limit
+[ReplicationControllers]: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller/
 
 [pull-policy]: https://kubernetes.io/docs/concepts/containers/images/#image-pull-policy

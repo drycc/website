@@ -59,7 +59,7 @@ Check your work by running `drycc version`:
 
 ```
 $ drycc version
-v1.1.0
+v1.10.2
 ```
 
 Update the workflow CLI to the latest release:

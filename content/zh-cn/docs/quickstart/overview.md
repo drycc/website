@@ -7,8 +7,8 @@ weight: 1
 
 通过三个简单步骤开始使用 Drycc Workflow。
 
-1. 为 Helm 和 Drycc Workflow 安装 CLI 工具
-2. 启动 Kubernetes 并安装 Drycc Workflow
+1. 安装 Drycc Workflow
+2. 安装 Drycc CLI 工具
 3. 部署您的第一个应用
 
 本指南将帮助您设置适合评估、开发和测试的集群。当您准备好进行预发和生产环境部署时，请查看我们的[生产清单](../managing-workflow/production-deployments.md)。

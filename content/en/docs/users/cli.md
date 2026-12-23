@@ -38,14 +38,47 @@ Use `drycc help` to explore the commands available to you:
       info         View info about an application
       open         Open the application in a browser
       run          Run a command in an ephemeral app container
-      ...
+      exec         Execute a command in a container
+      logs         Print the logs for a container
+      pull         imports an image and deploys as a new release
+      scale        Scale process types of replicas
 
     Additional Commands:
       apps         Manage applications used to provide services
       addons       Manage addons for your applications
       auth         Manage authentication
+      autodeploy   Manage autodeploy if or not for applications
+      autorollback Manage autorollback if or not for application
+      autoscale    Manage autoscale for applications
+      builds       Manage builds created using 'git push'
+      certs        Manage SSL endpoints for an app
       config       Manage environment variables that define app config
-      ...
+      domains      Manage and assign domain names to your applications
+      gateways     Manage gateways for your applications
+      git          Manage git for applications
+      lifecycles   Manage application lifecycles
+      healthchecks Manage application healthchecks
+      keys         Manage ssh keys used for 'git push' deployments
+      labels       Manage labels of application
+      limits       Manage resource limits for your application
+      workspaces   Manage workspaces
+      ps           Manage processes inside an app
+      pts          Manage process types inside an app
+      plugins      Provides utilities for interacting with plugins
+      registry     Manage private registry information for your application
+      releases     Manage releases of an application
+      routes       Manage routes for your applications
+      routing      Manage routability of an application
+      services     Manage services for your applications
+      tags         Manage tags for application containers
+      timeouts     Manage pods termination grace period
+      tls          Manage TLS/SSL settings for applications
+      tokens       Manage user tokens
+      update       Update workflow cli to latest release
+      volumes      Manage volumes for your applications
+      version      Display client version
+      help         Help about any command
+      completion   Generate the autocompletion script for the specified shell
 
     Flags:
       -c, --config string       Path to configuration file (default "~/.drycc/client.json")
@@ -74,6 +107,13 @@ To get help on subcommands, use `drycc help [subcommand]`:
       destroy     Destroy an application
       transfer    Transfer app to another workspace
 
+    Flags:
+      -l, --limit int   Maximum number of results to display
+
+    Global Flags:
+      -c, --config string       Path to configuration file (default "~/.drycc/client.json")
+      -h, --help[=true|false]   Display help information
+
     Use "drycc apps [command] --help" for more information about a command.
 
 ## Workspace commands
@@ -98,6 +138,13 @@ Drycc uses workspace-based collaboration. Use `drycc help workspaces` to manage 
       remove      Remove a user from a workspace
       switch      Switch the default workspace
       update      Update a member's role and/or alerts in a workspace
+
+    Flags:
+      -l, --limit int   Maximum number of results to display
+
+    Global Flags:
+      -c, --config string       Path to configuration file (default "~/.drycc/client.json")
+      -h, --help[=true|false]   Display help information
 
     Use "drycc workspaces [command] --help" for more information about a command.
 

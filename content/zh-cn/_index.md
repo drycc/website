@@ -22,7 +22,7 @@ title: Drycc
 
 
 {{% blocks/section color="dark" type="row" %}}
-{{% blocks/feature icon="fa-lightbulb" title="新的监控指标！" url="https://github.com/drycc/monitor" %}}
+{{% blocks/feature icon="fa-lightbulb" title="新的监控指标！" url="https://github.com/drycc/grafana" %}}
 我们为监控 Drycc Workflow 提供了开箱即用的仪表板。
 {{% /blocks/feature %}}
 

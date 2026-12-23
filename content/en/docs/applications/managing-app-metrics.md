@@ -28,8 +28,6 @@ The token is printed only once; copy and store it securely. In the Prometheus co
 
 ## Add Scrape Configurations for Prometheus
 
-A valid example configuration file can be found in the Drycc documentation.
-
 The global configuration specifies parameters that are valid in all other configuration contexts. They also serve as defaults for other configuration sections:
 
 ```

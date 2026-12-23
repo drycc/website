@@ -5,7 +5,7 @@ description: Before submitting a pull request which will significantly alter the
 weight: 2
 ---
 
-Before submitting a pull request that will significantly alter the behavior of any Drycc component, such as a new feature or major refactoring, contributors should first open an issue representing a design document.
+Before submitting a pull request that will significantly alter the behavior of any Drycc component, such as a new feature or major refactoring, write a design document and open an issue or discussion to gather feedback. Authoritative design documents live in each component repository under `docs/specs/` as `YYYY-MM-DD-<topic>-design.md`; implementation plans live under `docs/plans/`. Cross-component designs belong in `drycc/workflow`.
 
 ## Goals
 
@@ -18,7 +18,7 @@ Design documents help ensure project contributors:
 
 ## Contents
 
-Design document issues should be named `Design Doc: <change description>` and contain the following sections:
+Design documents should contain the following sections:
 
 ### Goal
 
@@ -42,7 +42,7 @@ The tests described here also form the acceptance criteria for the change, so th
 
 A design document follows the same [merge approval][approval] review process as final pull requests do, and maintainers will take extra care to ensure that any stakeholders for the change are included in the discussion and review of the design document.
 
-Once the design is accepted, the author can complete the change and submit a pull request for review. The pull request should close both the design document for the change as well as any issues that either track the issue or are closed as a result of the change.
+Once the design is accepted, the author can complete the change and submit a pull request for review. The pull request should reference the design document and close any issues it resolves.
 
 See [Submitting a Pull Request][standards] for more information on pull request and commit message formatting.
 

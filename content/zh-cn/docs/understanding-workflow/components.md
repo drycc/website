@@ -22,9 +22,9 @@ passport 组件公开一个 Web API 并提供 OAuth2 身份验证。
 
 ## Database
 
-**项目位置：** [drycc/postgres](https://github.com/drycc/postgres)
+**项目位置：** [drycc/database](https://github.com/drycc/database)
 
-database 组件是一个托管的 [PostgreSQL][] 实例，保存平台的大部分状态。备份和 WAL 文件通过 [WAL-E][] 推送到对象存储。当数据库重新启动时，备份从对象存储中获取并重放，因此不会丢失数据。
+database 组件是一个托管的 [PostgreSQL][] 集群，保存平台的大部分状态。它由 Patroni 管理复制，并通过 [WAL-G][] 将备份和 WAL 文件推送到对象存储。当数据库重新启动或恢复时，备份从对象存储中获取并重放，因此不会丢失数据。
 
 ## Builder
 
@@ -44,7 +44,13 @@ Builder 目前支持基于 buildpack 和 Dockerfile 的构建。
 
 对于基于 Buildpack 的部署，builder 组件将在 `drycc` 命名空间中启动一个一次性 Job。此作业运行 `imagebuilder` 组件，该组件处理默认和自定义 buildpacks（由 `project.toml` 声明）。完成的镜像推送到集群上的托管容器注册表。有关 buildpacks 的更多信息，请参阅 [使用 buildpacks][using-buildpacks]。
 
-与基于 buildpack 的不同，对于包含根目录中 `Dockerfile` 的应用程序，它生成一个容器镜像（使用底层容器引擎）。有关更多信息，请参阅 [使用 Dockerfiles][using-dockerfiles]。
+与基于 buildpack 的构建不同，对于根目录中包含 `Dockerfile` 的应用程序，它会根据该 Dockerfile 构建容器镜像。有关更多信息，请参阅 [使用 Dockerfiles][using-dockerfiles]。
+
+## Filer
+
+**项目位置：** [drycc/filer](https://github.com/drycc/filer)
+
+filer 组件通过 `rclone serve` 提供卷文件服务，并增加存活 ping，使服务 Pod 在会话结束后退出。它支撑 `drycc volumes serve` 提供的 WebDAV 文件访问。
 
 ## Gateway
 
@@ -58,7 +64,7 @@ gateway chart 本身不运行 Pod。它附加到 `gateway.gatewayClass` 选择�
 
 **项目位置：** [drycc/storage](https://github.com/drycc/storage)
 
-所有需要持久化数据的 Workflow 组件都会将它们发送到为集群配置的对象存储。例如，数据库发送其 WAL 文件，注册表存储容器镜像，slugbuilder 存储 slugs。
+所有需要持久化数据的 Workflow 组件都会将它们发送到为集群配置的对象存储。例如，数据库发送其 WAL 文件，注册表存储容器镜像，Quickwit 存储日志数据。
 
 Workflow 支持集群内或集群外存储。对于生产部署，我们强烈推荐您配置 [集群外对象存储][configure-objectstorage]。
 
@@ -70,7 +76,7 @@ Workflow 支持集群内或集群外存储。对于生产部署，我们强烈�
 
 **项目位置：** [drycc/registry](https://github.com/drycc/registry)
 
-registry 组件是一个托管的容器注册表，保存从 builder 组件生成的应用程序镜像。Registry 将容器镜像持久化到本地存储（在开发模式下）或为集群配置的对象存储。
+registry 组件是一个托管的容器注册表，保存 builder 和 imagebuilder 组件构建的应用程序镜像。Registry 将镜像持久化到为集群配置的对象存储。集群内 registry 始终提供 HTTPS；其生成的 CA 和服务证书保存在 `drycc-registry-tls` Secret 中，节点级代理 DaemonSet 在每个节点上向容器运行时暴露 registry。
 
 ## Quickwit
 
@@ -88,15 +94,15 @@ Fluent Bit 是一个快速且轻量级的遥测代理，用于 Linux、macOS、W
 
 ## Addon
 
-**项目位置：** [drycc-addons](https://github.com/drycc-addons)
+**项目位置：** [drycc-addons/provider-helm](https://github.com/drycc-addons/provider-helm)
 
-addon 是托管的支撑服务。addon 平台提供 addon 类目录；Controller 为每个 addon 实例创建一个 Kubernetes 自定义资源，Helm Broker 将类对应的 chart 实例化到应用命名空间。用户通过 `drycc addons` 查看目录并管理实例。
+addon 是托管的支撑服务。addon 平台使用 Crossplane 和每个 provider 的 chart（例如 `provider-helm`）：Controller 为每个 addon 实例创建一个命名空间级复合资源，provider 的 Composition 负责提供后端服务并发布连接 Secret。用户通过 `drycc addons` 查看目录并管理实例。
 
 ## Victoriametrics
 
 **项目位置：** [drycc/victoriametrics](https://github.com/drycc/victoriametrics)
 
-Victoriametrics 是一个开源的系统监控和警报工具包，最初由 SoundCloud 构建。它于 2012 年开源，是继 Kubernetes 之后第二个加入并毕业于云原生计算基金会的项目。Victoriametrics 将所有指标数据存储为时间序列，即指标信息与其记录的时间戳一起存储，可选的键值对称为标签也可以与指标一起存储。
+VictoriaMetrics 是一个与 Prometheus 查询和摄取生态兼容的时间序列数据库和监控系统。它将指标作为带可选标签的时间序列存储，平台同时部署 vmagent、vminsert、vmselect、vmstorage、node-exporter、kube-state-metrics 以及 Grafana 仪表板。
 
 ## 另请参阅
 
@@ -106,9 +112,8 @@ Victoriametrics 是一个开源的系统监控和警报工具包，最初由 Sou
 [Application]: ../reference-guide/terms.md#application
 [Config]: ../reference-guide/terms.md#config
 [Git]: http://git-scm.com/
-[Nginx]: http://nginx.org/
 [PostgreSQL]: http://www.postgresql.org/
-[WAL-E]: https://github.com/wal-e/wal-e
+[WAL-G]: https://github.com/wal-g/wal-g
 [architecture]: architecture.md
 [concepts]: concepts.md
 [configure-objectstorage]: ../installing-workflow/configuring-object-storage.md

@@ -5,18 +5,13 @@ description: Helm Charts 是一组 Kubernetes 清单，反映了在 Kubernetes �
 weight: 1
 ---
 
-在添加 Drycc Chart Repository 后，您可以在使用 `helm install` 完成安装之前，使用 `helm inspect values drycc/workflow > values.yaml` 来自定义图表。
+使用 `helm show values oci://registry.drycc.cc/drycc/charts/workflow > values.yaml` 获取 Workflow chart 的 values，然后在运行 `helm upgrade --install` 之前修改它。
 
 有几种方法可以自定义相应组件：
 
  - 如果值在上面派生的 `values.yaml` 文件中暴露，可以修改组件的部分来调整这些设置。修改的值将在图表安装或发布升级时通过以下两个相应命令之一生效：
 
-        $ helm install drycc oci://registry.drycc.cc/drycc/charts/workflow \
-            -n drycc \
-            --namespace drycc \
-            -f values.yaml
-        $ helm upgrade drycc oci://registry.drycc.cc/drycc/charts/workflow \
-            -n drycc \
+        $ helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow \
             --namespace drycc \
             -f values.yaml
 
@@ -28,10 +23,10 @@ weight: 1
 
  - 最后，可以获取并编辑版本控制/图表仓库本身提供的图表：
 
-        $ helm fetch oci://registry.drycc.cc/drycc/charts/workflow --untar
+        $ helm pull oci://registry.drycc.cc/drycc/charts/workflow --untar
         $ $EDITOR workflow/charts/controller/templates/controller-deployment.yaml
 
-    然后运行 `helm install ./workflow --namespace drycc --name drycc` 来应用更改，或者如果集群已经在运行，则运行 `helm upgrade drycc ./workflow`。
+    然后运行 `helm upgrade --install drycc ./workflow --namespace drycc` 来应用更改。
 
 ## 设置资源限制
 
@@ -81,7 +76,7 @@ DRYCC_RESOURCE_QUOTA_TEMPLATE                 | 渲染到每个应用命名空�
 
 ### LDAP 认证设置
 
-LDAP 认证的配置选项详细说明[此处](https://pythonhosted.org/django-auth-ldap/reference.html)。
+LDAP 认证的配置选项详细说明[此处](https://django-auth-ldap.readthedocs.io/en/latest/reference.html)。
 
 [Passport][] 组件中启用用户账户 LDAP 认证的可用环境变量如下：
 
@@ -124,15 +119,17 @@ config.outputs    | 输出部分指定某些记录在标签匹配后应遵循的
 ## 自定义监控 {#customizing-the-monitor}
 
 ### [Grafana](https://grafana.com/)
-我们直接在图表中暴露了一些更有用的配置值。这允许使用 `values.yaml` 文件或 Helm CLI 的 `--set` 标志来设置它们。您可以在下面看到这些选项：
+Grafana 暴露在 `https://drycc-grafana.<platformDomain>`，通过 Passport 认证用户；自助注册已禁用。Workflow chart 的 `grafana` 部分提供以下值：
 
 设置 | 默认值 | 描述
 ----------------- | -------------- |------------ |
-user   | "admin" | 数据库中创建的第一个用户（此用户具有管理员权限）
-password | "admin" | 第一个用户的密码。
-allow_sign_up | "true" | 允许用户注册账户。
+adminUsername | ""（自动生成） | 保存在 `grafana-creds` Secret 中的本地管理员用户名。
+adminPassword | ""（自动生成） | 保存在 `grafana-creds` Secret 中的本地管理员密码。
+persistence.enabled | false | 在 Pod 重启后保留 Grafana 数据。
+databaseUrl | ""（集群内数据库） | `database.enabled=false` 时使用的外部 PostgreSQL URL。
 
-有关可以使用环境变量设置的其他选项列表，请参阅 Github 中的[配置文件](https://github.com/drycc/monitor/blob/main/grafana/rootfs/usr/share/grafana/grafana.ini.tpl)。
+其他 Grafana 设置可通过覆盖 `grafana.environment` 或参考 [Grafana 配置模板](https://github.com/drycc/grafana/blob/main/charts/grafana/templates/grafana-configmap.yaml)。
+
 
 ### [Victoriametrics](https://victoriametrics.com/)
 您可以在[此处](https://github.com/drycc/victoriametrics)找到可以使用环境变量设置的值列表。
@@ -147,13 +144,13 @@ allow_sign_up | "true" | 允许用户注册账户。
 [passport]: ../understanding-workflow/components.md#passport
 [database]: ../understanding-workflow/components.md#database
 [deploy hooks]: deploy-hooks.md#http-post-hook
-[Deployments]: http://kubernetes.io/docs/user-guide/deployments/
-[downward-api]: http://kubernetes.io/docs/user-guide/downward-api/
+[Deployments]: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+[downward-api]: https://kubernetes.io/docs/tasks/inject-data-application/downward-api-volume-expose-pod-information/
 [gunicorn]: http://gunicorn.org/
-[kubernetes-deployment-revision]: http://kubernetes.io/docs/user-guide/deployments/#revision-history-limit
+[kubernetes-deployment-revision]: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#revision-history-limit
 [monitor]: ../understanding-workflow/components.md#monitor
-[pull-policy]: http://kubernetes.io/docs/user-guide/images/
+[pull-policy]: https://kubernetes.io/docs/concepts/containers/images/#image-pull-policy
 [registry]: ../understanding-workflow/components.md#registry
-[ReplicationControllers]: http://kubernetes.io/docs/user-guide/replication-controller/
+[ReplicationControllers]: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller/
 
 [部署应用]: ../applications/deploying-apps.md

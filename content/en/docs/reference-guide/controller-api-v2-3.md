@@ -9,7 +9,8 @@ weight: 6
 
 - Applications are scoped to workspaces. Customer-app requests are authorized by workspace role, and app creation, transfer, archive, and quota are workspace-aware.
 - Gateway API resources are managed through the services, gateways, and routes endpoints.
-- Addons replace the old service-catalog resource endpoints.
+- Addon classes and instances are managed through the `/v2/addon-classes/` and `/v2/apps/{name}/addons/` endpoints backed by the Crossplane addon platform.
+- Application TLS follows the platform `certificateIssuer` mode (`selfSigned`, `acme`, or `external`) and exposes cert-manager events.
 - `/v2/apps/{name}/logs` returns a normal string such as `log data` instead of `b'log data'`.
 - App-level permission endpoints are gone; manage access through workspaces.
 
@@ -588,6 +589,14 @@ DRYCC_PLATFORM_VERSION: 2.3.0
 
 ### Enable or disable TLS
 
+`POST /v2/apps/{name}/tls/` accepts one of the following payloads:
+
+```
+{"https_enforced": true}
+{"certs_auto_enabled": true}
+{"issuer": {"email": "ops@example.com", "server": "https://acme-v02.api.letsencrypt.org/directory", "key_id": "", "key_secret": ""}}
+```
+
 Example Request:
 
 ```
@@ -612,8 +621,15 @@ Content-Type: application/json
 {
     "created": "2014-01-01T00:00:00UTC",
     "app": "example-go",
-    "owner": "test",
     "https_enforced": true,
+    "certs_auto_enabled": false,
+    "issuer": {
+        "email": "anonymous@cert-manager.io",
+        "server": "https://acme-v02.api.letsencrypt.org/directory",
+        "key_id": "",
+        "key_secret": ""
+    },
+    "events": [],
     "updated": "2014-01-01T00:00:00UTC",
     "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75"
 }
@@ -640,8 +656,24 @@ Content-Type: application/json
 {
     "created": "2014-01-01T00:00:00UTC",
     "app": "example-go",
-    "owner": "test",
     "https_enforced": false,
+    "certs_auto_enabled": true,
+    "issuer": {
+        "email": "ops@example.com",
+        "server": "https://acme-v02.api.letsencrypt.org/directory",
+        "key_id": "",
+        "key_secret": ""
+    },
+    "events": [
+        {
+            "name": "example-go",
+            "kind": "Issuer",
+            "time": "2025-01-10T09:00:00Z",
+            "type": "Ready",
+            "status": "True",
+            "message": "The ACME account was registered with the ACME server"
+        }
+    ],
     "updated": "2014-01-01T00:00:00UTC",
     "uuid": "de1bf5b5-4a72-4f94-a10c-d2a3741cdf75"
 }
@@ -1746,9 +1778,9 @@ Content-Type: application/json
             "name": "valkey",
             "description": "Valkey in-memory data store",
             "kind": "Valkey",
-            "storage_model": "persistent",
+            "storage_model": "bundle",
             "plans": [
-                {"name": "micro", "description": "Single small instance"}
+                {"name": "micro", "description": "1 GB per node, Standalone"}
             ]
         }
     ]
@@ -1805,7 +1837,7 @@ Authorization: token abc123
 }
 ```
 
-`kind` selects an addon class; `plan` selects one of its plans. The addon kind cannot be changed after creation. The Controller creates a Kubernetes custom resource and the Helm Broker provisions the backing service.
+`kind` selects an addon class; `plan` selects one of its plans. The addon kind cannot be changed after creation. The Controller creates a namespaced `addons.drycc.cc/v1` composite resource in the application namespace; the configured provider (for example `provider-helm`) provisions the backing service and publishes its connection Secret.
 
 ### Get Addon Connection Details
 
@@ -1815,7 +1847,7 @@ Host: drycc.example.com
 Authorization: token abc123
 ```
 
-The response is the decoded connection Secret, for example `{"host": "my-valkey", "port": "6379", "username": "default", "password": "..."}`.
+The response is the decoded connection Secret, for example `{"host": "valkey-my-valkey.example-go.svc", "port": "6379"}`.
 
 ### Remove an Addon
 
@@ -1832,15 +1864,3 @@ HTTP/1.1 204 NO CONTENT
 DRYCC_API_VERSION: 2.3
 DRYCC_PLATFORM_VERSION: 2.3.0
 ```
-
-## Application TLS Settings
-
-`POST /v2/apps/example-go/tls/` accepts one of the following payloads:
-
-```
-{"https_enforced": true}
-{"certs_auto_enabled": true}
-{"issuer": {"email": "ops@example.com", "server": "https://acme-v02.api.letsencrypt.org/directory", "key_id": "", "key_secret": ""}}
-```
-
-`GET /v2/apps/example-go/tls/` returns the current settings, the issuer, and cert-manager Issuer, Certificate, and CertificateRequest events. In `external` platform issuer mode, automatic certificate resources are not created; upload and attach certificates with the certificates API.

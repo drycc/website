@@ -99,9 +99,9 @@ CLI 行为保持一致，唯一的可见差异是 `drycc ps` 输出的 Pod 名�
 [application]: ../reference-guide/terms.md#application
 [controller]: ../understanding-workflow/components.md#controller
 [Twelve-Factor App]: http://12factor.net/
-[Deployments]: http://kubernetes.io/docs/user-guide/deployments/
-[kubernetes-deployment-revision]: http://kubernetes.io/docs/user-guide/deployments/#revision-history-limit
-[ReplicationControllers]: http://kubernetes.io/docs/user-guide/replication-controller/
+[Deployments]: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+[kubernetes-deployment-revision]: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#revision-history-limit
+[ReplicationControllers]: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller/
 
 [应用程序]: ../reference-guide/terms.md#application
 [控制器]: ../understanding-workflow/components.md#controller

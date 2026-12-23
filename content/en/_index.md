@@ -2,7 +2,7 @@
 title: Drycc
 ---
 
-{{< blocks/cover title="A Open, Unified, Lightweight, Simpler Containers as a Service (CaaS)." image_anchor="top" height="full" >}}
+{{< blocks/cover title="An Open, Unified, Lightweight, Simpler Containers as a Service (CaaS)." image_anchor="top" height="full" >}}
 <a class="btn btn-lg btn-primary me-3 mb-4" href="/docs/">
   Learn More <i class="fa fa-file-word ms-2"></i>
 </a>
@@ -24,7 +24,7 @@ and more)
 
 
 {{% blocks/section color="dark" type="row" %}}
-{{% blocks/feature icon="fa-lightbulb" title="New monitor metrics!" url="https://github.com/drycc/monitor" %}}
+{{% blocks/feature icon="fa-lightbulb" title="New monitor metrics!" url="https://github.com/drycc/grafana" %}}
 We provide a few out of the box dashboards for monitoring Drycc Workflow.
 {{% /blocks/feature %}}
 

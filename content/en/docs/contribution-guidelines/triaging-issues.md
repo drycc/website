@@ -44,17 +44,24 @@ security     | Security-related issues such as TLS encryption, network segregati
 
 ### Functional Area
 
+- addons
 - builder
-- cache
-- contrib and provisioning
-- client
 - controller
+- controller-sdk-go
 - database
 - docs
-- kubernetes
-- registry
+- fluentbit
 - gateway
-- store (Ceph)
+- grafana
+- imagebuilder
+- kubernetes
+- passport
+- quickwit
+- registry
+- storage
+- valkey
+- victoriametrics
+- workflow-cli
 - tests
 
 ## Easy Fix

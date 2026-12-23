@@ -7,7 +7,7 @@ weight: 6
 
 ## 使用外部对象存储运行 Workflow
 
-生产环境应使用外部对象存储实现持久化。在 AWS、GCE/GKE 或 Azure 上，Amazon S3、Google Cloud Storage 或 Azure Blob Storage 可以把状态从工作节点移除，降低资源使用并简化运维。
+生产环境应使用外部 S3 兼容对象存储实现持久化。外部对象存储可以把状态从工作节点移除，降低资源使用并简化运维。
 
 不使用集群内 storage 组件运行 Workflow 有以下优势：
 
@@ -42,18 +42,13 @@ weight: 6
 
 参见[工作空间与访问控制](../users/workspaces.md#应用数量限制和配额)和[调整组件设置][customizing controller]。
 
-## 禁用 Grafana 注册
+## Grafana 访问
 
-还建议禁用 Grafana 仪表板的注册。
-
-请参阅以下文档了解如何禁用 Grafana 注册：
-
-- [自定义 Monitor][customizing monitor]
+Grafana 通过 Passport 认证用户，chart 配置中已禁用自助注册。请将用户添加到 Passport 以授予 Grafana 访问权限。Grafana 端点和持久化设置请参阅[平台监控](../managing-workflow/platform-monitoring.md)。
 
 [configuring object storage]: ../installing-workflow/configuring-object-storage.md
 [customizing controller]: tuning-component-settings.md#customizing-the-controller
-[customizing monitor]: tuning-component-settings.md#customizing-the-monitor
-[security considerations]: ../security/1d6a97d0.txt
+[security considerations]: /zh-cn/docs/security/1d6a97d0.txt
 [storage]: ../understanding-workflow/components.md#object-storage
 [registry]: ../understanding-workflow/components.md#registry
 [配置对象存储]: ../installing-workflow/configuring-object-storage.md

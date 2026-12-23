@@ -57,8 +57,16 @@ empty cluster on the new version.
    image's PostgreSQL minor version (for example, `6` for 18.6); a data
    directory records only the major version.
 
-4. After the Job succeeds, clear the Patroni DCS initialize state and delete the
-   replica PVCs. Replicas must clone from the upgraded primary.
+4. After the Job succeeds, clear the Patroni DCS initialize state with
+   `patronictl -c /data/patroni.yaml remove drycc-database` (this requires
+   temporary administrator access to the DCS), then delete the replica PVCs so
+   replicas clone from the upgraded primary:
+
+   ```bash
+   kubectl -n drycc delete pvc \
+     database-data-drycc-database-1 \
+     database-data-drycc-database-2
+   ```
 
 5. Start the new major:
 

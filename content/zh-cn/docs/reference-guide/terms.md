@@ -43,7 +43,7 @@ Route 是附加到 Gateway 的 Gateway API 路由（`HTTPRoute`、`GRPCRoute`、
 
 ## Addon {#addon}
 
-Addon 是为应用从 addon 类提供的托管后端服务，例如数据库、缓存或消息队列。参见[管理应用 addon](../applications/managing-app-resources.md)。
+Addon 是通过 Crossplane addon 平台和 provider（例如 `provider-helm`）为应用从 addon 类提供的托管后端服务，例如数据库、缓存或消息队列。参见[管理应用 addon](../applications/managing-app-resources.md)。
 
 ## 卷 (Volume) {#volume}
 
@@ -55,7 +55,7 @@ Addon 是为应用从 addon 类提供的托管后端服务，例如数据库、�
 
 ## 域名 (Domain) {#domain}
 
-域名是路由到应用的主机名。默认域名由应用名称和平台域名生成；自定义域名通过 `drycc domains add` 添加，并使用上传或自动签发的证书提供 HTTPS。
+域名是路由到应用进程类型的主机名。应用不会自动获得默认域名；请使用 `drycc domains add <hostname> --ptype web` 添加主机名，并使用上传或自动签发的证书提供 HTTPS。
 
 ## 证书 (Certificate) {#certificate}
 

@@ -4,16 +4,15 @@ description: 使用 drycc cli 部署应用程序。
 weight: 4
 ---
 
-## 确定您的主机和主机名值
+## 确定平台域名和主机名值
 
 Drycc Workflow 需要一个通配符 DNS 记录来动态映射应用名称到平台网关。
 
-用户应该已经设置了 DNS 指向他们的已知主机。`$hostname` 值可以通过在 `global.platformDomain` 中设置的值前加上 `drycc.` 来计算。
+用户应该已经设置了 DNS 指向平台网关。在下面的示例中，`global.platformDomain` 为 `example.com`，因此 Controller 主机名为 `drycc.example.com`，应用主机名为 `proper-barbecue.example.com`。Controller 不会自动创建应用域名；在向应用发送流量之前，请使用 `drycc domains add` 添加域名。
 
 ## 登录到 Workflow
 
-Workflow 使用 passport 组件创建和授权用户。
-如果您已经有账户，使用 `drycc login` 对 Drycc Workflow API 进行身份验证。在打开的浏览器窗口中完成登录；CLI 会等待授权完成，然后写入客户端配置。
+Workflow 使用 passport 组件创建和授权用户。如果您已经有账户，使用 `drycc login` 对 Drycc Workflow API 进行身份验证。在打开的浏览器窗口中完成登录；CLI 会等待授权完成，然后写入客户端配置。
 
 ```
 $ drycc login https://drycc.example.com
@@ -22,34 +21,50 @@ Waiting for login... .o.Logged in as admin
 Configuration file written to /root/.drycc/client.json
 ```
 
+使用默认自签名平台证书时，请通过 `--ca-cert drycc-ca.crt` 提供平台 CA（参见 [CLI TLS 证书校验](../users/cli.md#tls-证书校验)），或添加 `--insecure`。ACME 和公共信任的外部证书都不需要这两个参数。
+
 ## 部署应用程序
 
-Drycc Workflow 支持三种不同类型的应用程序，Buildpacks、Dockerfiles 和容器镜像。我们的第一个应用程序将是一个简单的基于容器镜像的应用程序，所以您不必与检出代码搏斗。
+Drycc Workflow 支持三种不同类型的应用程序：Buildpacks、Dockerfiles 和容器镜像。我们的第一个应用程序是来自 [drycc/samples][samples] 仓库的简单 buildpack 应用。
 
-运行 `drycc create` 在 Drycc Workflow 上创建一个新应用程序。如果您没有为应用程序指定名称，Workflow 会自动生成一个友好的（有时有趣的）名称。
-
-```
-$ drycc create --no-remote
-Creating Application... done, created proper-barbecue
-If you want to add a git remote for this app later, use `drycc git remote -a proper-barbecue`
-```
-
-我们的应用程序已创建并命名为 `proper-barbecue`。与 `drycc` 主机名一样，任何到 `proper-barbecue` 的 HTTPS 流量会由平台网关自动路由到您的应用程序 pod。
-
-让我们使用 CLI 告诉平台部署应用程序，然后使用 curl 向应用发送请求：
+请先添加 SSH 密钥（参见[用户和 SSH 密钥](../users/ssh-keys.md)），然后克隆示例并创建应用：
 
 ```
-$ drycc pull drycc/example-go -a proper-barbecue
-Creating build... done
-$ curl -k https://proper-barbecue.$hostname
+$ git clone https://github.com/drycc/samples.git
+$ cd samples/buildpacks/python
+$ drycc create proper-barbecue
+Creating application... done, created proper-barbecue
+Git remote drycc added
+```
+
+推送示例以构建并部署：
+
+```
+$ git push drycc main
+...
+-----> Done, proper-barbecue:v2 deployed to Workflow
+```
+
+为 web 进程类型添加主机名：
+
+```
+$ drycc domains add proper-barbecue.example.com --ptype=web -a proper-barbecue
+Adding proper-barbecue.example.com to proper-barbecue... done
+```
+
+然后向应用发送请求。使用自签名平台证书时，可以信任平台 CA（`curl --cacert drycc-ca.crt ...`）或使用 `curl -k`；平台使用 ACME 或公共信任证书时请省略两者：
+
+```
+$ curl https://proper-barbecue.example.com
 Powered by Drycc
+Release v2 on proper-barbecue-v2-web-...
 ```
 
 {{% alert title="Note" color="info" %}}
-如果您看到 404 错误，请确保使用 `-a <appname>` 指定了您的应用程序名称！
+如果看到 404 错误，请确认使用 `--ptype=web` 添加了域名，并且主机名解析到平台网关。
 {{% /alert %}}
 
-Workflow 的网关了解所有应用程序名称信息，并自动将流量发送到正确的应用。网关将 `proper-barbecue.example.drycc.com` 的流量发送到您的应用，就像 `drycc.example.drycc.com` 被发送到 Workflow API 服务一样。`-k` 参数用于接受默认的自签名平台证书；当平台使用 ACME 或公共信任证书时请省略该参数。
+Workflow 的网关按主机名路由请求：`proper-barbecue.example.com` 转发到您的应用，而 `drycc.example.com` 转发到 Workflow API 服务。
 
 ## 更改应用程序配置
 
@@ -65,7 +80,7 @@ Creating config... done
 验证我们的配置更改是否有效：
 
 ```
-$ curl -k https://proper-barbecue.example.drycc.com
+$ curl https://proper-barbecue.example.com
 Powered by Container Images + Kubernetes
 ```
 
@@ -86,6 +101,7 @@ proper-barbecue-v18-web-0ag04       v18        up       web         2023-12-08T0
 恭喜！您已使用 Drycc Workflow 部署、配置和扩展了您的第一个应用程序。
 
 ## 进一步探索
+
 Drycc Workflow 可以做更多事情，试试 CLI：
 
 {{% alert title="Note" color="danger" %}}
@@ -101,3 +117,5 @@ Drycc Workflow 可以做更多事情，试试 CLI：
     * [drycc/php-getting-started](https://github.com/drycc/php-getting-started)
 * 阅读关于使用应用程序 [Buildpacks](../applications/using-buildpacks.md) 或 [Dockerfiles](../applications/using-dockerfiles.md)
 * 加入我们的 [GitHub Discussions](https://github.com/orgs/drycc/discussions) 并与团队见面！
+
+[samples]: https://github.com/drycc/samples

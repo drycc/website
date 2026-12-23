@@ -7,7 +7,7 @@ weight: 9
 
 # 什么是维护者？
 
-（毫不掩饰地从 [Podman](https://github.com/containers/podman/blob/master/MAINTAINERS) 项目窃取而来）
+（毫不掩饰地从 [Podman](https://github.com/containers/podman/blob/main/MAINTAINERS.md) 项目窃取而来）
 
 有不同类型的维护者，具有不同的职责，但所有维护者有 3 个共同点：
 
@@ -40,7 +40,7 @@ Gabriel Monroy ([@gabrtv](https://github.com/gabrtv))，作为 Drycc 项目的�
 
 当前核心维护者的列表可以在[这里](https://github.com/orgs/drycc/teams/core-maintainers)看到。
 
-在至少一个核心维护者以 [LGTM](http://docs.drycc.cc/en/latest/contributing/standards/#merge-approval) 签字之前，不能合并任何拉取请求。另一个 LGTM 可以来自核心维护者或贡献维护者。
+在至少一个核心维护者以 [LGTM](submitting-a-pull-request.md#merge-approval) 签字之前，不能合并任何拉取请求。另一个 LGTM 可以来自核心维护者或贡献维护者。
 
 ## 贡献维护者
 

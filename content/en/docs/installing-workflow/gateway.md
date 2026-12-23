@@ -14,7 +14,9 @@ The platform always serves HTTPS. The gateway chart creates `Gateway/drycc-gatew
 The Workflow installer deploys Cilium, MetalLB, Envoy Gateway, cert-manager, the `eg` GatewayClass, the platform, and JuiceFS in order:
 
 ```
-$ export PLATFORM_DOMAIN=drycc.cc
+$ export PLATFORM_DOMAIN=drycc.example.com
+$ export DRYCC_ADMIN_USERNAME=admin
+$ export DRYCC_ADMIN_PASSWORD='<strong-password>'
 $ export CERTIFICATE_ISSUER=selfSigned
 $ curl -sfL https://www.drycc.cc/install.sh | bash -
 ```
@@ -27,6 +29,13 @@ Relevant install variables:
 | `CONTROLLER_APP_GATEWAY_CLASS` | Value of `GATEWAY_CLASS` | GatewayClass used for per-application gateways. |
 | `CERTIFICATE_ISSUER` | `selfSigned` | `selfSigned`, `acme`, or `external`; see [System Requirements](system-requirements.md#cert-manager). |
 | `ENVOY_GATEWAY_VERSION` | `v1.10.0` | Envoy Gateway chart version. |
+| `CILIUM_VERSION` | `1.20.6` | Cilium chart version. |
+| `METALLB_VERSION` | `0.16.2` | MetalLB chart version. |
+| `CERT_MANAGER_VERSION` | `v1.22.0` | cert-manager chart version. |
+
+Infrastructure charts (Cilium, MetalLB, Envoy Gateway, and cert-manager) are pulled
+from their upstream OCI registries. Set `INSTALL_DRYCC_MIRROR=cn` to route them
+through `m.drycc.cc` instead.
 
 After installation, verify the gateway and its data plane:
 
@@ -48,7 +57,7 @@ drycc-envoy   LoadBalancer   10.43.120.10    203.0.113.10    80:30180/TCP,443:30
 
 ## Manual Helm Installation
 
-If the cluster already provides the prerequisites, install them before the Workflow chart:
+If the cluster already provides the prerequisites, install them before the Workflow chart. The script path also deploys Cilium as the CNI and MetalLB for bare-metal load balancing; on an existing cluster provide a CNI and, when there is no cloud load balancer, a load balancer implementation such as MetalLB yourself.
 
 ### 1. Install Envoy Gateway
 
@@ -121,7 +130,7 @@ $ helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager
     --set crds.enabled=true --wait
 ```
 
-The chart is the upstream OCI release; set `INSTALL_DRYCC_MIRROR=cn` in `install.sh` to pull it through `oci://m.drycc.cc/quay.io/jetstack/charts/cert-manager`.
+The chart is the upstream OCI release; set `INSTALL_DRYCC_MIRROR=cn` in `install.sh` to pull infrastructure charts through `m.drycc.cc`, including `oci://m.drycc.cc/quay.io/jetstack/charts/cert-manager`.
 
 ### 3. Install Workflow
 
@@ -129,14 +138,15 @@ The chart is the upstream OCI release; set `INSTALL_DRYCC_MIRROR=cn` in `install
 $ kubectl create namespace drycc
 $ helm upgrade --install drycc oci://registry.drycc.cc/drycc/charts/workflow \
     --namespace drycc \
-    --set global.platformDomain=drycc.cc \
+    --set global.platformDomain=drycc.example.com \
     --set global.certificateIssuer=selfSigned \
     --set gateway.gatewayClass=eg \
     --set controller.appGatewayClass=eg \
-    --set builder.service.type=LoadBalancer
+    --set passport.adminUsername=admin \
+    --set passport.adminPassword='<strong-password>'
 ```
 
-For a bare-metal cluster without a load balancer, use `--set builder.service.type=NodePort --set builder.service.nodePort=32222`.
+The builder stays a `ClusterIP` Service behind the gateway; the gateway's TCP listener on port 2222 forwards git SSH traffic to it. No separate builder Service is needed.
 
 ## Configure DNS
 
@@ -148,13 +158,13 @@ NAME            CLASS   ADDRESS         PROGRAMMED   AGE
 drycc-gateway   eg      203.0.113.10    True         5m
 ```
 
-For `drycc.cc`, create an `A` record:
+For `drycc.example.com`, create an `A` record:
 
 | Name | Type | Value |
 |------|------|-------|
-| `*.drycc.cc` | A | `203.0.113.10` |
+| `*.example.com` | A | `203.0.113.10` |
 
-The wildcard covers `drycc.<domain>` (Controller), `drycc-builder.<domain>` (git push over SSH), `drycc-passport.<domain>`, `drycc-grafana.<domain>`, and application hostnames.
+The wildcard covers `drycc.<domain>` (Controller and git push over SSH), `drycc-passport.<domain>`, `drycc-grafana.<domain>`, and application hostnames.
 
 If the cluster has no public load balancer, see [Configuring DNS](../managing-workflow/configuring-dns.md) for node IP and `ip.drycc.cc` options.
 

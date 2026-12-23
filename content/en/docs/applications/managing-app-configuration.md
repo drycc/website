@@ -17,27 +17,27 @@ Use `drycc config` to manage environment variables for deployed applications.
     Manage environment variables that define app config
 
     Usage:
-    drycc config [flags]
-    drycc config [command]
+      drycc config [flags]
+      drycc config [command]
 
     Available Commands:
-    info        An app config info
-    set         Set environment variables for an app
-    unset       Unset environment variables for an app
-    pull        Pull environment variables to the path
-    push        Push environment variables from the path
-    attach      Selects environment groups to attach an app ptype
-    detach      Selects environment groups to detach an app ptype
+      info        An app config info
+      set         Set environment variables for an app
+      unset       Unset environment variables for an app
+      pull        Pull environment variables to the path
+      push        Push environment variables from the path
+      attach      Selects environment groups to attach an app ptype
+      detach      Selects environment groups to detach an app ptype
 
     Flags:
-    -a, --app string     The uniquely identifiable name for the application
-    -g, --group string   The group for which the config needs to be listed
-    -p, --ptype string   The ptype for which the config needs to be listed
-    -v, --version int    The version for which the config needs to be listed
+      -a, --app string     The uniquely identifiable name for the application
+      -g, --group string   The group for which the config needs to be listed
+      -p, --ptype string   The ptype for which the config needs to be listed
+      -v, --version int    The version for which the config needs to be listed
 
     Global Flags:
-    -c, --config string   Path to configuration file. (default "~/.drycc/client.json")
-    -h, --help            Display help information
+      -c, --config string       Path to configuration file (default "~/.drycc/client.json")
+      -h, --help[=true|false]   Display help information
 
     Use "drycc config [command] --help" for more information about a command.
 
@@ -137,7 +137,7 @@ Owner:           dev
 Created:         2023-12-08T10:25:00Z
 Updated:         2023-12-08T10:25:00Z
 Healthchecks:
-                 liveness_probe web http_get headers=[] path=/ port=80 delay=50s timeout=50s period=10s #success=1 #failure=3
+                 liveness_probe web http-get headers=[] path=/ port=80 delay=50s timeout=50s period=10s #success=1 #failure=3
 ```
 
 Include specific headers or paths:
@@ -154,7 +154,7 @@ Owner:           dev
 Created:         2023-12-08T10:25:00Z
 Updated:         2023-12-08T10:25:00Z
 Healthchecks:
-                 liveness_probe web http_get headers=[X-Client-Version=v1.0] path=/welcome/index.html port=80 delay=50s timeout=50s period=10s #success=1 #failure=3
+                 liveness_probe web http-get headers=[X-Client-Version=v1.0] path=/welcome/index.html port=80 delay=50s timeout=50s period=10s #success=1 #failure=3
 ```
 
 Configure an exec readiness probe:
@@ -236,7 +236,7 @@ web      environ    prod
 
 [attached resources]: http://12factor.net/backing-services
 [kubernetes-probes]: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes
-[pods-to-nodes]: http://kubernetes.io/docs/user-guide/node-selection/
+[pods-to-nodes]: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/
 [release]: ../reference-guide/terms.md#release
 [router]:  ../understanding-workflow/components.md#gateway
 [stores config in environment variables]: http://12factor.net/config

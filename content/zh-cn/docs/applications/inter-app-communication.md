@@ -9,7 +9,7 @@ weight: 11
 
 ## DNS 服务发现
 
-Workflow 会为 web 进程类型创建默认的 [Kubernetes Service](https://kubernetes.io/docs/user-guide/services/)。您也可以为任意进程类型创建指定名称的 Service，包括使用不同端口但选择同一进程类型的多个 Service。
+Workflow 会为 web 进程类型创建默认的 [Kubernetes Service](https://kubernetes.io/docs/concepts/services-networking/service/)。您也可以为任意进程类型创建指定名称的 Service，包括使用不同端口但选择同一进程类型的多个 Service。
 
 默认 web Service 使用应用名称并监听 80 端口；自定义 Service 使用其配置的名称和端口。每个 Service 都会获得 `<service-name>.<app-id>.svc` 形式的集群内部 DNS 名称。
 

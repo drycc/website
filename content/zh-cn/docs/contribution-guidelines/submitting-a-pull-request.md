@@ -5,36 +5,37 @@ description: 对 Drycc 项目的提议更改通过 GitHub 拉取请求进行。
 weight: 5
 ---
 
+## 设计文档
 
+在打开拉取请求之前，如果贡献较大，请确保您的更改也引用了设计文档。有关更多信息，请参阅[设计文档](design-documents.md)。
 
-## 跨仓库提交
+## 单一问题
 
-如果拉取请求是涉及其他 Workflow 仓库中的一个或多个额外提交的更大工作的部分，则这些提交可以在最后提交的 PR 中引用。下游 [e2e 测试作业](https://ci.drycc.info/job/workflow-e2e-pr/) 将为测试运行器提供每个引用的提交（从提供的 PR issue 编号派生），以便它可以为要测试的生成的 Workflow chart 包含必要的容器镜像。
+当 PR 不聚焦时，很难就其优点达成一致。修复问题或实现新功能时，请避免重构附近代码或修复您注意到的潜在 bug。相反，请打开单独的问题或拉取请求。保持关注点分离可以让拉取请求更快地被测试、审查和合并。
 
-例如，考虑在 [drycc/controller](https://github.com/drycc/controller) 和 [drycc/workflow-e2e](https://github.com/drycc/workflow-e2e) 中的配对提交。`drycc/workflow-e2e` 中第一个 PR 的提交主体将如下所示：
+使用 `git` 将拉取请求中的提交压缩并变基为逻辑工作单元。将测试和文档更改包含在同一提交中，以便回滚时能移除该功能或修复的所有痕迹。
 
-```
-feat(foo_test): add e2e test for feature foo
+大多数拉取请求会引用 GitHub 问题。在 PR 描述中（而不是提交本身）包含 `closes #1234` 这样的行。被引用的问题将在 PR 合并时自动关闭。
 
-[skip e2e] test for controller#42
-```
-为这个提交添加 `[skip e2e]` 会放弃 e2e 测试。除了最终 PR 之外的任何其他必需 PR 应该首先提交，以便它们的相应构建和镜像推送作业运行。
+## 包含测试
 
-最后，应该使用所需的 PR 编号创建 `drycc/controller` 中的最终 PR，以 `[Rr]equires <repoName>#<pullRequestNumber>` 的形式列出，以供下游 e2e 运行使用。
+在更改影响的层级添加或更新测试。新逻辑必须有单元测试；更改真实集群行为或 chart 接线时，组件的基于 kind 的 E2E 套件也必须覆盖。本地命令请参阅[测试](testing.md)。
 
-```
-feat(foo): add feature foo
+## 包含文档
 
-Requires workflow-e2e#42
-```
+任何可能影响用户体验的 Drycc Workflow 组件更改都需要更新或补充相关文档。用户文档位于 [drycc/website][website]；请同时更新英文和中文页面，并让代码示例与当前 CLI 和 Controller API 保持同步。
+
+## 跨仓库更改
+
+当更改跨越多个仓库时，请在同一个交付中更新所有下游消费者。典型情况包括：`controller-sdk-go` 的更改必须在 `builder` 和 `workflow-cli` 中固定并验证；`pkg` 的更改遵循相同规则。在声称更改完成之前，请运行每个受影响仓库的测试和 E2E 套件。
 
 ## 代码标准
 
 Drycc 组件使用 [Go][] 和 [Python][] 实现。对于两种语言，我们同意 [The Zen of Python][zen]，它强调简单胜过聪明。可读性很重要。
 
-Go 代码应该始终使用默认设置通过 `gofmt` 运行。代码行最多可以长达 99 个字符。所有导出的函数都需要文档字符串和测试。第三方 go 包的使用应该最小化，但这样做时，此类依赖应该通过 [glide][] 工具管理。
+Go 代码应该始终使用默认设置通过 `gofmt` 运行。所有导出的函数都需要文档字符串和测试。第三方 Go 依赖通过 Go modules 管理并保持精简。
 
-Python 代码应该始终遵守 [PEP8][]，Python 代码风格指南，但例外是代码行最多可以长达 99 个字符。所有公共方法都需要文档字符串和测试，尽管 Drycc 使用的 [flake8][] 工具不强制执行此项。
+Python 代码应遵守 [PEP 8][pep8]。所有公共方法都需要文档字符串和测试；组件使用 [flake8][] 进行风格检查。
 
 ## 提交风格
 
@@ -77,7 +78,7 @@ start for debugging.
 
 提交消息的任何行都不能超过 72 个字符，主题行限制为 50 个字符。这允许消息在 GitHub 以及各种 git 工具中更容易阅读。
 
-## 合并批准
+## 合并批准 {#merge-approval}
 
 任何代码更改 - 除了简单的拼写错误修复或单行文档更改 - 需要至少两个 [Drycc 维护者][maintainers] 接受它。维护者使用 "**LGTM1**" 和 "**LGTM2**"（Looks Good To Me）标签标记拉取请求以表示接受。
 
@@ -88,132 +89,9 @@ start for debugging.
 一个例外是当需要紧急恢复错误提交时。如果必要，仅恢复先前提交的 PR 可以不等待 LGTM 批准而合并。
 
 [go]: http://golang.org/
-[glide]: https://github.com/Masterminds/glide
-[flake8]: https://pypi.python.org/pypi/flake8/
+[flake8]: https://pypi.org/project/flake8/
 [maintainers]: maintainers.md
-[pep8]: http://www.python.org/dev/peps/pep-0008/
-[python]: http://www.python.org/
-[zen]: http://www.python.org/dev/peps/pep-0020/
-[workflow]: https://github.com/drycc/workflow
-[workflow-e2e]: https://github.com/drycc/workflow-e2e
-
-## Design Document
-
-Before opening a pull request, ensure your change also references a design document if the contribution is substantial. For more information, see [Design Documents](design-documents.md).
-
-## Single Issue
-
-It's hard to reach agreement on the merit of a PR when it isn't focused. When fixing an issue or implementing a new feature, resist the temptation to refactor nearby code or to fix that potential bug you noticed. Instead, open a separate issue or pull request. Keeping concerns separated allows pull requests to be tested, reviewed, and merged more quickly.
-
-Squash and rebase the commit or commits in your pull request into logical units of work with `git`. Include tests and documentation changes in the same commit, so that a revert would remove all traces of the feature or fix.
-
-Most pull requests will reference a GitHub issue. In the PR description - not in the commit itself - include a line such as "closes #1234". The issue referenced will automatically be closed when your PR is merged.
-
-
-## Include Tests
-
-If you significantly alter or add functionality to a component that impacts the broader Drycc Workflow PaaS, you should submit a complementary PR to modify or amend end-to-end integration tests.  These integration tests can be found in the [drycc/workflow-e2e][workflow-e2e] repository.
-
-See [testing](testing.md) for more information.
-
-
-## Include Docs
-
-Changes to any Drycc Workflow component that could affect a user's experience also require a change or addition to the relevant documentation. For most Drycc components, this involves updating the component's _own_ documentation. In some cases where a component is tightly integrated into [drycc/workflow][workflow], its documentation must also be updated.
-
-## Cross-repo commits
-
-If a pull request is part of a larger piece of work involving one or more additional commits in other Workflow repositories, these commits can be referenced in the last PR to be submitted.  The downstream [e2e test job](https://ci.drycc.info/job/workflow-e2e-pr/) will then supply every referenced commit (derived from PR issue number supplied) to the test runner so it can source the necessary Container images for inclusion in the generated Workflow chart to be tested.
-
-For example, consider paired commits in [drycc/controller](https://github.com/drycc/controller) and [drycc/workflow-e2e](https://github.com/drycc/workflow-e2e).  The commit body for the first PR in `drycc/workflow-e2e` would look like:
-
-```
-feat(foo_test): add e2e test for feature foo
-
-[skip e2e] test for controller#42
-```
-Adding `[skip e2e]` forgoes the e2e tests on this commit. This and any other required PRs aside from the final PR should be submitted first, so that their respective build and image push jobs run.
-
-Lastly, the final PR in `drycc/controller` should be created with the required PR number(s) listed, in the form of `[Rr]equires <repoName>#<pullRequestNumber>`, for use by the downstream e2e run.
-
-```
-feat(foo): add feature foo
-
-Requires workflow-e2e#42
-```
-
-## Code Standards
-
-Drycc components are implemented in [Go][] and [Python][]. For both languages, we agree with [The Zen of Python][zen], which emphasizes simple over clever. Readability counts.
-
-Go code should always be run through `gofmt` on the default settings. Lines of code may be up to 99 characters long. Documentation strings and tests are required for all exported functions. Use of third-party go packages should be minimal, but when doing so, such dependencies should be managed via the [glide][] tool.
-
-Python code should always adhere to [PEP8][], the python code style guide, with the exception that lines of code may be up to 99 characters long. Docstrings and tests are required for all public methods, although the [flake8][] tool used by Drycc does not enforce this.
-
-## Commit Style
-
-We follow a convention for commit messages borrowed from CoreOS, who borrowed theirs
-from AngularJS. This is an example of a commit:
-
-```
-feat(scripts/test-cluster): add a cluster test command
-
-this uses tmux to setup a test cluster that you can easily kill and
-start for debugging.
-```
-
-To make it more formal, it looks something like this:
-
-```
-{type}({scope}): {subject}
-<BLANK LINE>
-{body}
-<BLANK LINE>
-{footer}
-```
-
-The allowed `{types}` are as follows:
-
-* `feat` -> feature
-* `fix` -> bug fix
-* `docs` -> documentation
-* `style` -> formatting
-* `ref` -> refactoring code
-* `test` -> adding missing tests
-* `chore` -> maintenance
-
-The `{scope}` can be anything specifying the location(s) of the commit change(s).
-
-The `{subject}` needs to be an imperative, present tense verb: “change”, not “changed” nor
-“changes”. The first letter should not be capitalized, and there is no dot (.) at the end.
-
-Just like the `{subject}`, the message `{body}` needs to be in the present tense, and includes
-the motivation for the change, as well as a contrast with the previous behavior. The first
-letter in a paragraph must be capitalized.
-
-All breaking changes need to be mentioned in the `{footer}` with the description of the
-change, the justification behind the change and any migration notes required.
-
-Any line of the commit message cannot be longer than 72 characters, with the subject line
-limited to 50 characters. This allows the message to be easier to read on GitHub as well
-as in various git tools.
-
-## Merge Approval
-
-Any code change - other than a simple typo fix or one-line documentation change - requires at least two [Drycc maintainers][maintainers] to accept it.  Maintainers tag pull requests with "**LGTM1**" and "**LGTM2**" (Looks Good To Me) labels to indicate acceptance.
-
-No pull requests can be merged until at least one core maintainer signs off with an LGTM. The other LGTM can come from either a core maintainer or contributing maintainer.
-
-If the PR is from a Drycc maintainer, then he or she should be the one to close it. This keeps the commit stream clean and gives the maintainer the benefit of revisiting the PR before deciding whether or not to merge the changes.
-
-An exception to this is when an errant commit needs to be reverted urgently. If necessary, a PR that only reverts a previous commit can be merged without waiting for LGTM approval.
-
-[go]: http://golang.org/
-[glide]: https://github.com/Masterminds/glide
-[flake8]: https://pypi.python.org/pypi/flake8/
-[maintainers]: maintainers.md
-[pep8]: http://www.python.org/dev/peps/pep-0008/
-[python]: http://www.python.org/
-[zen]: http://www.python.org/dev/peps/pep-0020/
-[workflow]: https://github.com/drycc/workflow
-[workflow-e2e]: https://github.com/drycc/workflow-e2e
+[pep8]: https://peps.python.org/pep-0008/
+[python]: https://www.python.org/
+[zen]: https://peps.python.org/pep-0020/
+[website]: https://github.com/drycc/website
