@@ -1,0 +1,27 @@
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+      <nav aria-label="{{ T "footer_community" }}">
+        <h2>{{ T "footer_community" }}</h2>
+        <ul>
+          {{ range .Site.Params.links.user }}
+          <li><a href="{{ .url }}">{{ .name }}</a></li>
+          {{ end }}
+        </ul>
+      </nav>
+      <nav aria-label="{{ T "footer_development" }}">
+        <h2>{{ T "footer_development" }}</h2>
+        <ul>
+          {{ range .Site.Params.links.developer }}
+          <li><a href="{{ .url }}">{{ .name }}</a></li>
+          {{ end }}
+        </ul>
+      </nav>
+    </div>
+    <div class="site-footer__legal">
+      <p>&copy; {{ .Site.Params.copyright.from_year }}–{{ now.Year }} {{ .Site.Title }}</p>
+      {{ .Site.Params.copyright.authors | markdownify }}
+      <p>{{ T "copyright" }}</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,55 @@
+{{ $page := . }}
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-brand" href="{{ .Site.Home.RelPermalink }}">
+      <span class="site-brand__logo" aria-hidden="true">
+        {{ with resources.Get "icons/logo.svg" }}{{ (. | minify).Content | safeHTML }}{{ end }}
+      </span>
+      <span>{{ .Site.Title }}</span>
+    </a>
+    <div class="site-header__actions">
+      <details class="site-menu">
+        <summary aria-label="{{ T "main_navigation" }}">{{ T "navigation_menu" }}</summary>
+        <nav aria-label="{{ T "main_navigation" }}">
+          <ul class="site-menu__list">
+            {{ range .Site.Menus.main }}
+            {{ $active := or ($page.IsMenuCurrent "main" .) ($page.HasMenuCurrent "main" .) }}
+            {{ $href := .URL | relURL }}
+            {{ with .Page }}
+            {{ $active = or $active ($page.IsDescendant .) }}
+            {{ $href = .RelPermalink }}
+            {{ end }}
+            <li><a href="{{ $href }}"{{ if $active }} class="is-active"{{ end }}>{{ .Name }}</a></li>
+            {{ end }}
+          </ul>
+        </nav>
+      </details>
+      {{ $languagePages := .AllTranslations }}
+      {{ if not $languagePages }}{{ $languagePages = .Site.Home.AllTranslations }}{{ end }}
+      <details class="site-languages">
+        <summary aria-label="{{ T "language_menu" }}">{{ .Language.LanguageName }}</summary>
+        <ul class="site-language__list">
+          {{ range $languagePages }}
+          <li>
+            <a href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" lang="{{ .Language.Lang }}"{{ if eq .Language.Lang $page.Language.Lang }} aria-current="page"{{ end }}>
+              {{ .Language.LanguageName }}
+            </a>
+          </li>
+          {{ end }}
+        </ul>
+      </details>
+      <button
+        class="theme-toggle"
+        type="button"
+        data-theme-toggle
+        data-label-light="{{ T "theme_light" }}"
+        data-label-dark="{{ T "theme_dark" }}"
+        aria-label="{{ T "theme_toggle" }}"
+        aria-pressed="false"
+      >
+        <span aria-hidden="true">◐</span>
+        <span data-theme-label>{{ T "theme_dark" }}</span>
+      </button>
+    </div>
+  </div>
+</header>

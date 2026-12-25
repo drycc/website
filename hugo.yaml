@@ -31,15 +31,6 @@ params:
     # set taxonomyPageHeader: [] to hide taxonomies on the page headers
     taxonomyPageHeader: ["tags", "categories"]
 
-# Highlighting config
-pygmentsCodeFences: true
-pygmentsUseClasses: false
-# Use the new Chroma Go highlighter in Hugo.
-pygmentsUseClassic: false
-# pygmentsOptions: "linenos=table"
-# See https://help.farbox.com/pygments.html
-pygmentsStyle: "tango"
-
 # Configure how URLs look like per section.
 permalinks:
   blog: "/:section/:year/:month/:day/:slug/"
@@ -58,6 +49,7 @@ languages:
     params:
       title: "Drycc"
       description: "Welcome to Drycc"
+      locale: "en_US"
       time_format_default: "02.01.2006"
       time_format_blog: "02.01.2006"
   zh-cn:
@@ -66,6 +58,7 @@ languages:
     params:
       title: "Drycc"
       description: "欢迎使用 Drycc"
+      locale: "zh_CN"
       time_format_default: "2006.01.02"
       time_format_blog: "2006.01.02"
 
@@ -79,6 +72,7 @@ markup:
     extensions:
       typographer: true
   highlight:
+    noClasses: false
     # See a complete list of available styles at https://xyproto.github.io/splash/docs/all.html
     style: "tango"
     # Uncomment if you want your chosen highlight style used for code blocks without a specified language
@@ -213,10 +207,11 @@ module:
     extended: true
     min: "0.110.0"
   imports:
+    # Task 2 owns presentation; Docsy remains temporarily for shortcodes only.
     - path: "github.com/google/docsy"
       disable: false
-  mounts:
-    - source: "i18n/en"
-      target: "i18n"
-    - source: "i18n/zh-cn"
-      target: "i18n"
+      ignoreConfig: true
+      ignoreImports: true
+      mounts:
+        - source: "layouts/_shortcodes"
+          target: "layouts/_shortcodes"

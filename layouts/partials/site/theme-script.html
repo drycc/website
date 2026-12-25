@@ -1,0 +1,14 @@
+<script>
+  (function () {
+    var saved = null;
+    var systemDark =
+      window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    try {
+      saved = window.localStorage.getItem("drycc-theme");
+    } catch (error) {
+      saved = null;
+    }
+    var theme = saved === "light" || saved === "dark" ? saved : systemDark ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>

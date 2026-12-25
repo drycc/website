@@ -1,0 +1,44 @@
+[skip_to_content]
+other = "Skip to content"
+
+[main_navigation]
+other = "Main navigation"
+
+[navigation_menu]
+other = "Menu"
+
+[language_menu]
+other = "Language selector"
+
+[theme_toggle]
+other = "Toggle color theme"
+
+[theme_light]
+other = "Light"
+
+[theme_dark]
+other = "Dark"
+
+[heading_anchor]
+other = "Link to this heading"
+
+[ui_read_more]
+other = "Read more"
+
+[footer_community]
+other = "Community"
+
+[footer_development]
+other = "Development"
+
+[copyright]
+other = "All rights reserved."
+
+[section_pages]
+other = "Pages"
+
+[previous_page]
+other = "Previous"
+
+[next_page]
+other = "Next"

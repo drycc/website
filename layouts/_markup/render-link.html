@@ -1,0 +1,17 @@
+{{- $destination := .Destination -}}
+{{- $parsed := urls.Parse $destination -}}
+{{- $href := $destination -}}
+{{- $extension := path.Ext $parsed.Path -}}
+{{- $pageTarget := or (not $extension) (eq $extension ".md") -}}
+{{- if and (not $parsed.Scheme) (not $parsed.Host) $parsed.Path $pageTarget -}}
+  {{- $targetPath := strings.TrimSuffix "/" $parsed.Path -}}
+  {{- $target := .Page.GetPage $targetPath -}}
+  {{- if not $target }}{{ $target = .Page.GetPage (printf "%s.md" $targetPath) }}{{ end -}}
+  {{- if not $target }}{{ $target = .Page.GetPage (printf "%s/_index.md" $targetPath) }}{{ end -}}
+  {{- if not $target }}{{ $target = .Page.GetPage (printf "%s/index.md" $targetPath) }}{{ end -}}
+  {{- if not $target }}{{ errorf "Unable to resolve internal link %q in %s" $destination .Page.File.Path }}{{ end -}}
+  {{- $href = $target.RelPermalink -}}
+  {{- with $parsed.RawQuery }}{{ $href = printf "%s?%s" $href . }}{{ end -}}
+  {{- with $parsed.Fragment }}{{ $href = printf "%s#%s" $href . }}{{ end -}}
+{{- end -}}
+<a href="{{ $href }}"{{- with .Title }} title="{{ . }}"{{ end -}}>{{ .Text | safeHTML }}</a>

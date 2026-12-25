@@ -1,0 +1,44 @@
+[skip_to_content]
+other = "跳转到正文"
+
+[main_navigation]
+other = "主导航"
+
+[navigation_menu]
+other = "菜单"
+
+[language_menu]
+other = "语言选择器"
+
+[theme_toggle]
+other = "切换颜色主题"
+
+[theme_light]
+other = "浅色"
+
+[theme_dark]
+other = "深色"
+
+[heading_anchor]
+other = "链接到此标题"
+
+[ui_read_more]
+other = "更多"
+
+[footer_community]
+other = "社区"
+
+[footer_development]
+other = "开发"
+
+[copyright]
+other = "保留所有权利。"
+
+[section_pages]
+other = "页面"
+
+[previous_page]
+other = "上一页"
+
+[next_page]
+other = "下一页"
