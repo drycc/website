@@ -1,0 +1,6 @@
+<article class="post-card" data-post-card data-post-name="{{ .File.ContentBaseName }}">
+  <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
+  {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>{{ end }}
+  {{ with .Description }}<p>{{ . }}</p>{{ end }}
+  <a class="post-card__more" href="{{ .RelPermalink }}">{{ T "blog_read_more" }}<span aria-hidden="true"> →</span></a>
+</article>

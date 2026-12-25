@@ -19,6 +19,7 @@
           <h1>{{ .Title }}</h1>
           {{ with .Description }}<p class="page-description">{{ . }}</p>{{ end }}
         </header>
+        {{ with .OutputFormats.Get "PRINT" }}<p class="docs-print-link"><a data-doc-print-link href="{{ .RelPermalink }}">{{ T "docs_print_section" }}</a></p>{{ end }}
         {{ if .Content }}<div class="prose docs-prose">{{ partial "docs/content" . }}</div>{{ end }}
         {{ $pages := partial "docs/order" .Pages }}
         {{ if $pages }}

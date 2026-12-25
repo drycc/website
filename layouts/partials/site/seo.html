@@ -1,6 +1,10 @@
 {{ $title := .Title }}
 {{ if not .IsHome }}{{ $title = printf "%s | %s" .Title .Site.Title }}{{ end }}
 {{ $description := .Description | default .Site.Params.description }}
+{{ if eq .Kind "404" }}
+{{ $title = printf "%s | %s" (T "not_found_title") .Site.Title }}
+{{ $description = T "not_found_description" }}
+{{ end }}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">

@@ -1,0 +1,33 @@
+{{ define "main" -}}
+{{ $hero := .Params.hero -}}
+<main id="main-content" class="site-main secondary-main about-main">
+  <section class="secondary-hero" data-about-hero aria-labelledby="about-hero-title">
+    <div class="secondary-hero__inner">
+      {{ with $hero.eyebrow }}<p class="secondary-hero__eyebrow">{{ . }}</p>{{ end }}
+      <h1 id="about-hero-title">{{ $hero.title | default $.Title }}</h1>
+      {{ with $hero.description }}<p class="secondary-hero__description">{{ . }}</p>{{ end }}
+    </div>
+  </section>
+  <div class="about-content site-container">
+    <section class="about-section" data-about-section="mission" aria-labelledby="about-mission-title">
+      <h2 id="about-mission-title">{{ T "about_mission" }}</h2>
+      <p>{{ .Params.mission }}</p>
+    </section>
+    <section class="about-section" data-about-section="vision" aria-labelledby="about-vision-title">
+      <h2 id="about-vision-title">{{ T "about_vision" }}</h2>
+      <p>{{ .Params.vision }}</p>
+    </section>
+    <section class="about-section about-values" data-about-section="values" aria-labelledby="about-values-title">
+      <h2 id="about-values-title">{{ T "about_values" }}</h2>
+      <div class="about-values__grid">
+        {{ range .Params.values }}
+        <article class="about-value" data-about-value>
+          <h3>{{ .title }}</h3>
+          <p>{{ .description }}</p>
+        </article>
+        {{ end }}
+      </div>
+    </section>
+  </div>
+</main>
+{{- end }}

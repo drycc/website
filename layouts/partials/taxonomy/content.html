@@ -1,0 +1,17 @@
+{{ $title := .Title -}}
+{{ with .Data.Singular }}{{ $title = T (printf "taxonomy_%s" .) }}{{ end -}}
+<main id="main-content" class="site-main secondary-main taxonomy-main site-container" data-taxonomy-page>
+  <header class="page-header">
+    <h1>{{ $title }}</h1>
+  </header>
+  {{ if .Pages }}
+  <ul class="taxonomy-list">
+    {{ range .Pages }}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{ end }}
+  </ul>
+  {{ else }}
+  <section class="taxonomy-empty" data-taxonomy-empty>
+    <h2>{{ T "taxonomy_empty" }}</h2>
+    <p>{{ T "taxonomy_empty_description" }}</p>
+  </section>
+  {{ end }}
+</main>

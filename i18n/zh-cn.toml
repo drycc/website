@@ -87,3 +87,135 @@ other = "已复制到剪贴板"
 
 [docs_copy_failed]
 other = "复制失败。请选择代码并手动复制。"
+
+[about_mission]
+other = "使命"
+
+[about_vision]
+other = "愿景"
+
+[about_values]
+other = "核心价值观"
+
+[community_connect]
+other = "与社区交流"
+
+[community_develop]
+other = "参与 Drycc 开发"
+
+[community_forum_name]
+other = "论坛"
+
+[community_forum_description]
+other = "参与讨论，在 Drycc 社区论坛提问。"
+
+[community_video_name]
+other = "YouTube"
+
+[community_video_description]
+other = "在 YouTube 观看 Drycc 视频和教程。"
+
+[community_social_name]
+other = "Reddit"
+
+[community_social_description]
+other = "在 Reddit 与其他 Drycc 用户交流。"
+
+[community_github_name]
+other = "GitHub"
+
+[community_github_description]
+other = "探索并参与 Drycc 开源项目。"
+
+[community_addons_name]
+other = "插件"
+
+[community_addons_description]
+other = "探索需要单独安装的 Drycc 插件和集成。"
+
+[community_contribution_name]
+other = "贡献指南"
+
+[community_contribution_description]
+other = "阅读贡献指南，帮助改进 Drycc 项目和文档。"
+
+[community_issues_name]
+other = "问题跟踪"
+
+[community_issues_description]
+other = "报告 Workflow 缺陷并查看已有问题。"
+
+[blog_breadcrumbs]
+other = "博客导航"
+
+[blog_sections]
+other = "博客栏目"
+
+[blog_recent_posts]
+other = "近期文章"
+
+[blog_read_more]
+other = "阅读全文"
+
+[blog_feed]
+other = "RSS 订阅"
+
+[blog_section_index]
+other = "栏目首页"
+
+[blog_news]
+other = "新闻"
+
+[blog_releases]
+other = "发布"
+
+[search_label]
+other = "搜索 Drycc"
+
+[search_placeholder]
+other = "输入搜索内容"
+
+[search_button]
+other = "搜索"
+
+[search_help]
+other = "使用当前语言搜索 Drycc 网站。"
+
+[search_no_results]
+other = "未找到结果。"
+
+[search_no_js]
+other = "JavaScript 不可用，请改为浏览文档。"
+
+[taxonomy_tag]
+other = "标签"
+
+[taxonomy_category]
+other = "分类"
+
+[taxonomy_empty]
+other = "尚未分配任何词条"
+
+[taxonomy_empty_description]
+other = "此分类法为空。请浏览博客或文档查找已发布内容。"
+
+[not_found_title]
+other = "页面未找到"
+
+[not_found_description]
+other = "找不到请求的页面。"
+
+[not_found_home]
+other = "首页"
+
+[not_found_docs]
+other = "文档"
+
+[not_found_search]
+other = "搜索"
+
+[docs_print]
+other = "可打印文档"
+
+[docs_print_section]
+other = "打印本小节"

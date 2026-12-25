@@ -1,0 +1,11 @@
+{{ define "site-chrome" }}{{ "<!-- Documentation PRINT omits shared navigation. -->" | safeHTML }}{{ end }}
+{{ define "site-footer" }}{{ "<!-- Documentation PRINT omits the shared footer. -->" | safeHTML }}{{ end }}
+{{ define "main" -}}
+<main id="main-content" class="site-main docs-print-main" data-docs-print>
+  <header class="docs-print-header">
+    <h1>{{ .Title }} — {{ T "docs_print" }}</h1>
+    {{ with .Description }}<p>{{ . }}</p>{{ end }}
+  </header>
+  {{ partial "docs/print-page" . }}
+</main>
+{{- end }}

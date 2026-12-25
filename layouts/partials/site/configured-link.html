@@ -1,0 +1,11 @@
+{{- $site := .site -}}
+{{- $link := .link -}}
+{{- $href := $link.url | default "" -}}
+{{- if $link.page -}}
+  {{- $target := $site.GetPage "page" $link.page -}}
+  {{- if not $target }}{{ errorf "Unable to resolve configured page link %q" $link.page }}{{ end -}}
+  {{- $href = $target.RelPermalink -}}
+{{- else if strings.HasPrefix $href "/" -}}
+  {{- $href = $href | relURL -}}
+{{- end -}}
+{{- return $href -}}

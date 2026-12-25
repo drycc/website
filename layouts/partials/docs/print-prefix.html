@@ -1,0 +1,3 @@
+{{- $path := strings.TrimPrefix "/" .Path -}}
+{{- $path = strings.Replace $path "/" "-" -}}
+{{- return printf "print-%s" ($path | anchorize) -}}

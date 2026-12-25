@@ -1,10 +1,12 @@
 """Checks for generated HTML and the reusable standard-library HTML parser."""
 
+import collections
 import html
 import pathlib
 import re
 import unittest
 import urllib.parse
+import xml.etree.ElementTree as ET
 
 from tests.support.html_site import parse_html
 
@@ -1232,6 +1234,461 @@ class DocumentationSiteTests(unittest.TestCase):
         self.assertRegex(css, r"\.docs-code\s+pre\{[^}]*overflow:auto")
         self.assertRegex(css, r"\.docs-prose\s+table\{[^}]*overflow-x:auto")
         self.assertIn("@media(min-width:64rem)", compact_css)
+
+
+class SecondarySiteTests(unittest.TestCase):
+    def assert_shared_shell(self, document):
+        self.assertTrue(elements_matching(document, "header", **{"class": "site-header"}))
+        self.assertTrue(elements_matching(document, "nav"))
+        self.assertTrue(elements_matching(document, "main"))
+        self.assertTrue(elements_matching(document, "footer", **{"class": "site-footer"}))
+
+    def test_secondary_about_pages_have_localized_semantic_sections(self):
+        cases = (
+            ("about/index.html", "About Drycc", "Mission", "Vision", "Core values"),
+            ("zh-cn/about/index.html", "关于 Drycc", "使命", "愿景", "核心价值观"),
+        )
+        for relative_path, hero, mission, vision, values in cases:
+            with self.subTest(path=relative_path):
+                source, document = read_generated_page(relative_path)
+                main = generated_main(relative_path)
+                self.assert_shared_shell(document)
+                self.assertEqual(
+                    len(parse_html(main).with_attribute("data-about-hero")), 1
+                )
+                self.assertEqual(
+                    [
+                        element.get("data-about-section")
+                        for element in parse_html(main).with_attribute("data-about-section")
+                    ],
+                    ["mission", "vision", "values"],
+                )
+                self.assertEqual(
+                    len(parse_html(main).with_attribute("data-about-value")), 4
+                )
+                text = visible_text(main)
+                for expected in (hero, mission, vision, values):
+                    self.assertIn(expected, text)
+                self.assertNotIn("blocks/", source)
+                self.assertFalse(
+                    [
+                        class_name
+                        for element in parse_html(main).elements
+                        for class_name in (element.get("class") or "").split()
+                        if class_name.startswith("td-")
+                        or class_name in {"mt-5", "text-center"}
+                    ]
+                )
+
+    def test_secondary_community_actions_use_configured_links_and_svg_icons(self):
+        expected = (
+            ("forum", "https://github.com/orgs/drycc/discussions"),
+            ("video", "https://www.youtube.com/@drycc-community"),
+            ("social", "https://www.reddit.com/r/drycc"),
+            ("github", "https://github.com/drycc"),
+            ("addons", "https://github.com/drycc-addons"),
+            ("contribution", "/docs/contribution-guidelines/overview/"),
+            ("issues", "https://github.com/drycc/workflow/issues"),
+        )
+        for relative_path, language in (
+            ("community/index.html", "en"),
+            ("zh-cn/community/index.html", "zh-cn"),
+        ):
+            with self.subTest(language=language):
+                _, document = read_generated_page(relative_path)
+                self.assert_shared_shell(document)
+                actions = document.with_attribute("data-community-action")
+                self.assertEqual(
+                    [action.get("data-community-action") for action in actions],
+                    [name for name, _ in expected],
+                )
+                self.assertEqual(
+                    [action.get("href") for action in actions],
+                    [localized_path(language, href) for _, href in expected],
+                )
+                self.assertTrue(all(action.tag == "a" for action in actions))
+                self.assertEqual(
+                    [
+                        icon.get("data-icon")
+                        for icon in document.with_attribute("data-icon")
+                        if icon.tag == "svg"
+                    ],
+                    [name for name, _ in expected],
+                )
+                text = visible_text(generated_main(relative_path))
+                if language == "en":
+                    self.assertIn("Join the discussion", text)
+                    self.assertIn("contribution guide", text)
+                else:
+                    self.assertIn("参与讨论", text)
+                    self.assertIn("贡献指南", text)
+                self.assertNotRegex(
+                    generated_main(relative_path), r'class=(?:"[^"]*\bfa(?:b|r)?\b|\S*fa-)'
+                )
+
+    def test_secondary_configured_footer_actions_are_localized(self):
+        for language, contribution, issues in (
+            ("en", "Contribution guide", "Issue tracker"),
+            ("zh-cn", "贡献指南", "问题跟踪"),
+        ):
+            with self.subTest(language=language):
+                relative_path = localized_path(language, "community/index.html").lstrip("/")
+                source, _ = read_generated_page(relative_path)
+                footer = re.search(
+                    r'<footer\b(?=[^>]*\bclass=(?:"site-footer"|site-footer))[^>]*>.*?</footer>',
+                    source,
+                    flags=re.DOTALL,
+                )
+                self.assertIsNotNone(footer)
+                text = visible_text(footer.group(0))
+                self.assertIn(contribution, text)
+                self.assertIn(issues, text)
+                self.assertIn(
+                    localized_path(language, "/docs/contribution-guidelines/overview/"),
+                    [link.get("href") for link in parse_html(footer.group(0)).links],
+                )
+
+    def test_secondary_blog_lists_have_localized_navigation_dates_and_descriptions(self):
+        cases = (
+            ("blog/index.html", "blog", ["v1.8.1", "v1.7.12", "v1.7.11"]),
+            ("blog/news/index.html", "news", ["welcome-to-drycc"]),
+            ("blog/releases/index.html", "releases", ["v1.8.1", "v1.7.12", "v1.7.11"]),
+        )
+        for language in ("en", "zh-cn"):
+            for relative_path, section, expected_names in cases:
+                with self.subTest(language=language, section=section):
+                    localized = localized_path(language, relative_path).lstrip("/")
+                    _, document = read_generated_page(localized)
+                    self.assert_shared_shell(document)
+                    cards = document.with_attribute("data-post-card")
+                    self.assertEqual(
+                        [card.get("data-post-name") for card in cards[:3]],
+                        expected_names,
+                    )
+                    times = [element for element in document.elements if element.tag == "time"]
+                    self.assertTrue(times)
+                    self.assertEqual(
+                        [element.get("datetime") for element in times[: len(expected_names)]],
+                        ["2025-04-15", "2024-09-14", "2024-07-19"][: len(expected_names)]
+                        if section != "news"
+                        else ["2018-10-06"],
+                    )
+                    feed = document.with_attribute("data-feed-link")
+                    self.assertEqual(len(feed), 1)
+                    feed_path = relative_path.removesuffix("index.html") + "index.xml"
+                    self.assertEqual(
+                        feed[0].get("href"),
+                        "/" + localized_path(language, feed_path),
+                    )
+                    text = visible_text(generated_main(localized))
+                    self.assertIn("New Drycc Workflow Release v1.8.1" if section != "news" else "Drycc", text)
+                    self.assertIn("Read more" if language == "en" else "阅读全文", text)
+                    if section == "blog":
+                        sections = document.with_attribute("data-blog-section-link")
+                        self.assertEqual(
+                            [element.get("data-blog-section-link") for element in sections],
+                            ["news", "releases"],
+                        )
+                        self.assertEqual(
+                            [element.get("href") for element in sections],
+                            [
+                                localized_path(language, "/blog/news/"),
+                                localized_path(language, "/blog/releases/"),
+                            ],
+                        )
+
+    def test_secondary_blog_posts_have_dates_descriptions_and_section_links(self):
+        cases = (
+            (
+                "blog/2018/10/06/welcome-to-drycc/index.html",
+                "news",
+                "2018-10-06",
+                "Welcome to Drycc",
+            ),
+            (
+                "blog/2025/04/15/drycc-workflow-v1.8.1/index.html",
+                "releases",
+                "2025-04-15",
+                "New Drycc Workflow Release v1.8.1",
+            ),
+        )
+        for language in ("en", "zh-cn"):
+            for relative_path, section, date, description in cases:
+                with self.subTest(language=language, section=section):
+                    if language == "zh-cn" and section == "news":
+                        relative_path = relative_path.replace(
+                            "welcome-to-drycc", "欢迎使用-drycc"
+                        )
+                        description = "Drycc Workflow 是一个开放、统一、轻量级、更简单的容器即服务 (CaaS)。"
+                    localized = localized_path(language, relative_path).lstrip("/")
+                    _, document = read_generated_page(localized)
+                    self.assert_shared_shell(document)
+                    posts = document.with_attribute("data-blog-post")
+                    self.assertEqual(len(posts), 1)
+                    self.assertEqual(posts[0].tag, "article")
+                    times = [element for element in document.elements if element.tag == "time"]
+                    self.assertEqual([time.get("datetime") for time in times], [date])
+                    self.assertIn(description, visible_text(generated_main(localized)))
+                    section_links = document.with_attribute("data-post-section")
+                    self.assertEqual(len(section_links), 1)
+                    self.assertEqual(
+                        section_links[0].get("href"),
+                        localized_path(language, f"/blog/{section}/"),
+                    )
+                    feed = document.with_attribute("data-feed-link")
+                    self.assertEqual(
+                        [element.get("href") for element in feed],
+                        [localized_path(language, f"/blog/{section}/index.xml")],
+                    )
+
+    def test_secondary_blog_feeds_are_populated_and_localized(self):
+        recent_links = [
+            "/blog/2025/04/15/drycc-workflow-v1.8.1/",
+            "/blog/2024/09/14/drycc-workflow-v1.7.12/",
+            "/blog/2024/07/19/drycc-workflow-v1.7.11/",
+        ]
+        for language, blog_title, news_title, release_title in (
+            ("en", "Blog", "News", "Release"),
+            ("zh-cn", "博客", "新闻", "发布"),
+        ):
+            for section, title, expected_count in (
+                ("blog", blog_title, 3),
+                ("blog/news", news_title, 1),
+                ("blog/releases", release_title, 3),
+            ):
+                with self.subTest(language=language, section=section):
+                    feed_path = localized_path(language, f"{section}/index.xml")
+                    feed_file = PUBLIC / feed_path
+                    self.assertTrue(feed_file.is_file(), f"missing {feed_path}")
+                    root = ET.fromstring(feed_file.read_text(encoding="utf-8"))
+                    channel = root.find("channel")
+                    self.assertIsNotNone(channel)
+                    self.assertEqual(channel.findtext("title"), f"{title} | Drycc")
+                    self.assertEqual(channel.findtext("language"), language)
+                    self.assertTrue(channel.findtext("description"))
+                    atom = channel.find("{http://www.w3.org/2005/Atom}link")
+                    self.assertIsNotNone(atom)
+                    self.assertEqual(
+                        atom.get("href"),
+                        f"http://127.0.0.1:1313/{feed_path}",
+                    )
+                    items = channel.findall("item")
+                    self.assertGreaterEqual(len(items), expected_count)
+                    if section == "blog/news":
+                        self.assertEqual(len(items), 1)
+                        expected_slug = (
+                            "welcome-to-drycc" if language == "en" else "欢迎使用-drycc"
+                        )
+                        self.assertIn(
+                            expected_slug,
+                            urllib.parse.unquote(items[0].findtext("link")),
+                        )
+                    else:
+                        self.assertEqual(
+                            [item.findtext("link") for item in items[:3]],
+                            [
+                                "http://127.0.0.1:1313" + localized_path(language, link)
+                                for link in recent_links
+                            ],
+                        )
+                        self.assertEqual(
+                            items[0].findtext("description"),
+                            "New Drycc Workflow Release v1.8.1",
+                        )
+                    self.assertTrue(items[0].findtext("pubDate"))
+
+    def test_secondary_search_and_404_pages_use_the_shared_localized_shell(self):
+        for language in ("en", "zh-cn"):
+            with self.subTest(language=language, page="search"):
+                relative_path = localized_path(language, "search/index.html").lstrip("/")
+                _, document = read_generated_page(relative_path)
+                self.assert_shared_shell(document)
+                forms = elements_matching(document, "form", role="search")
+                self.assertEqual(len(forms), 1)
+                inputs = elements_matching(document, "input", type="search")
+                self.assertEqual(len(inputs), 1)
+                self.assertEqual(inputs[0].get("name"), "q")
+                self.assertTrue(inputs[0].get("id"))
+                self.assertEqual(len(document.with_attribute("data-search-results")), 1)
+                self.assertEqual(len(document.with_attribute("data-search-empty")), 1)
+                fallback = document.with_attribute("data-search-fallback")
+                self.assertEqual(
+                    [element.get("href") for element in fallback],
+                    [localized_path(language, "/docs/")],
+                )
+            with self.subTest(language=language, page="404"):
+                relative_path = localized_path(language, "404.html")
+                _, document = read_generated_page(relative_path)
+                self.assert_shared_shell(document)
+                self.assertEqual(len(document.with_attribute("data-error-page")), 1)
+                actions = document.with_attribute("data-error-action")
+                self.assertEqual(
+                    [element.get("href") for element in actions],
+                    [
+                        localized_path(language, "/"),
+                        localized_path(language, "/docs/"),
+                        localized_path(language, "/search/"),
+                    ],
+                )
+                text = visible_text(generated_main(relative_path))
+                self.assertIn("Page not found" if language == "en" else "页面未找到", text)
+
+    def test_secondary_empty_taxonomies_have_explicit_localized_states(self):
+        for language in ("en", "zh-cn"):
+            for taxonomy in ("tags", "categories"):
+                with self.subTest(language=language, taxonomy=taxonomy):
+                    relative_path = localized_path(language, f"{taxonomy}/index.html").lstrip("/")
+                    _, document = read_generated_page(relative_path)
+                    self.assert_shared_shell(document)
+                    empty = document.with_attribute("data-taxonomy-empty")
+                    self.assertEqual(len(empty), 1)
+                    text = visible_text(generated_main(relative_path))
+                    self.assertIn(
+                        "No terms have been assigned"
+                        if language == "en"
+                        else "尚未分配任何词条",
+                        text,
+                    )
+                    self.assertIn(
+                        "Tags" if language == "en" and taxonomy == "tags"
+                        else "Categories" if language == "en"
+                        else "标签" if taxonomy == "tags"
+                        else "分类",
+                        text,
+                    )
+
+
+class DocumentationPrintTests(unittest.TestCase):
+    def expected_print_paths(self):
+        expected = set()
+        for language in ("en", "zh-cn"):
+            language_prefix = pathlib.Path() if language == "en" else pathlib.Path(language)
+            docs_root = ROOT / "content" / language / "docs"
+            for source in docs_root.rglob("_index.md"):
+                section = source.parent.relative_to(docs_root)
+                expected.add(
+                    language_prefix / "-print" / "docs" / section / "index.html"
+                )
+        return expected
+
+    def test_print_output_is_scoped_to_documentation_sections_only(self):
+        actual = {
+            path.relative_to(PUBLIC)
+            for path in PUBLIC.rglob("index.html")
+            if "-print" in path.parts
+        }
+        self.assertEqual(actual, self.expected_print_paths())
+        for language in ("en", "zh-cn"):
+            for section in ("blog", "blog/news", "blog/releases", "community"):
+                path = pathlib.Path(localized_path(language, f"-print/{section}/index.html"))
+                self.assertNotIn(path, actual)
+
+    def test_print_section_links_are_localized_and_documentation_specific(self):
+        for language in ("en", "zh-cn"):
+            for section in ("docs", "docs/reference-guide"):
+                with self.subTest(language=language, section=section):
+                    relative_path = localized_path(
+                        language, f"{section}/index.html"
+                    ).lstrip("/")
+                    _, document = read_generated_page(relative_path)
+                    links = document.with_attribute("data-doc-print-link")
+                    self.assertEqual(len(links), 1)
+                    self.assertEqual(
+                        links[0].get("href"),
+                        localized_path(language, f"/-print/{section}/"),
+                    )
+                    self.assertIn(
+                        "Print this section" if language == "en" else "打印本小节",
+                        visible_text(generated_main(relative_path)),
+                    )
+            for page in ("docs/quickstart/deploy-an-app", "blog", "community"):
+                with self.subTest(language=language, no_print=page):
+                    relative_path = localized_path(language, f"{page}/index.html").lstrip("/")
+                    _, document = read_generated_page(relative_path)
+                    self.assertEqual(document.with_attribute("data-doc-print-link"), [])
+
+    def test_print_compilation_preserves_navigation_order_and_namespaces_fragments(self):
+        expected_pages = [
+            "docs/reference-guide",
+            "docs/reference-guide/creating-a-self-signed-ssl-certificate",
+            "docs/reference-guide/terms",
+            "docs/reference-guide/controller-api-v2-0",
+            "docs/reference-guide/controller-api-v2-1",
+            "docs/reference-guide/controller-api-v2-2",
+            "docs/reference-guide/controller-api-v2-3",
+        ]
+        for language in ("en", "zh-cn"):
+            with self.subTest(language=language):
+                relative_path = localized_path(
+                    language, "-print/docs/reference-guide/index.html"
+                ).lstrip("/")
+                _, document = read_generated_page(relative_path)
+                self.assertEqual(
+                    [
+                        element.get("data-print-page-path")
+                        for element in document.with_attribute("data-print-page-path")
+                    ],
+                    expected_pages,
+                )
+                authentication = "authentication" if language == "en" else "认证"
+                for version in ("v2-0", "v2-1", "v2-2", "v2-3"):
+                    self.assertIn(
+                        f"print-docs-reference-guide-controller-api-{version}-{authentication}",
+                        document.ids,
+                    )
+                self.assertIn("print-docs-reference-guide-terms-workspace", document.ids)
+                self.assertIn(
+                    "#print-docs-reference-guide-terms-workspace",
+                    [
+                        urllib.parse.unquote(link.get("href") or "")
+                        for link in document.links
+                    ],
+                )
+
+    def test_print_pages_have_unique_ids_no_controls_and_usable_links(self):
+        print_paths = sorted(self.expected_print_paths())
+        self.assertTrue(print_paths)
+        for relative_path in print_paths:
+            with self.subTest(path=relative_path.as_posix()):
+                self.assertTrue((PUBLIC / relative_path).is_file())
+                _, document = read_generated_page(relative_path.as_posix())
+                counts = collections.Counter(document.ids)
+                duplicates = sorted(identifier for identifier, count in counts.items() if count > 1)
+                self.assertFalse(duplicates, f"duplicate IDs: {duplicates[:20]}")
+                for tag in ("button", "input", "select", "textarea", "details", "summary", "nav"):
+                    self.assertFalse(elements_matching(document, tag), f"unexpected {tag}")
+                self.assertFalse(document.with_attribute("data-code-copy"))
+                self.assertFalse(document.with_attribute("data-theme-toggle"))
+                self.assertFalse(
+                    [
+                        element
+                        for element in document.elements
+                        if "site-heading-anchor" in (element.get("class") or "").split()
+                    ]
+                )
+                ids = set(document.ids)
+                for link in document.links:
+                    href = link.get("href") or ""
+                    if href.startswith("#"):
+                        self.assertIn(urllib.parse.unquote(href[1:]), ids)
+                    else:
+                        parsed = urllib.parse.urlsplit(href)
+                        self.assertIn(parsed.scheme, {"http", "https", "mailto"}, href)
+
+    def test_print_styles_hide_controls_and_reveal_link_destinations(self):
+        _, document = read_generated_page("docs/index.html")
+        stylesheets = elements_matching(document, "link", rel="stylesheet")
+        css = "\n".join(
+            (PUBLIC / element.get("href").lstrip("/")).read_text(encoding="utf-8")
+            for element in stylesheets
+        )
+        compact = css.replace(" ", "")
+        self.assertIn("@mediaprint", compact)
+        self.assertIn(".docs-print-main", css)
+        self.assertIn("attr(href)", css)
+        self.assertIn(".site-heading-anchor", css)
+        self.assertIn(".docs-code__toolbar", css)
+        self.assertIn("display:none", compact)
 
 
 if __name__ == "__main__":

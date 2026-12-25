@@ -86,7 +86,7 @@ markup:
 
 # Comment out if you don't want the "print entire section" link enabled.
 outputs:
-  section: ["HTML", "print", "RSS"]
+  section: ["HTML", "RSS"]
 
 # Compatible with GitHub Pages, use `-print` instead of `_print`.
 outputFormats:
@@ -179,28 +179,43 @@ params:
   links:
     # End user relevant links. These will show up on left side of footer and in the community page if you have one.
     user:
-      - name: "Forum"
+      - id: "forum"
+        name: "Forum"
         url: "https://github.com/orgs/drycc/discussions"
-        icon: "fa fa-comments"
+        icon: "forum"
         desc: "Join the discussion and ask questions in our community forum!"
-      - name: "YouTube"
+      - id: "video"
+        name: "YouTube"
         url: "https://www.youtube.com/@drycc-community"
-        icon: "fab fa-youtube"
+        icon: "video"
         desc: "Watch our videos and tutorials on YouTube!"
-      - name: "Reddit"
+      - id: "social"
+        name: "Reddit"
         url: "https://www.reddit.com/r/drycc"
-        icon: "fa-brands fa-reddit"
+        icon: "social"
         desc: "Connect with other users and share your experiences on Reddit!"
     # Developer relevant links. These will show up on right side of footer and in the community page if you have one.
     developer:
-      - name: "GitHub"
+      - id: "github"
+        name: "GitHub"
         url: "https://github.com/drycc"
-        icon: "fab fa-github"
+        icon: "github"
         desc: "Contribute to our open source projects on GitHub!"
-      - name: "Addons"
+      - id: "addons"
+        name: "Addons"
         url: "https://github.com/drycc-addons"
-        icon: "fab fa-puzzle-piece"
+        icon: "addons"
         desc: "Explore our collection of addons and integrations built by the community!"
+      - id: "contribution"
+        name: "Contribution guide"
+        page: "docs/contribution-guidelines/overview"
+        icon: "contribution"
+        desc: "Read the contribution guide and help improve Drycc projects and documentation."
+      - id: "issues"
+        name: "Issue tracker"
+        url: "https://github.com/drycc/workflow/issues"
+        icon: "issues"
+        desc: "Report Workflow bugs and review existing issues."
 
 # hugo module configuration
 module:

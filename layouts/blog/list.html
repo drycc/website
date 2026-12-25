@@ -1,0 +1,33 @@
+{{ define "main" -}}
+{{ $isRoot := eq .Path "/blog" -}}
+{{ $pages := .RegularPages -}}
+{{ if $isRoot }}{{ $pages = .RegularPagesRecursive }}{{ end -}}
+{{ $paginator := .Paginate ($pages.ByDate.Reverse) -}}
+<main id="main-content" class="site-main secondary-main blog-main site-container">
+  {{ partial "blog/nav" . }}
+  <header class="page-header blog-header">
+    <h1>{{ .Title }}</h1>
+    {{ with .Description }}<p class="page-description">{{ . }}</p>{{ end }}
+    {{ with .OutputFormats.Get "RSS" }}<a class="feed-link" data-feed-link href="{{ .RelPermalink }}">{{ T "blog_feed" }}</a>{{ end }}
+  </header>
+  {{ with .Content }}<div class="prose blog-intro">{{ . }}</div>{{ end }}
+  {{ if $isRoot }}
+  <section class="blog-sections" aria-label="{{ T "blog_sections" }}">
+    <h2>{{ T "blog_sections" }}</h2>
+    <ul>
+      <li><a data-blog-section-link="news" href="{{ (.Site.GetPage "section" "blog/news").RelPermalink }}">{{ T "blog_news" }}</a></li>
+      <li><a data-blog-section-link="releases" href="{{ (.Site.GetPage "section" "blog/releases").RelPermalink }}">{{ T "blog_releases" }}</a></li>
+    </ul>
+  </section>
+  {{ end }}
+  <section class="blog-post-list" aria-label="{{ T "blog_recent_posts" }}">
+    {{ range $paginator.Pages }}{{ partial "blog/post-card" . }}{{ end }}
+  </section>
+  {{ if or $paginator.HasPrev $paginator.HasNext }}
+  <nav class="pagination" aria-label="{{ T "section_pages" }}">
+    {{ if $paginator.HasPrev }}<a href="{{ $paginator.Prev.URL | relURL }}" rel="prev">{{ T "previous_page" }}</a>{{ end }}
+    {{ if $paginator.HasNext }}<a href="{{ $paginator.Next.URL | relURL }}" rel="next">{{ T "next_page" }}</a>{{ end }}
+  </nav>
+  {{ end }}
+</main>
+{{- end }}

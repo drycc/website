@@ -87,3 +87,135 @@ other = "Copied to clipboard"
 
 [docs_copy_failed]
 other = "Copy failed. Select the code and copy it manually."
+
+[about_mission]
+other = "Mission"
+
+[about_vision]
+other = "Vision"
+
+[about_values]
+other = "Core values"
+
+[community_connect]
+other = "Connect with the community"
+
+[community_develop]
+other = "Build with Drycc"
+
+[community_forum_name]
+other = "Forum"
+
+[community_forum_description]
+other = "Join the discussion and ask questions in the Drycc community forum."
+
+[community_video_name]
+other = "YouTube"
+
+[community_video_description]
+other = "Watch Drycc videos and tutorials on YouTube."
+
+[community_social_name]
+other = "Reddit"
+
+[community_social_description]
+other = "Connect with other Drycc users on Reddit."
+
+[community_github_name]
+other = "GitHub"
+
+[community_github_description]
+other = "Explore and contribute to Drycc open source projects."
+
+[community_addons_name]
+other = "Addons"
+
+[community_addons_description]
+other = "Explore separately installed Drycc addons and integrations."
+
+[community_contribution_name]
+other = "Contribution guide"
+
+[community_contribution_description]
+other = "Read the contribution guide and help improve Drycc projects and documentation."
+
+[community_issues_name]
+other = "Issue tracker"
+
+[community_issues_description]
+other = "Report Workflow bugs and review existing issues."
+
+[blog_breadcrumbs]
+other = "Blog navigation"
+
+[blog_sections]
+other = "Blog sections"
+
+[blog_recent_posts]
+other = "Recent posts"
+
+[blog_read_more]
+other = "Read more"
+
+[blog_feed]
+other = "RSS feed"
+
+[blog_section_index]
+other = "Section index"
+
+[blog_news]
+other = "News"
+
+[blog_releases]
+other = "Releases"
+
+[search_label]
+other = "Search Drycc"
+
+[search_placeholder]
+other = "Enter a search query"
+
+[search_button]
+other = "Search"
+
+[search_help]
+other = "Search the Drycc site in the current language."
+
+[search_no_results]
+other = "No results found."
+
+[search_no_js]
+other = "JavaScript is unavailable. Browse the documentation instead."
+
+[taxonomy_tag]
+other = "Tags"
+
+[taxonomy_category]
+other = "Categories"
+
+[taxonomy_empty]
+other = "No terms have been assigned"
+
+[taxonomy_empty_description]
+other = "This taxonomy is empty. Browse the blog or documentation to find published content."
+
+[not_found_title]
+other = "Page not found"
+
+[not_found_description]
+other = "The requested page could not be found."
+
+[not_found_home]
+other = "Home"
+
+[not_found_docs]
+other = "Documentation"
+
+[not_found_search]
+other = "Search"
+
+[docs_print]
+other = "Printable documentation"
+
+[docs_print_section]
+other = "Print this section"

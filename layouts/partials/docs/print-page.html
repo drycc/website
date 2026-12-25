@@ -1,0 +1,11 @@
+{{- $prefix := partial "docs/print-prefix" . -}}
+<section class="docs-print-page" data-print-page-path="{{ strings.TrimPrefix "/" .Path }}" aria-labelledby="{{ $prefix }}-title">
+  <h2 id="{{ $prefix }}-title">{{ .Title }}</h2>
+  {{ with .Description }}<p class="docs-print-page__description">{{ . }}</p>{{ end }}
+  {{ $content := partial "docs/print-content" . }}
+  {{ with $content }}<div class="prose docs-print-content">{{ . }}</div>{{ end }}
+</section>
+{{- $pages := partial "docs/order" .Pages -}}
+{{- range $pages -}}
+  {{- partial "docs/print-page" . -}}
+{{- end -}}
