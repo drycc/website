@@ -5,7 +5,7 @@ description: This document serves to describe the leadership structure of the Dr
 weight: 9
 ---
 
-# What is a maintainer?
+## What is a maintainer?
 
 (Unabashedly stolen from the [Podman](https://github.com/containers/podman/blob/main/MAINTAINERS.md) project)
 
@@ -17,7 +17,7 @@ There are different types of maintainers, with different responsibilities, but a
 
 Maintainers are often under-appreciated, because their work is harder to appreciate. It's easy to appreciate a really cool and technically advanced feature. It's harder to appreciate the absence of bugs, the slow but steady improvement in stability, or the reliability of a release process. But those things distinguish a good project from a great one.
 
-# Drycc maintainers
+## Drycc maintainers
 
 Drycc has two groups of maintainers in addition to our beloved Benevolent Dictator for Life.
 

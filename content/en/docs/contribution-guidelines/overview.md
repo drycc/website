@@ -44,6 +44,6 @@ Interact with the community in our [GitHub Discussions](https://github.com/orgs/
 [easy fix]: https://github.com/search?q=org%3Adrycc+label%3A%22easy+fix%22+is%3Aissue+is%3Aopen&type=issues
 [dco]: https://github.com/drycc/workflow/blob/main/DCO
 [help wanted]: https://github.com/search?q=org%3Adrycc+label%3A%22help+wanted%22+is%3Aissue+is%3Aopen&type=issues
-[troubleshooting]: ../troubleshooting/index.md
+[troubleshooting]: ../troubleshooting/_index.md
 [issues]: https://github.com/search?q=org%3Adrycc+is%3Aissue&type=issues
 [discussions]: https://github.com/orgs/drycc/discussions

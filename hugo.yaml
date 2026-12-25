@@ -1,10 +1,11 @@
-baseURL: "/"
+baseURL: "https://www.drycc.cc/"
 title: "Drycc"
 
 # Language settings
 contentDir: "content/en"
 defaultContentLanguage: "en"
 defaultContentLanguageInSubdir: false
+hasCJKLanguage: true
 # Useful when translating.
 enableMissingTranslationPlaceholders: true
 

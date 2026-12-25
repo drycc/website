@@ -5,7 +5,7 @@ description: Drycc Workflow 的 controller、passport、grafana 和 quickwit 组
 weight: 5
 ---
 
-# 配置 Postgres
+## 配置 Postgres
 
 默认情况下，Drycc Workflow 附带 [database] 组件，它提供集群内 PostgreSQL 数据库，并备份到集群内或集群外 [object storage]。经验表明，许多操作员已经选择集群外对象存储，同样更喜欢在集群外托管 Postgres，使用 Amazon RDS 或类似服务。同时使用这两个选项时，Workflow 安装变得完全无状态，因此在需要时可以更容易地恢复或重建。
 

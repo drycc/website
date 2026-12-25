@@ -5,7 +5,7 @@ description: 本文档用于描述 Drycc 项目的领导结构，并列出当前
 weight: 9
 ---
 
-# 什么是维护者？
+## 什么是维护者？
 
 （毫不掩饰地从 [Podman](https://github.com/containers/podman/blob/main/MAINTAINERS.md) 项目窃取而来）
 
@@ -17,7 +17,7 @@ weight: 9
 
 维护者往往被低估，因为他们的工作更难被欣赏。欣赏一个真正酷炫和技术先进的特性很容易。欣赏 bug 的缺失、稳定性的缓慢但稳步改进，或发布过程的可靠性则更难。但这些东西将一个好的项目与一个伟大的项目区分开来。
 
-# Drycc 维护者
+## Drycc 维护者
 
 Drycc 除了我们亲爱的终身仁慈独裁者外，还有两个维护者群体。
 

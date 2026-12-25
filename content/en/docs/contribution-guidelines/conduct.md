@@ -5,7 +5,7 @@ description: The Drycc community welcomes and encourages participation by **ever
 weight: 8
 ---
 
-# Conduct
+## Conduct
 
 The Drycc community welcomes and encourages participation by **everyone**.
 

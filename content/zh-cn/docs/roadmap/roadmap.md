@@ -5,7 +5,7 @@ description: Drycc 路线图由社区驱动并通过 GitHub 管理。
 weight: 2
 ---
 
-# Drycc Workflow 路线图
+## Drycc Workflow 路线图
 
 Drycc Workflow 路线图是一个社区文档，作为开放[规划过程](planning-process.md)的一部分创建。它描述平台跨版本的发展方向；当前工作通过 GitHub 里程碑跟踪，并在 [drycc/workflow GitHub Discussions](https://github.com/orgs/drycc/discussions) 中讨论。
 

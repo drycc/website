@@ -5,7 +5,7 @@ description: Drycc roadmap is community driven and managed through GitHub.
 weight: 2
 ---
 
-# Drycc Workflow Roadmap
+## Drycc Workflow Roadmap
 
 The Drycc Workflow Roadmap is a community document created as part of the open
 [Planning Process](planning-process.md). It describes the direction of the platform

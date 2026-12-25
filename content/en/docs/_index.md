@@ -1,7 +1,7 @@
 ---
 title: Docs
 linkTitle: Docs
-menu: {main: {weight: 20}}
+menu: {main: {weight: 10}}
 weight: 20
 ---
 

@@ -5,7 +5,7 @@ description: Drycc Workflow's controller, passport, grafana, and quickwit compon
 weight: 5
 ---
 
-# Configuring Postgres
+## Configuring Postgres
 
 By default, Drycc Workflow ships with the [database] component, which provides an in-cluster PostgreSQL database backed up to in-cluster or off-cluster [object storage]. Experience has shown that many operators who already opt for off-cluster object storage also prefer to host Postgres off-cluster, using Amazon RDS or similar. When exercising both options, a Workflow installation becomes entirely stateless, and is thus restored or rebuilt with greater ease should the need ever arise.
 

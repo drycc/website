@@ -2,7 +2,6 @@
 /.worktrees/
 resources/
 node_modules/
-package-lock.json
 .hugo_build.lock
 # Python test artifacts
 __pycache__/

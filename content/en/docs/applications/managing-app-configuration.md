@@ -5,7 +5,7 @@ description: Store application configuration in environment variables to keep co
 weight: 6
 ---
 
-# Configuring an Application
+## Configuring an Application
 
 Drycc applications [store configuration in environment variables][] to separate config from code and simplify environment-specific settings.
 
