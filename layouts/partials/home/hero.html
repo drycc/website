@@ -1,0 +1,62 @@
+{{ $hero := .data -}}
+<section id="home-hero" class="home-hero" data-home-section="hero" aria-labelledby="home-hero-title">
+  <div class="home-shell home-hero__layout">
+    <div class="home-hero__content">
+      <p class="home-eyebrow">{{ $hero.eyebrow }}</p>
+      <h1 id="home-hero-title">{{ $hero.title }}</h1>
+      <p class="home-hero__description">{{ $hero.description }}</p>
+      <div class="home-actions">
+        {{ range $hero.actions }}
+        {{ $href := .url }}
+        {{ if not (urls.Parse .url).Scheme }}{{ $href = relLangURL .url }}{{ end }}
+        <a class="home-button home-button--{{ .kind }}" href="{{ $href }}" data-home-action>{{ .label }}</a>
+        {{ end }}
+      </div>
+      <div class="home-badges" aria-labelledby="home-badges-title">
+        <p id="home-badges-title">{{ $hero.badges_title }}</p>
+        <ul>
+          {{ range $hero.badges }}
+          {{ $href := .url }}
+          {{ if not (urls.Parse .url).Scheme }}{{ $href = relLangURL .url }}{{ end }}
+          <li><a href="{{ $href }}" data-home-badge>{{ .label }}</a></li>
+          {{ end }}
+        </ul>
+      </div>
+    </div>
+    <div class="home-hero__quickstart">
+      <div class="home-terminal" data-home-terminal role="region" aria-label="{{ $hero.terminal_label }}">
+        <div class="home-terminal__header">
+          <span>{{ $hero.terminal_label }}</span>
+          <button
+            type="button"
+            data-home-copy
+            data-copied-label="{{ $hero.copied_label }}"
+            data-copy-failed-label="{{ $hero.copy_failed_label }}"
+            hidden
+          >{{ $hero.copy_label }}</button>
+        </div>
+        <ol class="home-terminal__commands">
+          {{ range $hero.commands }}
+          <li><code data-home-command>{{ . }}</code></li>
+          {{ end }}
+        </ol>
+        <p class="home-terminal__hint">{{ $hero.commands_hint }}</p>
+        <span class="home-visually-hidden" data-home-copy-status role="status" aria-live="polite"></span>
+      </div>
+      <aside class="home-prerequisites" aria-labelledby="home-prerequisites-title">
+        <h2 id="home-prerequisites-title">{{ $hero.prerequisites_title }}</h2>
+        <p class="home-prerequisites__note">{{ $hero.prerequisites_note }}</p>
+        <ul>
+          {{ range $hero.prerequisites }}
+          {{ $href := .url }}
+          {{ if not (urls.Parse .url).Scheme }}{{ $href = relLangURL .url }}{{ end }}
+          <li>
+            <a href="{{ $href }}" data-home-prerequisite>{{ .label }}</a>
+            <p>{{ .description }}</p>
+          </li>
+          {{ end }}
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>

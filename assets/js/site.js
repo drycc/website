@@ -48,3 +48,60 @@
     system.addListener(followSystem);
   }
 })();
+
+(function () {
+  var button = document.querySelector("[data-home-copy]");
+  if (!button) return;
+
+  var commands = Array.prototype.map
+    .call(document.querySelectorAll("[data-home-command]"), function (element) {
+      return element.textContent;
+    })
+    .join("\n");
+  if (!commands) return;
+
+  var status = document.querySelector("[data-home-copy-status]");
+  button.hidden = false;
+
+  function showResult(success) {
+    if (!status) return;
+    status.textContent = success
+      ? button.dataset.copiedLabel
+      : button.dataset.copyFailedLabel;
+  }
+
+  function fallbackCopy() {
+    var textarea = document.createElement("textarea");
+    textarea.value = commands;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "0";
+    textarea.style.left = "-9999px";
+    document.body.appendChild(textarea);
+    textarea.select();
+    var copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch (error) {
+      copied = false;
+    }
+    document.body.removeChild(textarea);
+    button.focus();
+    return copied;
+  }
+
+  button.addEventListener("click", function () {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(commands).then(
+        function () {
+          showResult(true);
+        },
+        function () {
+          showResult(fallbackCopy());
+        }
+      );
+    } else {
+      showResult(fallbackCopy());
+    }
+  });
+})();

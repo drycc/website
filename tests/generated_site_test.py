@@ -10,6 +10,59 @@ from tests.support.html_site import parse_html
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "public"
+HOME_SECTIONS = ("hero", "capabilities", "workflow", "operations", "paths", "recent")
+HOME_COMMANDS = (
+    "git clone https://github.com/drycc/samples.git",
+    "cd samples/buildpacks/python",
+    "drycc create proper-barbecue",
+    "git push drycc main",
+    "drycc domains add proper-barbecue.example.com --ptype=web -a proper-barbecue",
+    "curl --cacert drycc-ca.crt https://proper-barbecue.example.com",
+    "drycc scale web=2 -a proper-barbecue",
+)
+HOME_CAPABILITY_PATHS = (
+    "/docs/applications/using-buildpacks/",
+    "/docs/applications/using-dockerfiles/",
+    "/docs/applications/using-container-images/",
+    "/docs/applications/managing-app-processes/",
+    "/docs/applications/managing-app-lifecycle/",
+    "/docs/applications/managing-app-configuration/",
+    "/docs/applications/domains-and-routing/",
+    "/docs/applications/ssl-certificates/",
+    "/docs/applications/managing-app-gateway/",
+    "/docs/applications/managing-app-metrics/",
+    "/docs/applications/managing-app-processes/",
+    "/docs/applications/managing-resource-limits/",
+    "/docs/applications/managing-app-volumes/",
+    "/docs/applications/managing-app-resources/",
+)
+HOME_WORKFLOW_PATHS = (
+    "/docs/understanding-workflow/concepts/",
+    "/docs/understanding-workflow/architecture/",
+    "/docs/understanding-workflow/components/",
+    "/docs/applications/deploying-apps/",
+)
+HOME_OPERATION_PATHS = (
+    "/docs/managing-workflow/platform-monitoring/",
+    "/docs/applications/ssl-certificates/",
+    "/docs/applications/domains-and-routing/",
+    "/docs/applications/managing-app-volumes/",
+    "/docs/managing-workflow/upgrading-workflow/",
+    "/docs/troubleshooting/",
+)
+HOME_DOCUMENTATION_PATHS = (
+    "/docs/quickstart/",
+    "/docs/quickstart/install-workflow/",
+    "/docs/understanding-workflow/architecture/",
+    "/docs/users/cli/",
+    "/docs/reference-guide/controller-api-v2-3/",
+    "/docs/managing-workflow/production-deployments/",
+)
+HOME_RECENT_PATHS = (
+    "/blog/2025/04/15/drycc-workflow-v1.8.1/",
+    "/blog/2024/09/14/drycc-workflow-v1.7.12/",
+    "/blog/2024/07/19/drycc-workflow-v1.7.11/",
+)
 
 
 class HTMLSiteParserTests(unittest.TestCase):
@@ -75,6 +128,53 @@ def title_text(source):
     if match is None:
         raise AssertionError("generated document has no title element")
     return html.unescape(re.sub(r"<[^>]+>", "", match.group(1))).strip()
+
+
+def localized_path(language, path):
+    if language == "zh-cn" and path.startswith("/"):
+        return "/zh-cn" + path
+    return path
+
+
+def generated_main(relative_path):
+    source, _ = read_generated_page(relative_path)
+    match = re.search(r"<main\b[^>]*>.*?</main>", source, flags=re.DOTALL)
+    if match is None:
+        raise AssertionError(f"{relative_path} has no main element")
+    return match.group(0)
+
+
+def home_section(main_source, name):
+    match = re.search(
+        rf'<section\b(?=[^>]*\bid=(?:"home-{re.escape(name)}"|home-{re.escape(name)}))[^>]*>.*?</section>',
+        main_source,
+        flags=re.DOTALL,
+    )
+    if match is None:
+        raise AssertionError(f"homepage has no {name} section")
+    return match.group(0)
+
+
+def visible_text(source):
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", source)).split())
+
+
+def home_commands(source):
+    commands = re.findall(
+        r"<code\b(?=[^>]*\bdata-home-command(?:\s|>))[^>]*>(.*?)</code>",
+        source,
+        flags=re.DOTALL,
+    )
+    return [html.unescape(re.sub(r"<[^>]+>", "", command)).strip() for command in commands]
+
+
+def attributed_hrefs(source, attribute):
+    document = parse_html(source)
+    return [
+        element.get("href")
+        for element in document.with_attribute(attribute)
+        if element.tag == "a"
+    ]
 
 
 def generated_target(page_path, href):
@@ -410,6 +510,230 @@ class GeneratedSiteTests(unittest.TestCase):
             unresolved,
             f"{len(unresolved)} unresolved internal links:\n" + "\n".join(unresolved[:30]),
         )
+
+    def test_homepage_hero_has_an_accessible_documented_quickstart(self):
+        prerequisite_paths = (
+            "https://github.com/drycc/samples",
+            "/docs/quickstart/deploy-an-app/",
+            "/docs/users/cli/",
+            "/docs/users/ssh-keys/",
+        )
+        action_paths = (
+            "/docs/quickstart/",
+            "/docs/",
+            "https://github.com/drycc/workflow",
+        )
+        badge_paths = HOME_CAPABILITY_PATHS[:3] + (
+            "/docs/applications/managing-app-gateway/",
+        )
+        for relative_path, language in (("index.html", "en"), ("zh-cn/index.html", "zh-cn")):
+            with self.subTest(language=language):
+                hero = home_section(generated_main(relative_path), "hero")
+                document = parse_html(hero)
+                terminals = document.with_attribute("data-home-terminal")
+                self.assertEqual(len(terminals), 1)
+                self.assertEqual(terminals[0].get("role"), "region")
+                self.assertTrue(terminals[0].get("aria-label"))
+                copy_buttons = document.with_attribute("data-home-copy")
+                self.assertEqual(len(copy_buttons), 1)
+                self.assertEqual(copy_buttons[0].tag, "button")
+                self.assertEqual(copy_buttons[0].get("type"), "button")
+                self.assertEqual(home_commands(hero), list(HOME_COMMANDS))
+                self.assertIn("git push drycc main", home_commands(hero))
+                self.assertIn("--ptype=web", home_commands(hero)[4])
+                self.assertIn("--cacert drycc-ca.crt", home_commands(hero)[5])
+                self.assertEqual(
+                    attributed_hrefs(hero, "data-home-prerequisite"),
+                    [localized_path(language, path) for path in prerequisite_paths],
+                )
+                self.assertEqual(
+                    attributed_hrefs(hero, "data-home-action"),
+                    [localized_path(language, path) for path in action_paths],
+                )
+                self.assertEqual(
+                    attributed_hrefs(hero, "data-home-badge"),
+                    [localized_path(language, path) for path in badge_paths],
+                )
+                text = visible_text(hero)
+                if language == "en":
+                    self.assertIn("running Drycc Workflow", text)
+                    self.assertIn("installed CLI", text)
+                    self.assertIn("does not install Workflow", text)
+                else:
+                    self.assertIn("正在运行的 Drycc Workflow", text)
+                    self.assertIn("已安装 CLI", text)
+                    self.assertIn("不会安装 Workflow", text)
+                for invented_output in (
+                    "Creating application",
+                    "Git remote drycc added",
+                    "-----&gt;",
+                    "Powered by Drycc",
+                    "Scaling processes",
+                    "done in 36s",
+                    "NAME RELEASE STATE",
+                ):
+                    self.assertNotIn(invented_output, hero)
+
+    def test_homepage_capabilities_link_to_guides_and_scope_optional_addons(self):
+        for relative_path, language in (("index.html", "en"), ("zh-cn/index.html", "zh-cn")):
+            with self.subTest(language=language):
+                capabilities = home_section(generated_main(relative_path), "capabilities")
+                document = parse_html(capabilities)
+                self.assertEqual(
+                    [element.get("data-capability-group") for element in document.with_attribute("data-capability-group")],
+                    ["Build", "Run", "Connect", "Operate"],
+                )
+                self.assertEqual(
+                    attributed_hrefs(capabilities, "data-home-capability-link"),
+                    [localized_path(language, path) for path in HOME_CAPABILITY_PATHS],
+                )
+                text = visible_text(capabilities)
+                self.assertIn("Crossplane", text)
+                if language == "en":
+                    for phrase in ("optional", "does not install", "separately"):
+                        self.assertIn(phrase, text)
+                else:
+                    for phrase in ("可选", "不会安装", "单独"):
+                        self.assertIn(phrase, text)
+
+    def test_homepage_workflow_operations_and_documentation_paths(self):
+        cases = (
+            ("workflow", "data-home-workflow-link", HOME_WORKFLOW_PATHS),
+            ("operations", "data-home-operation-link", HOME_OPERATION_PATHS),
+            ("paths", "data-home-path-link", HOME_DOCUMENTATION_PATHS),
+        )
+        for relative_path, language in (("index.html", "en"), ("zh-cn/index.html", "zh-cn")):
+            with self.subTest(language=language):
+                main = generated_main(relative_path)
+                workflow = home_section(main, "workflow")
+                workflow_document = parse_html(workflow)
+                self.assertEqual(len(workflow_document.with_attribute("data-home-workflow")), 1)
+                self.assertEqual(workflow_document.with_attribute("data-home-workflow")[0].tag, "ol")
+                self.assertEqual(
+                    [element.get("data-workflow-stage") for element in workflow_document.with_attribute("data-workflow-stage")],
+                    ["Source", "Build", "Release", "Run"],
+                )
+                for section, attribute, paths in cases:
+                    with self.subTest(section=section):
+                        fragment = home_section(main, section)
+                        self.assertEqual(
+                            attributed_hrefs(fragment, attribute),
+                            [localized_path(language, path) for path in paths],
+                        )
+
+    def test_homepage_recent_posts_are_date_ordered_and_have_final_actions(self):
+        for relative_path, language, heading in (
+            ("index.html", "en", "Recent posts"),
+            ("zh-cn/index.html", "zh-cn", "近期文章"),
+        ):
+            with self.subTest(language=language):
+                recent = home_section(generated_main(relative_path), "recent")
+                self.assertIn(heading, visible_text(recent))
+                self.assertEqual(
+                    attributed_hrefs(recent, "data-home-recent-post"),
+                    [localized_path(language, path) for path in HOME_RECENT_PATHS],
+                )
+                self.assertEqual(
+                    [element.get("datetime") for element in parse_html(recent).elements if element.tag == "time"],
+                    ["2025-04-15", "2024-09-14", "2024-07-19"],
+                )
+                self.assertEqual(
+                    attributed_hrefs(recent, "data-home-recent-link"),
+                    [
+                        localized_path(language, "/blog/releases/"),
+                        "https://github.com/drycc/workflow/releases",
+                    ],
+                )
+                self.assertEqual(
+                    attributed_hrefs(recent, "data-home-cta-link"),
+                    [
+                        localized_path(language, path)
+                        for path in (
+                            "/docs/quickstart/",
+                            "/community/",
+                            "/docs/contribution-guidelines/overview/",
+                        )
+                    ],
+                )
+                self.assertNotRegex(visible_text(recent), r"(?i)\b(?:latest|newest)\s+(?:upstream\s+)?release\b")
+
+    def test_homepage_languages_preserve_section_command_and_link_structure(self):
+        mains = {
+            language: generated_main(path)
+            for path, language in (("index.html", "en"), ("zh-cn/index.html", "zh-cn"))
+        }
+        structures = {}
+        links = {}
+        for language, main in mains.items():
+            document = parse_html(main)
+            structures[language] = [
+                element.get("data-home-section")
+                for element in document.with_attribute("data-home-section")
+            ]
+            self.assertEqual(structures[language], list(HOME_SECTIONS))
+            self.assertEqual(home_commands(main), list(HOME_COMMANDS))
+            links[language] = [link.get("href") for link in document.links]
+            for href in links[language]:
+                if href.startswith("/"):
+                    if language == "zh-cn":
+                        self.assertTrue(href.startswith("/zh-cn/"), href)
+                    else:
+                        self.assertFalse(href.startswith("/zh-cn/"), href)
+        self.assertEqual(structures["en"], structures["zh-cn"])
+        self.assertEqual(home_commands(mains["en"]), home_commands(mains["zh-cn"]))
+        normalized_chinese_links = [
+            href.removeprefix("/zh-cn") if href.startswith("/zh-cn/") else href
+            for href in links["zh-cn"]
+        ]
+        self.assertEqual(links["en"], normalized_chinese_links)
+
+    def test_homepage_excludes_legacy_claims_cards_badges_and_diagrams(self):
+        for relative_path in ("index.html", "zh-cn/index.html"):
+            with self.subTest(path=relative_path):
+                main = generated_main(relative_path)
+                for forbidden in (
+                    "leading database open source community",
+                    "数据库开源社区",
+                    "tawk",
+                    "amd64",
+                    "arm64",
+                    "x86",
+                    "multiarch",
+                    "git_push_flow.png",
+                ):
+                    self.assertNotIn(forbidden, main.lower())
+                docsy_classes = [
+                    class_name
+                    for element in parse_html(main).elements
+                    for class_name in (element.get("class") or "").split()
+                    if class_name.startswith("td-")
+                ]
+                self.assertEqual(docsy_classes, [])
+
+    def test_homepage_styles_cover_responsive_layout_and_theme_surfaces(self):
+        source, document = read_generated_page("index.html")
+        stylesheets = elements_matching(document, "link", rel="stylesheet")
+        self.assertTrue(stylesheets)
+        css = "\n".join(
+            (PUBLIC / element.get("href").lstrip("/")).read_text(encoding="utf-8")
+            for element in stylesheets
+        )
+        for selector in (
+            ".home-hero",
+            ".home-terminal",
+            ".home-capabilities",
+            ".home-workflow",
+            ".home-operations",
+            ".home-paths",
+            ".home-recent",
+        ):
+            self.assertIn(selector, css)
+        self.assertIn("var(--color-brand)", css)
+        self.assertIn("var(--color-surface)", css)
+        self.assertRegex(css, r"@media\s*\(min-width:")
+        self.assertIn("overflow-x:auto", css.replace(" ", ""))
+        self.assertNotIn("@font-face", css)
+        self.assertNotIn("Git_Push_Flow.png", source)
 
     def test_chroma_output_uses_classes_with_paired_theme_styles(self):
         _, document = read_generated_page("docs/quickstart/install-workflow/index.html")

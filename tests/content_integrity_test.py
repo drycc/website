@@ -8,6 +8,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"
 LANGUAGES = ("en", "zh-cn")
+HOMEPAGE_DATA_KEYS = ("hero", "capabilities", "workflow", "operations", "paths", "recent")
 LEGACY_TROUBLESHOOTING_TARGET = "../troubleshooting/index.md"
 INLINE_LINK = re.compile(r"\[[^\]]+\]\(\s*<?([^\s>)]+)")
 REFERENCE_LINK = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?([^\s>]+)")
@@ -15,6 +16,14 @@ MAIN_MENU_WEIGHT = re.compile(
     r"^menu:\s*\{\s*main:\s*\{\s*weight:\s*(\d+)\s*\}\s*\}\s*$",
     re.MULTILINE,
 )
+
+
+def top_level_yaml_keys(path):
+    return [
+        match.group(1)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if (match := re.match(r"^([a-z][a-z0-9_]*):\s*$", line))
+    ]
 
 
 def body_lines(path):
@@ -111,6 +120,19 @@ class ContentIntegrityTests(unittest.TestCase):
             paragraph for paragraph, count in Counter(paragraphs).items() if count > 1
         )
         self.assertEqual(duplicates, [], "duplicate Chinese About prose remains")
+
+    def test_homepage_data_files_expose_the_shared_section_contract(self):
+        for language in LANGUAGES:
+            with self.subTest(language=language):
+                path = ROOT / "data" / "homepage" / f"{language}.yaml"
+                self.assertTrue(path.is_file(), f"missing {path.relative_to(ROOT)}")
+                self.assertEqual(top_level_yaml_keys(path), list(HOMEPAGE_DATA_KEYS))
+
+    def test_homepage_markdown_has_no_docsy_blocks(self):
+        for language in LANGUAGES:
+            with self.subTest(language=language):
+                homepage = (CONTENT / language / "_index.md").read_text(encoding="utf-8")
+                self.assertNotRegex(homepage, r"\{\{[<%]\s*blocks/")
 
     def test_hugo_has_cjk_support_and_the_production_base_url(self):
         config = (ROOT / "hugo.yaml").read_text(encoding="utf-8")

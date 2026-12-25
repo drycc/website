@@ -1,0 +1,19 @@
+<section id="home-workflow" class="home-section home-workflow" data-home-section="workflow" aria-labelledby="home-workflow-title">
+  <div class="home-shell">
+    <header class="home-section__header">
+      <h2 id="home-workflow-title">{{ .data.title }}</h2>
+      <p>{{ .data.description }}</p>
+    </header>
+    <p class="home-workflow__summary">{{ .data.summary }}</p>
+    <ol class="home-workflow__stages" data-home-workflow>
+      {{ range .data.stages }}
+      {{ $href := .url }}
+      {{ if not (urls.Parse .url).Scheme }}{{ $href = relLangURL .url }}{{ end }}
+      <li data-workflow-stage="{{ .name }}">
+        <h3><a href="{{ $href }}" data-home-workflow-link>{{ .name }}</a></h3>
+        <p>{{ .description }}</p>
+      </li>
+      {{ end }}
+    </ol>
+  </div>
+</section>

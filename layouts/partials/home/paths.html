@@ -1,0 +1,18 @@
+<section id="home-paths" class="home-section home-paths" data-home-section="paths" aria-labelledby="home-paths-title">
+  <div class="home-shell">
+    <header class="home-section__header">
+      <h2 id="home-paths-title">{{ .data.title }}</h2>
+      <p>{{ .data.description }}</p>
+    </header>
+    <ol class="home-paths__list">
+      {{ range .data.items }}
+      {{ $href := .url }}
+      {{ if not (urls.Parse .url).Scheme }}{{ $href = relLangURL .url }}{{ end }}
+      <li class="home-card home-path">
+        <h3><a href="{{ $href }}" data-home-path-link>{{ .label }}</a></h3>
+        <p>{{ .description }}</p>
+      </li>
+      {{ end }}
+    </ol>
+  </div>
+</section>

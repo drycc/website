@@ -1,7 +1,12 @@
 {{ define "main" -}}
+{{ $homepage := index .Site.Data.homepage .Site.Language.Lang -}}
+{{ if not $homepage }}{{ errorf "Missing homepage data for language %s" .Site.Language.Lang }}{{ end -}}
 <main id="main-content" class="site-main site-main--home">
-  <div class="home-legacy">
-    {{ .Content }}
-  </div>
+  {{ partial "home/hero" (dict "page" . "data" $homepage.hero) }}
+  {{ partial "home/capabilities" (dict "page" . "data" $homepage.capabilities) }}
+  {{ partial "home/workflow" (dict "page" . "data" $homepage.workflow) }}
+  {{ partial "home/operations" (dict "page" . "data" $homepage.operations) }}
+  {{ partial "home/paths" (dict "page" . "data" $homepage.paths) }}
+  {{ partial "home/recent" (dict "page" . "data" $homepage.recent) }}
 </main>
 {{- end }}

@@ -1,0 +1,23 @@
+<section id="home-capabilities" class="home-section home-capabilities" data-home-section="capabilities" aria-labelledby="home-capabilities-title">
+  <div class="home-shell">
+    <header class="home-section__header">
+      <h2 id="home-capabilities-title">{{ .data.title }}</h2>
+      <p>{{ .data.description }}</p>
+    </header>
+    <div class="home-capability-grid">
+      {{ range .data.groups }}
+      <article class="home-card home-capability" data-capability-group="{{ .name }}">
+        <h3>{{ .name }}</h3>
+        <p>{{ .description }}</p>
+        <ul class="home-link-list">
+          {{ range .items }}
+          {{ $href := .url }}
+          {{ if not (urls.Parse .url).Scheme }}{{ $href = relLangURL .url }}{{ end }}
+          <li><a href="{{ $href }}" data-home-capability-link>{{ .label }}</a></li>
+          {{ end }}
+        </ul>
+      </article>
+      {{ end }}
+    </div>
+  </div>
+</section>
