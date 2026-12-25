@@ -809,6 +809,90 @@ class GeneratedSiteTests(unittest.TestCase):
         self.assertRegex(css, r"\[data-theme=(?:\"dark\"|'dark'|dark)\]")
 
 
+class LocalShortcodeTests(unittest.TestCase):
+    def test_alerts_render_local_markup_for_all_tracked_argument_forms(self):
+        cases = (
+            (
+                "docs/quickstart/deploy-an-app/index.html",
+                ("info", "danger"),
+                ("Note", "Note"),
+                "/docs/users/ssh-keys/",
+            ),
+            (
+                "zh-cn/docs/quickstart/deploy-an-app/index.html",
+                ("info", "danger"),
+                ("Note", "Note"),
+                "/zh-cn/docs/users/ssh-keys/",
+            ),
+            (
+                "docs/managing-workflow/postgres-major-upgrade/index.html",
+                ("warning",),
+                ("Downtime required",),
+                None,
+            ),
+            (
+                "zh-cn/docs/managing-workflow/postgres-major-upgrade/index.html",
+                ("warning",),
+                ("需要停机",),
+                None,
+            ),
+            (
+                "docs/troubleshooting/kubectl/index.html",
+                ("primary",),
+                ("Note",),
+                None,
+            ),
+            (
+                "zh-cn/docs/troubleshooting/kubectl/index.html",
+                ("primary",),
+                ("Note",),
+                None,
+            ),
+        )
+        for relative_path, colors, titles, required_link in cases:
+            with self.subTest(path=relative_path):
+                source, document = read_generated_page(relative_path)
+                alerts = document.with_attribute("data-site-alert")
+                self.assertEqual(
+                    [element.get("data-site-alert") for element in alerts],
+                    list(colors),
+                )
+                self.assertEqual(
+                    [element.get("class") for element in alerts],
+                    [f"site-alert site-alert--{color}" for color in colors],
+                )
+                self.assertTrue(all(element.get("role") == "note" for element in alerts))
+                title_elements = document.with_attribute("data-site-alert-title")
+                self.assertEqual(
+                    [element.get("data-site-alert-title") for element in title_elements],
+                    list(titles),
+                )
+                if required_link is not None:
+                    self.assertIn(required_link, [link.get("href") for link in document.links])
+                self.assertNotIn("{{%", source)
+                self.assertNotIn("class=alert", source)
+                self.assertNotIn("class=\"alert ", source)
+
+    def test_pageinfo_renders_local_markup_in_both_languages(self):
+        cases = (
+            ("docs/index.html", "An Open, Unified, Lightweight"),
+            ("zh-cn/docs/index.html", "一个开放、统一、轻量级"),
+        )
+        for relative_path, expected_text in cases:
+            with self.subTest(path=relative_path):
+                source, document = read_generated_page(relative_path)
+                pageinfo = document.with_attribute("data-site-pageinfo")
+                self.assertEqual(len(pageinfo), 1)
+                self.assertEqual(pageinfo[0].get("data-site-pageinfo"), "primary")
+                self.assertEqual(
+                    pageinfo[0].get("class"), "site-pageinfo site-pageinfo--primary"
+                )
+                self.assertEqual(pageinfo[0].get("role"), "note")
+                self.assertIn(expected_text, visible_text(generated_main(relative_path)))
+                self.assertNotIn("pageinfo pageinfo-primary", source)
+                self.assertNotIn("{{%", source)
+
+
 class DocumentationSiteTests(unittest.TestCase):
     def test_docs_navigation_is_recursive_and_opens_only_the_active_branch(self):
         cases = (

@@ -1,0 +1,14 @@
+public/
+resources/
+node_modules/
+test-results/
+playwright-report/
+.superpowers/
+.worktrees/
+.hugo_build.lock
+# Prettier does not parse Hugo templates.
+layouts/
+# Preserve tracked documentation and historical design prose.
+content/
+docs/
+CONTRIBUTING.md

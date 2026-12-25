@@ -1,0 +1,13 @@
+{{ $_hugo_config := `{ "version": 1 }` }}
+{{- $color := .Get "color" | default "primary" -}}
+{{- $title := .Get "title" -}}
+{{- $inner := .Inner -}}
+{{- if not (in (slice "primary" "info" "success" "warning" "danger") $color) -}}
+  {{- errorf "unsupported alert color %q in %s" $color .Page.File.Path -}}
+{{- end -}}
+<aside class="site-alert site-alert--{{ $color }}" role="note" data-site-alert="{{ $color }}">
+  {{ with $title }}<p class="site-alert__title" data-site-alert-title="{{ . }}">{{ . }}</p>{{ end }}
+  <div class="site-alert__content">
+    {{ $inner | markdownify }}
+  </div>
+</aside>

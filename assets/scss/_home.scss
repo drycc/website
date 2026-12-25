@@ -205,7 +205,7 @@
 .home-terminal__commands li::before {
   margin-right: var(--space-3);
   color: #8bdef8;
-  content: "$";
+  content: '$';
 }
 
 .home-terminal__commands code {
@@ -483,7 +483,7 @@
     top: var(--space-4);
     right: var(--space-4);
     color: var(--color-muted);
-    content: "→";
+    content: '→';
     font-family: var(--font-mono);
   }
 

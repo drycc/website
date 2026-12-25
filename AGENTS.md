@@ -1,31 +1,36 @@
 # Drycc Website — Agent Instructions
 
-> Component of the Drycc Workflow platform. `../workflow/AGENTS.md` defines
-> the platform-wide rules — Language, commit format, design and test
-> discipline, the Controller API contract, CI-injected build variables
-> (DEV_REGISTRY/CODENAME), and the integration architecture — and they
-> apply in full here. This file adds only the rules specific to this
-> repository; update it in the same commit that changes them.
+> Component of the Drycc Workflow platform. `../workflow/AGENTS.md` defines the
+> platform-wide rules — Language, commit format, design and test discipline, the
+> Controller API contract, CI-injected build variables (DEV_REGISTRY/CODENAME),
+> and the integration architecture — and they apply in full here. This file adds
+> only the rules specific to this repository; update it in the same commit that
+> changes them.
 
 ## Project Overview
 
-Documentation website for the Drycc PaaS platform. Built with [Hugo](https://gohugo.io/) (extended, v0.151.0) using the [Docsy](https://www.docsy.dev/) theme (pulled as a Hugo module). Content is bilingual: English (`content/en/`) and Chinese (`content/zh-cn/`).
+Documentation website for the Drycc PaaS platform. Built with
+[Hugo](https://gohugo.io/) Extended v0.151.0, project-owned layouts, shortcodes,
+SCSS, and vanilla JavaScript, plus Pagefind Extended offline search. Content is
+bilingual: English (`content/en/`) and Chinese (`content/zh-cn/`).
 
 ## Directory Structure
 
 ```
 website/
-  hugo.yaml                # Main Hugo configuration (languages, params, module imports)
-  config.yaml              # Test-only config for Hugo version detection (do not edit)
-  package.json             # npm scripts for build/serve (hugo-extended via npm)
-  Dockerfile               # Container image for CI builds
-  docker-compose.yaml      # Local Docker-based development
-  Makefile                 # Podman-based build commands
-  go.mod / go.sum          # Go module dependencies (Hugo + Docsy)
-  docsy.work               # Hugo workspace file for local Docsy development
+  hugo.yaml                # Site configuration and Hugo Extended version floor
+  package.json             # Canonical build, serve, formatting, and test commands
+  package-lock.json        # Tracked npm dependency lockfile; install with npm ci
+  Dockerfile               # Production and browser-test image targets
+  docker-compose.yaml      # Local container-based development
+  Makefile                 # Podman-based test and production build commands
+  go.mod                   # Dependency-free Hugo module metadata
+  netlify.toml             # Netlify Node/Hugo versions and build commands
+  scripts/
+    verify-release.sh      # Tool, Git, CNAME, security, and asset checks
   assets/
-    scss/
-      _variables_project.scss  # Theme color overrides ($primary, $secondary)
+    scss/                  # Project-owned tokens, components, and page styles
+    js/                    # Site, documentation, and search behavior
     icons/
       logo.svg             # Site logo
   content/
@@ -53,18 +58,23 @@ website/
       about/
       community/
   i18n/
-    en/en.toml             # English UI strings
-    zh-cn/zh-cn.toml       # Chinese UI strings
+    en.toml                # English UI strings
+    zh-cn.toml             # Chinese UI strings
   layouts/
-    404.html               # Custom 404 page
-    _default/
-      _markup/
-        render-heading.html  # Custom heading renderer
+    404.html               # Branded 404 page
+    _markup/               # Heading, link, and code render hooks
+    shortcodes/
+      alert.html           # Project-owned alert shortcode
+      pageinfo.html        # Project-owned pageinfo shortcode
+    partials/              # Shared site, home, docs, blog, and taxonomy components
+  pagefind.yml             # Offline search output configuration
+  playwright.config.mjs    # Local browser-test server and Chromium configuration
   static/
     images/
       diagrams/            # Architecture diagrams (PNG, JPG, SVG)
   .woodpecker/
-    publish-docs.yml       # CI pipeline for publishing docs
+    verify.yml             # Non-tag build, static, search, and browser verification
+    publish-docs.yml       # Tag-only verified release and publishing pipeline
 ```
 
 ## Content Conventions
@@ -77,7 +87,9 @@ All content pages use YAML front matter:
 ---
 title: Managing App Processes
 linkTitle: Managing App Processes
-description: Learn how to manage application processes using Procfiles, scale process types, configure autoscaling, and troubleshoot running containers.
+description:
+  Learn how to manage application processes using Procfiles, scale process
+  types, configure autoscaling, and troubleshoot running containers.
 weight: 5
 ---
 ```
@@ -89,24 +101,33 @@ weight: 5
 ### Page Structure
 
 - Use Markdown headings (`##`, `###`) for sections.
-- Code examples in fenced code blocks (`` ``` ``).
-- Alert boxes use Docsy shortcodes: `{{% alert title="Note" color="info" %}}...{{% /alert %}}`.
-- Reference links at the bottom of the page using Markdown reference link syntax: `[text]: url`.
+- Code examples in fenced code blocks (` ``` `).
+- Alert boxes use project-owned shortcodes:
+  `{{% alert title="Note" color="info" %}}...{{% /alert %}}` and
+  `{{% pageinfo %}}...{{% /pageinfo %}}`.
+- Reference links at the bottom of the page using Markdown reference link
+  syntax: `[text]: url`.
 
 ### Bilingual Content
 
-English (`content/en/`) and Chinese (`content/zh-cn/`) directories **must mirror each other**. The docs subdirectory structure is identical across both languages:
+English (`content/en/`) and Chinese (`content/zh-cn/`) directories **must mirror
+each other**. The docs subdirectory structure is identical across both
+languages:
 
-- `content/en/docs/applications/deploying-apps.md` ↔ `content/zh-cn/docs/applications/deploying-apps.md`
-- `content/en/docs/reference-guide/controller-api-v2-3.md` ↔ `content/zh-cn/docs/reference-guide/controller-api-v2-3.md`
+- `content/en/docs/applications/deploying-apps.md` ↔
+  `content/zh-cn/docs/applications/deploying-apps.md`
+- `content/en/docs/reference-guide/controller-api-v2-3.md` ↔
+  `content/zh-cn/docs/reference-guide/controller-api-v2-3.md`
 
-**When updating one language, update the other.** Keep the same front matter fields (`weight`, `linkTitle` translated), same section structure, and same code examples (CLI commands and output are not translated — only prose).
+**When updating one language, update the other.** Keep the same front matter
+fields (`weight`, `linkTitle` translated), same section structure, and same code
+examples (CLI commands and output are not translated — only prose).
 
 ## Naming Convention: snake_case for API Fields
 
 API field naming follows the platform Controller API Contract (see
-`../workflow/AGENTS.md`); the notes below record only how that contract
-lands in the documentation pages.
+`../workflow/AGENTS.md`); the notes below record only how that contract lands in
+the documentation pages.
 
 Snake_case field names used in the docs:
 
@@ -114,9 +135,13 @@ Snake_case field names used in the docs:
 - `http_get`, `exec`, `tcp_socket` (probe check types)
 - `post_start`, `pre_stop` (lifecycle hooks)
 - `backend_refs` (route backend references)
-- `common_name`, `last_login`, `is_superuser`, `date_joined` (API response fields)
+- `common_name`, `last_login`, `is_superuser`, `date_joined` (API response
+  fields)
 
-**K8s concept descriptions** in prose can reference native Kubernetes `camelCase` names (e.g., `imagePullPolicy`, `terminationGracePeriodSeconds`) when explaining how Drycc maps to underlying K8s resources. However, **CLI command examples and CLI output examples use snake_case**.
+**K8s concept descriptions** in prose can reference native Kubernetes
+`camelCase` names (e.g., `imagePullPolicy`, `terminationGracePeriodSeconds`)
+when explaining how Drycc maps to underlying K8s resources. However, **CLI
+command examples and CLI output examples use snake_case**.
 
 Example — correct (snake_case in CLI context):
 
@@ -128,7 +153,8 @@ $ drycc healthchecks set liveness_probe http_get 80 --ptype web
 $ drycc healthchecks set readiness_probe exec -- /bin/echo -n hello --ptype web
 ```
 
-Example — TOML files for `drycc gateways apply` / `drycc routes apply` are Drycc API payloads (not K8s manifests), so they use snake_case too:
+Example — TOML files for `drycc gateways apply` / `drycc routes apply` are Drycc
+API payloads (not K8s manifests), so they use snake_case too:
 
 ```toml
 name = "sleep"
@@ -145,7 +171,9 @@ name = "python-getting-started-sleep"
 port = 8001
 ```
 
-Enum values such as `HTTPRoute` and `PathPrefix` are values, not keys, so they stay as-is. Note the bare `[[rules]]` header is required — it declares `rules` as a list.
+Enum values such as `HTTPRoute` and `PathPrefix` are values, not keys, so they
+stay as-is. Note the bare `[[rules]]` header is required — it declares `rules`
+as a list.
 
 ### CLI Output Examples
 
@@ -160,69 +188,85 @@ show only writable fields plus genuinely read-only ones (e.g. `addresses`,
 
 ### Local Development
 
-Install [Hugo extended](https://gohugo.io/installation/) (v0.151.0+) and run:
+Install [Hugo Extended](https://gohugo.io/installation/) v0.151.0 separately
+from npm, then use the locked Node dependencies:
 
 ```bash
-hugo serve
+npm ci
+npm run serve             # local preview at http://localhost:1313
+npm run build:production  # canonical Hugo + Pagefind release build
+npm test                  # formatting, static/unit, and browser checks
 ```
 
-View at [http://localhost:1313](http://localhost:1313).
+Hugo is deliberately not an npm dependency. `HUGO_BIN` can point to an exact
+local executable; container builds set it to `/usr/local/bin/hugo` so
+`node_modules/.bin` cannot shadow the pinned version.
 
-### Via npm (with Hugo extended package)
+### Via Docker Compose
 
 ```bash
-npm install
-npm run serve       # serves with live reload
-npm run build       # builds to public/
+docker-compose up
 ```
 
-### Via Docker
+When using a Git worktree, also expose its common metadata read-only:
 
 ```bash
-docker-compose up   # uses docker-compose.yaml
+GIT_COMMON_DIR=$(git rev-parse --path-format=absolute --git-common-dir) docker-compose up
 ```
 
 ### Via Podman (Makefile)
 
 ```bash
-make build          # builds container image and runs Hugo inside
+make test-style  # pinned Prettier checks in the test image
+make test-unit   # generated-site and offline Python checks in the test image
+make test        # complete formatting, unit, search, and browser gate
+make build       # production build and verification without browser packages
 ```
+
+Both targets use Linux amd64. Images install locked dependencies under
+`/opt/drycc/website` at image build time and mount only the repository at
+`/src`; they never install packages at container startup.
 
 ### CI/CD
 
-Woodpecker CI pipeline (`.woodpecker/publish-docs.yml`) builds and publishes the site.
+`.woodpecker/verify.yml` runs non-tag verification. The tag-only
+`.woodpecker/publish-docs.yml` builds and verifies the site, downloads Workflow
+and CLI release metadata, fails if any required asset is missing, and only then
+publishes `public/` to the existing destination.
 
 ## Key Configuration
 
-| Setting | Location | Purpose |
-|---|---|---|
-| Languages | `hugo.yaml` → `languages` | English (default) and Chinese |
-| Default content dir | `hugo.yaml` → `contentDir` | `content/en` |
-| Docsy theme | `hugo.yaml` → `module.imports` | `github.com/google/docsy` |
-| Hugo version | `hugo.yaml` → `module.hugoVersion` | extended, min 0.110.0 |
-| Search | `hugo.yaml` → `params.offlineSearch` | Lunr.js offline search |
-| GitHub repo | `hugo.yaml` → `params.github_repo` | `https://github.com/drycc/website` |
-| Theme colors | `assets/scss/_variables_project.scss` | `$primary: rgb(8,27,75)`, `$secondary: #fff` |
+| Setting              | Location                                 | Purpose                                                               |
+| -------------------- | ---------------------------------------- | --------------------------------------------------------------------- |
+| Languages            | `hugo.yaml` → `languages`                | English (default) and Chinese                                         |
+| Default content dir  | `hugo.yaml` → `contentDir`               | `content/en`                                                          |
+| Hugo version         | `hugo.yaml` → `module.hugoVersion`       | Extended, minimum 0.151.0; containers and Netlify pin exactly 0.151.0 |
+| Search               | `pagefind.yml`, `package.json` → `index` | Pagefind Extended offline search                                      |
+| GitHub repo          | `hugo.yaml` → `params.github_repo`       | `https://github.com/drycc/website`                                    |
+| Design tokens        | `assets/scss/_tokens.scss`               | Project-owned light/dark color and typography tokens                  |
+| Release verification | `scripts/verify-release.sh`              | Tools, Git history, CNAME, security resources, and release assets     |
 
 ## Dependencies
 
-- Hugo Extended v0.151.0
-- Docsy theme (Hugo module: `github.com/google/docsy`)
+- Hugo Extended v0.151.0 (installed separately from npm)
 - Node.js 22 (see `.nvmrc`)
-- Go (for Hugo module resolution)
+- Locked npm dependencies (see `package-lock.json`)
+- Pagefind Extended 1.6.0 via the pinned `pagefind` npm package
+- Python 3 and Playwright Chromium for verification
+- Podman for Linux amd64 container builds
 
 ## Content Sections
 
-| Section | Path | Description |
-|---|---|---|
-| Applications | `docs/applications/` | Deploying, configuring, scaling, and managing apps |
-| Quickstart | `docs/quickstart/` | Getting started guides |
-| Installing Workflow | `docs/installing-workflow/` | Installation, DNS, registry, postgres, object storage |
-| Managing Workflow | `docs/managing-workflow/` | Production deployments, logging, monitoring, upgrades |
-| Understanding Workflow | `docs/understanding-workflow/` | Architecture, components, concepts |
-| Reference Guide | `docs/reference-guide/` | Controller REST API v2.0–v2.3 |
-| Users | `docs/users/` | CLI installation, registration, SSH keys |
-| Troubleshooting | `docs/troubleshooting/` | Workflow, kubectl, application debugging |
-| Contribution Guidelines | `docs/contribution-guidelines/` | Contributing, testing, PRs, design docs |
-| Roadmap | `docs/roadmap/` | Releases, planning process |
-| Blog | `blog/news/`, `blog/releases/` | News and release announcements |
+| Section                 | Path                            | Description                                           |
+| ----------------------- | ------------------------------- | ----------------------------------------------------- |
+| Applications            | `docs/applications/`            | Deploying, configuring, scaling, and managing apps    |
+| Quickstart              | `docs/quickstart/`              | Getting started guides                                |
+| Installing Workflow     | `docs/installing-workflow/`     | Installation, DNS, registry, postgres, object storage |
+| Managing Workflow       | `docs/managing-workflow/`       | Production deployments, logging, monitoring, upgrades |
+| Understanding Workflow  | `docs/understanding-workflow/`  | Architecture, components, concepts                    |
+| Reference Guide         | `docs/reference-guide/`         | Controller REST API v2.0–v2.3                         |
+| Users                   | `docs/users/`                   | CLI installation, registration, SSH keys              |
+| Troubleshooting         | `docs/troubleshooting/`         | Workflow, kubectl, application debugging              |
+| Contribution Guidelines | `docs/contribution-guidelines/` | Contributing, testing, PRs, design docs               |
+| Roadmap                 | `docs/roadmap/`                 | Releases, planning process                            |
+| Blog                    | `blog/news/`, `blog/releases/`  | News and release announcements                        |
