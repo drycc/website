@@ -1604,7 +1604,7 @@ class SearchIndexingTests(unittest.TestCase):
                 violations.append(f"{relative_path}: documentation chrome is not excluded")
             for element in document.elements:
                 classes = (element.get("class") or "").split()
-                if {"site-header", "site-footer"}.intersection(classes):
+                if {"site-header", "site-footer", "pagination"}.intersection(classes):
                     if element.get("data-pagefind-ignore") != "all":
                         violations.append(f"{relative_path}: repeated chrome is indexable")
         self.assertGreater(checked, 100)

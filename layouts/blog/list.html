@@ -24,7 +24,7 @@
     {{ range $paginator.Pages }}{{ partial "blog/post-card" . }}{{ end }}
   </section>
   {{ if or $paginator.HasPrev $paginator.HasNext }}
-  <nav class="pagination" aria-label="{{ T "section_pages" }}">
+  <nav class="pagination" aria-label="{{ T "section_pages" }}" data-pagefind-ignore="all">
     {{ if $paginator.HasPrev }}<a href="{{ $paginator.Prev.URL | relURL }}" rel="prev">{{ T "previous_page" }}</a>{{ end }}
     {{ if $paginator.HasNext }}<a href="{{ $paginator.Next.URL | relURL }}" rel="next">{{ T "next_page" }}</a>{{ end }}
   </nav>
