@@ -86,12 +86,14 @@ test('code Chroma tokens change with the reading theme', async ({ page }) => {
 
   await page.locator('[data-theme-toggle]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  const darkColor = await token.evaluate(
-    (element) => getComputedStyle(element).color,
-  );
-  const darkBackground = await token
-    .locator('xpath=ancestor::pre[1]')
-    .evaluate((element) => getComputedStyle(element).backgroundColor);
-  expect(darkColor).not.toBe(lightColor);
-  expect(darkBackground).not.toBe(lightBackground);
+  await expect
+    .poll(() => token.evaluate((element) => getComputedStyle(element).color))
+    .not.toBe(lightColor);
+  await expect
+    .poll(() =>
+      token
+        .locator('xpath=ancestor::pre[1]')
+        .evaluate((element) => getComputedStyle(element).backgroundColor),
+    )
+    .not.toBe(lightBackground);
 });

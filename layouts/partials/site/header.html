@@ -24,6 +24,9 @@
           </ul>
         </nav>
       </details>
+      {{ with .Site.GetPage "page" "search" }}
+      <a class="site-search" data-site-search href="{{ .RelPermalink }}" aria-label="{{ T "search_label" }}">{{ T "search_button" }}</a>
+      {{ end }}
       {{ $languagePages := .AllTranslations }}
       {{ if not $languagePages }}{{ $languagePages = .Site.Home.AllTranslations }}{{ end }}
       <details class="site-languages">

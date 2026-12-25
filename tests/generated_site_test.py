@@ -1631,6 +1631,25 @@ class SecondarySiteTests(unittest.TestCase):
                 text = visible_text(generated_main(relative_path))
                 self.assertIn("Page not found" if language == "en" else "页面未找到", text)
 
+    def test_secondary_404_social_titles_are_localized(self):
+        cases = (
+            ("en", "Page not found | Drycc"),
+            ("zh-cn", "页面未找到 | Drycc"),
+        )
+        for language, expected_title in cases:
+            with self.subTest(language=language):
+                relative_path = localized_path(language, "404.html")
+                _, document = read_generated_page(relative_path)
+                for attributes in (
+                    {"property": "og:title"},
+                    {"name": "twitter:title"},
+                ):
+                    metadata = elements_matching(document, "meta", **attributes)
+                    self.assertEqual(
+                        [element.get("content") for element in metadata],
+                        [expected_title],
+                    )
+
     def test_secondary_empty_taxonomies_have_explicit_localized_states(self):
         for language in ("en", "zh-cn"):
             for taxonomy in ("tags", "categories"):

@@ -69,6 +69,34 @@ for (const locale of [
 }
 
 for (const locale of [
+  {
+    id: 'en',
+    path: '/docs/quickstart/install-cli-tools/',
+    search: '/search/',
+    label: 'Search Drycc',
+  },
+  {
+    id: 'zh-cn',
+    path: '/zh-cn/docs/quickstart/install-cli-tools/',
+    search: '/zh-cn/search/',
+    label: '搜索 Drycc',
+  },
+]) {
+  test(`shared chrome reaches localized search from an ordinary ${locale.id} page`, async ({
+    page,
+  }) => {
+    await gotoWithTheme(page, locale.path, 'light');
+    const search = page.locator('.site-header [data-site-search]');
+    await expect(search).toBeVisible();
+    await expect(search).toHaveAccessibleName(locale.label);
+    await search.click();
+
+    await expect(page).toHaveURL(new RegExp(`${locale.search}$`));
+    await expect(page.locator('[data-search-page]')).toBeVisible();
+  });
+}
+
+for (const locale of [
   { id: 'en', path: '/docs/quickstart/install-cli-tools/' },
   {
     id: 'zh-cn',

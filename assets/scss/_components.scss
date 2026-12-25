@@ -130,6 +130,7 @@
   text-decoration: underline;
 }
 
+.site-search,
 .theme-toggle {
   display: inline-flex;
   min-height: 2.75rem;
@@ -142,6 +143,11 @@
   color: #ffffff;
 }
 
+.site-search {
+  text-decoration: none;
+}
+
+.site-search:hover,
 .theme-toggle:hover,
 .site-menu > summary:hover,
 .site-languages > summary:hover {
@@ -339,8 +345,7 @@ h6:hover .site-heading-anchor,
     justify-content: flex-start;
   }
 
-  .site-menu nav,
-  .site-language__list {
+  .site-menu nav {
     right: auto;
     left: 0;
   }
