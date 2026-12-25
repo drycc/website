@@ -1,7 +1,7 @@
 {{ $root := .Site.GetPage "section" "blog" -}}
 {{ $news := .Site.GetPage "section" "blog/news" -}}
 {{ $releases := .Site.GetPage "section" "blog/releases" -}}
-<nav class="blog-section-nav" aria-label="{{ T "blog_breadcrumbs" }}">
+<nav class="blog-section-nav" aria-label="{{ T "blog_breadcrumbs" }}" data-pagefind-ignore="all">
   <ul>
     {{ range slice $root $news $releases }}
     <li><a href="{{ .RelPermalink }}"{{ if eq .Path $.Path }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a></li>

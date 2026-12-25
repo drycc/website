@@ -8,7 +8,7 @@
   {{- $issueTitle := urlquery (printf "Documentation: %s" .Title) -}}
   {{- $issueBody := urlquery (printf "Page: %s\nSource: %s" .RelPermalink $sourcePath) -}}
   {{- $issueURL := printf "%s/issues/new?title=%s&body=%s" $repo $issueTitle $issueBody -}}
-<aside class="docs-meta" aria-label="{{ T "docs_contribution" }}">
+<aside class="docs-meta" aria-label="{{ T "docs_contribution" }}" data-pagefind-ignore="all">
   <ul>
     <li><a href="{{ $sourceURL }}" data-doc-source>{{ T "docs_view_source" }}</a></li>
     <li><a href="{{ $editURL }}" data-doc-edit>{{ T "docs_edit_page" }}</a></li>

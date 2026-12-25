@@ -1558,6 +1558,84 @@ class SecondarySiteTests(unittest.TestCase):
                     )
 
 
+class SearchIndexingTests(unittest.TestCase):
+    @staticmethod
+    def excluded_paths():
+        paths = set()
+        for language in ("en", "zh-cn"):
+            for path in (
+                "search/index.html",
+                "404.html",
+                "tags/index.html",
+                "categories/index.html",
+                "-print/docs/reference-guide/index.html",
+            ):
+                paths.add(localized_path(language, path).lstrip("/"))
+        return paths
+
+    def test_search_exclusions_ignore_the_entire_main_region(self):
+        for relative_path in sorted(self.excluded_paths()):
+            with self.subTest(path=relative_path):
+                read_generated_page(relative_path)
+                main = parse_html(generated_main(relative_path))
+                self.assertEqual(main.with_attribute("data-pagefind-body"), [])
+                regions = elements_matching(main, "main")
+                self.assertEqual(len(regions), 1)
+                self.assertEqual(regions[0].get("data-pagefind-ignore"), "all")
+
+    def test_search_indexable_pages_have_one_scoped_content_region(self):
+        excluded = self.excluded_paths()
+        violations = []
+        checked = 0
+        for path in sorted(PUBLIC.rglob("*.html")):
+            relative_path = path.relative_to(PUBLIC).as_posix()
+            if relative_path in excluded or "-print" in path.parts:
+                continue
+            _, document = read_generated_page(relative_path)
+            if not elements_matching(document, "main"):
+                continue
+            checked += 1
+            main = parse_html(generated_main(relative_path))
+            regions = main.with_attribute("data-pagefind-body")
+            if len(regions) != 1 or regions[0].tag not in {"main", "article"}:
+                violations.append(f"{relative_path}: {len(regions)} indexable regions")
+                continue
+            if "docs" in path.parts and "data-docs-article" not in regions[0].attributes:
+                violations.append(f"{relative_path}: documentation chrome is not excluded")
+            for element in document.elements:
+                classes = (element.get("class") or "").split()
+                if {"site-header", "site-footer"}.intersection(classes):
+                    if element.get("data-pagefind-ignore") != "all":
+                        violations.append(f"{relative_path}: repeated chrome is indexable")
+        self.assertGreater(checked, 100)
+        self.assertFalse(violations, "\n".join(violations[:30]))
+
+    def test_search_page_uses_local_pagefind_assets_and_exposes_states(self):
+        for language in ("en", "zh-cn"):
+            with self.subTest(language=language):
+                relative_path = localized_path(language, "search/index.html").lstrip("/")
+                _, document = read_generated_page(relative_path)
+                pages = document.with_attribute("data-search-page")
+                self.assertEqual(len(pages), 1)
+                bundle = pages[0].get("data-pagefind-bundle")
+                self.assertEqual(bundle, "/pagefind/")
+                self.assertFalse(urllib.parse.urlsplit(bundle).scheme)
+                self.assertFalse(urllib.parse.urlsplit(bundle).netloc)
+                scripts = [
+                    element
+                    for element in document.scripts
+                    if "/js/search" in (element.get("src") or "")
+                ]
+                self.assertEqual(len(scripts), 1)
+                script_url = urllib.parse.urlsplit(scripts[0].get("src"))
+                self.assertFalse(script_url.scheme)
+                self.assertFalse(script_url.netloc)
+                self.assertTrue((PUBLIC / script_url.path.lstrip("/")).is_file())
+                self.assertEqual(len(document.with_attribute("data-search-loading")), 1)
+                self.assertEqual(len(document.with_attribute("data-search-error")), 1)
+        self.assertTrue((PUBLIC / "pagefind" / "pagefind.js").is_file())
+
+
 class DocumentationPrintTests(unittest.TestCase):
     def expected_print_paths(self):
         expected = set()

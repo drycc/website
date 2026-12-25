@@ -184,6 +184,12 @@ other = "Search the Drycc site in the current language."
 [search_no_results]
 other = "No results found."
 
+[search_loading]
+other = "Searching…"
+
+[search_unavailable]
+other = "Search is unavailable. Browse the documentation instead."
+
 [search_no_js]
 other = "JavaScript is unavailable. Browse the documentation instead."
 

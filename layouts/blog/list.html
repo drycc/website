@@ -3,7 +3,7 @@
 {{ $pages := .RegularPages -}}
 {{ if $isRoot }}{{ $pages = .RegularPagesRecursive }}{{ end -}}
 {{ $paginator := .Paginate ($pages.ByDate.Reverse) -}}
-<main id="main-content" class="site-main secondary-main blog-main site-container">
+<main id="main-content" class="site-main secondary-main blog-main site-container" data-pagefind-body>
   {{ partial "blog/nav" . }}
   <header class="page-header blog-header">
     <h1>{{ .Title }}</h1>

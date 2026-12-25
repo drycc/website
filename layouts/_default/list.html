@@ -1,5 +1,5 @@
 {{ define "main" -}}
-<main id="main-content" class="site-main site-container">
+<main id="main-content" class="site-main site-container" data-pagefind-body>
   <header class="page-header">
     <h1>{{ .Title }}</h1>
     {{ with .Description }}<p class="page-description">{{ . }}</p>{{ end }}
@@ -22,7 +22,7 @@
   {{ end }}
   {{ with .Paginator }}
   {{ if or .HasPrev .HasNext }}
-  <nav class="pagination" aria-label="{{ T "section_pages" }}">
+  <nav class="pagination" aria-label="{{ T "section_pages" }}" data-pagefind-ignore="all">
     {{ if .HasPrev }}<a href="{{ .Prev.URL | relURL }}" rel="prev">{{ T "previous_page" }}</a>{{ end }}
     {{ if .HasNext }}<a href="{{ .Next.URL | relURL }}" rel="next">{{ T "next_page" }}</a>{{ end }}
   </nav>

@@ -6,3 +6,6 @@ node_modules/
 # Python test artifacts
 __pycache__/
 *.pyc
+# Browser test artifacts
+/test-results/
+/playwright-report/

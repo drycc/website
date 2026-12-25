@@ -1,0 +1,37 @@
+.search-loading,
+.search-error {
+  max-width: var(--measure);
+  margin-top: var(--space-6);
+}
+
+.search-result-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--space-4);
+  list-style: none;
+}
+
+.search-result {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+}
+
+.search-result h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.25rem;
+}
+
+.search-result p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.search-result mark {
+  padding-inline: 0.125rem;
+  border-radius: var(--radius-small);
+  background: var(--color-accent);
+  color: var(--color-brand);
+}

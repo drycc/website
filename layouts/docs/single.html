@@ -13,7 +13,7 @@
         {{ partial "docs/nav" (dict "current" . "location" $mobileLocation "parent" $docsRoot) }}
       </details>
       {{ partial "docs/toc" (dict "page" . "location" "mobile") }}
-      <article class="docs-article site-article" data-docs-article>
+      <article class="docs-article site-article" data-docs-article data-pagefind-body>
         {{ partial "docs/breadcrumbs" . }}
         <header class="page-header docs-page-header">
           <h1>{{ .Title }}</h1>

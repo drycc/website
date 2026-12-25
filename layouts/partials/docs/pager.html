@@ -20,7 +20,7 @@
   {{- end -}}
 {{- end -}}
 {{- if or $previous $next -}}
-<nav class="docs-pager" aria-label="{{ T "docs_pager" }}" data-docs-pager>
+<nav class="docs-pager" aria-label="{{ T "docs_pager" }}" data-docs-pager data-pagefind-ignore="all">
   {{- if $previous -}}
   <a class="docs-pager__previous" href="{{ $previous.RelPermalink }}" rel="prev" data-docs-pager-link="previous">
     <span class="docs-pager__label">{{ T "docs_previous" }}</span>

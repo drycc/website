@@ -8,3 +8,7 @@
 {{ $docsScript := resources.Get "js/docs.js" | minify | fingerprint }}
 <script src="{{ $docsScript.RelPermalink }}" defer></script>
 {{ end }}
+{{ if eq .Layout "search" }}
+{{ $searchScript := resources.Get "js/search.js" | minify | fingerprint }}
+<script src="{{ $searchScript.RelPermalink }}" defer></script>
+{{ end }}

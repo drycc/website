@@ -1,7 +1,7 @@
 {{ define "main" -}}
 {{ $docs := .Site.GetPage "section" "docs" -}}
 {{ $search := .Site.GetPage "page" "search" -}}
-<main id="main-content" class="site-main secondary-main error-main site-container" data-error-page>
+<main id="main-content" class="site-main secondary-main error-main site-container" data-error-page data-pagefind-ignore="all">
   <p class="error-main__code" aria-hidden="true">404</p>
   <h1>{{ T "not_found_title" }}</h1>
   <p>{{ T "not_found_description" }}</p>

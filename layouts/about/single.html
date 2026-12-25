@@ -1,6 +1,6 @@
 {{ define "main" -}}
 {{ $hero := .Params.hero -}}
-<main id="main-content" class="site-main secondary-main about-main">
+<main id="main-content" class="site-main secondary-main about-main" data-pagefind-body>
   <section class="secondary-hero" data-about-hero aria-labelledby="about-hero-title">
     <div class="secondary-hero__inner">
       {{ with $hero.eyebrow }}<p class="secondary-hero__eyebrow">{{ . }}</p>{{ end }}

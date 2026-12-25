@@ -184,6 +184,12 @@ other = "使用当前语言搜索 Drycc 网站。"
 [search_no_results]
 other = "未找到结果。"
 
+[search_loading]
+other = "正在搜索…"
+
+[search_unavailable]
+other = "搜索暂不可用，请改为浏览文档。"
+
 [search_no_js]
 other = "JavaScript 不可用，请改为浏览文档。"
 
