@@ -52,6 +52,8 @@ languages:
       locale: "en_US"
       time_format_default: "02.01.2006"
       time_format_blog: "02.01.2006"
+      copyright:
+        authors: "Drycc Authors | [Terms of Service](https://legal.doopai.com/#/cloud-services-terms) | [Cookies](https://legal.doopai.com/#/doopai-cookie-policy) | "
   zh-cn:
     languageName: "中文"
     contentDir: "content/zh-cn"
@@ -61,6 +63,8 @@ languages:
       locale: "zh_CN"
       time_format_default: "2006.01.02"
       time_format_blog: "2006.01.02"
+      copyright:
+        authors: "Drycc 作者 | [服务条款](https://legal.doopai.com/#/cloud-services-terms) | [Cookie 政策](https://legal.doopai.com/#/doopai-cookie-policy) | "
 
 markup:
   goldmark:
@@ -139,7 +143,6 @@ params:
   prism_syntax_highlighting: false
   
   copyright:
-    authors: "Drycc Authors | [Terms of Service](https://legal.doopai.com/#/cloud-services-terms) | [Cookies](https://legal.doopai.com/#/doopai-cookie-policy) | "
     from_year: 2015
   
   # User interface configuration

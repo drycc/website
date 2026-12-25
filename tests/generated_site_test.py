@@ -186,6 +186,41 @@ class GeneratedSiteTests(unittest.TestCase):
                 self.assertIsNotNone(stylesheet)
                 self.assertLess(source.find("drycc-theme"), stylesheet.start())
 
+    def test_footer_legal_links_are_localized_and_preserve_destinations(self):
+        terms_url = "https://legal.doopai.com/#/cloud-services-terms"
+        cookies_url = "https://legal.doopai.com/#/doopai-cookie-policy"
+        cases = (
+            (
+                "index.html",
+                "Drycc Authors | Terms of Service | Cookies | All rights reserved.",
+            ),
+            (
+                "zh-cn/index.html",
+                "Drycc 作者 | 服务条款 | Cookie 政策 | 保留所有权利。",
+            ),
+        )
+        for relative_path, expected_legal_text in cases:
+            with self.subTest(path=relative_path):
+                source, _ = read_generated_page(relative_path)
+                legal = re.search(
+                    r'<div class=(?:"site-footer__legal"|site-footer__legal)>(.*?)</div>',
+                    source,
+                    flags=re.DOTALL,
+                )
+                self.assertIsNotNone(legal, "generated page has no legal footer")
+                legal_text = " ".join(
+                    html.unescape(re.sub(r"<[^>]+>", " ", legal.group(1))).split()
+                )
+                self.assertTrue(
+                    legal_text.endswith(expected_legal_text),
+                    f"unexpected legal footer text: {legal_text}",
+                )
+                legal_links = parse_html(legal.group(1)).links
+                self.assertEqual(
+                    [link.get("href") for link in legal_links],
+                    [terms_url, cookies_url],
+                )
+
     def test_generated_pages_use_only_existing_local_runtime_assets(self):
         missing = []
         external = []
