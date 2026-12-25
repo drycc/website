@@ -9,7 +9,7 @@
     </a>
     <div class="site-header__actions">
       <details class="site-menu">
-        <summary aria-label="{{ T "main_navigation" }}">{{ T "navigation_menu" }}</summary>
+        <summary aria-label="{{ T "navigation_menu" }}: {{ T "main_navigation" }}">{{ T "navigation_menu" }}</summary>
         <nav aria-label="{{ T "main_navigation" }}">
           <ul class="site-menu__list">
             {{ range .Site.Menus.main }}
@@ -27,7 +27,7 @@
       {{ $languagePages := .AllTranslations }}
       {{ if not $languagePages }}{{ $languagePages = .Site.Home.AllTranslations }}{{ end }}
       <details class="site-languages">
-        <summary aria-label="{{ T "language_menu" }}">{{ .Language.LanguageName }}</summary>
+        <summary aria-label="{{ .Language.LanguageName }}: {{ T "language_menu" }}">{{ .Language.LanguageName }}</summary>
         <ul class="site-language__list">
           {{ range $languagePages }}
           <li>
@@ -44,7 +44,8 @@
         data-theme-toggle
         data-label-light="{{ T "theme_light" }}"
         data-label-dark="{{ T "theme_dark" }}"
-        aria-label="{{ T "theme_toggle" }}"
+        data-toggle-label="{{ T "theme_toggle" }}"
+        aria-label="{{ T "theme_dark" }}: {{ T "theme_toggle" }}"
         aria-pressed="false"
       >
         <span aria-hidden="true">◐</span>

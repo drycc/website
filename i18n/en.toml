@@ -46,6 +46,9 @@ other = "Next"
 [docs_navigation]
 other = "Documentation navigation"
 
+[docs_toggle_section]
+other = "Toggle section"
+
 [docs_breadcrumbs]
 other = "Breadcrumbs"
 

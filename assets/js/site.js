@@ -19,6 +19,10 @@
     button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
     label.textContent =
       theme === 'dark' ? button.dataset.labelLight : button.dataset.labelDark;
+    button.setAttribute(
+      'aria-label',
+      label.textContent + ': ' + button.dataset.toggleLabel,
+    );
   }
 
   function applyTheme(theme) {

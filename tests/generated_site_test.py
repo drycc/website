@@ -305,10 +305,10 @@ class GeneratedSiteTests(unittest.TestCase):
 
     def test_shared_shell_uses_semantic_landmarks_and_native_disclosures(self):
         cases = (
-            ("index.html", "Toggle color theme"),
-            ("zh-cn/index.html", "切换颜色主题"),
-            ("docs/index.html", "Toggle color theme"),
-            ("zh-cn/docs/index.html", "切换颜色主题"),
+            ("index.html", "Dark: Toggle color theme"),
+            ("zh-cn/index.html", "深色: 切换颜色主题"),
+            ("docs/index.html", "Dark: Toggle color theme"),
+            ("zh-cn/docs/index.html", "深色: 切换颜色主题"),
         )
         for relative_path, theme_label in cases:
             with self.subTest(path=relative_path):
@@ -934,6 +934,20 @@ class DocumentationSiteTests(unittest.TestCase):
                     if element.tag == "details"
                 ]
                 self.assertEqual(len(mobile_navs), 1)
+
+    def test_docs_disclosure_controls_do_not_nest_links(self):
+        for relative_path in (
+            "docs/quickstart/install-cli-tools/index.html",
+            "zh-cn/docs/quickstart/install-cli-tools/index.html",
+        ):
+            with self.subTest(path=relative_path):
+                source, document = read_generated_page(relative_path)
+                branches = document.with_attribute("data-docs-nav-branch")
+                self.assertTrue(branches)
+                for summary in re.findall(
+                    r"<summary\b[^>]*>(.*?)</summary>", source, flags=re.DOTALL
+                ):
+                    self.assertNotRegex(summary, r"<a\b")
 
     def test_docs_navigation_orders_ties_by_language_neutral_content_path(self):
         expected = {

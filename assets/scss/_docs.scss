@@ -55,12 +55,33 @@
   border-left: 1px solid var(--color-border);
 }
 
+.docs-nav__item {
+  position: relative;
+}
+
+.docs-nav__branch-heading {
+  padding-right: 2.75rem;
+}
+
 .docs-nav__branch > summary {
+  position: absolute;
+  top: 0;
+  right: 0;
   display: flex;
+  width: 2.75rem;
   min-height: 2.75rem;
   align-items: center;
+  justify-content: center;
   border-radius: var(--radius-small);
   list-style: none;
+}
+
+.docs-nav__branch > summary::before {
+  content: '▸';
+}
+
+.docs-nav__branch[open] > summary::before {
+  content: '▾';
 }
 
 .docs-nav__branch > summary::-webkit-details-marker,

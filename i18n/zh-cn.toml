@@ -46,6 +46,9 @@ other = "下一页"
 [docs_navigation]
 other = "文档导航"
 
+[docs_toggle_section]
+other = "展开或折叠章节"
+
 [docs_breadcrumbs]
 other = "面包屑导航"
 

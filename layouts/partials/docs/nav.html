@@ -21,22 +21,23 @@
         data-docs-depth="{{ $depth }}"
       >
         {{- if $hasChildren -}}
+        <div class="docs-nav__branch-heading">
+          <a
+            href="{{ $page.RelPermalink }}"
+            class="docs-nav__link{{ if $isCurrent }} is-active{{ end }}"
+            data-docs-nav-link
+            data-docs-nav-location="{{ $location }}"
+            data-docs-path="{{ strings.TrimPrefix "/" $page.Path }}"
+            {{ if $isCurrent }}aria-current="page"{{ end }}
+          >{{ $page.LinkTitle }}</a>
+        </div>
         <details
           class="docs-nav__branch"
           data-docs-nav-branch="{{ strings.TrimPrefix "/" $page.Path }}"
           data-docs-nav-location="{{ $location }}"
           {{ if $activeBranch }}open{{ end }}
         >
-          <summary>
-            <a
-              href="{{ $page.RelPermalink }}"
-              class="docs-nav__link{{ if $isCurrent }} is-active{{ end }}"
-              data-docs-nav-link
-              data-docs-nav-location="{{ $location }}"
-              data-docs-path="{{ strings.TrimPrefix "/" $page.Path }}"
-              {{ if $isCurrent }}aria-current="page"{{ end }}
-            >{{ $page.LinkTitle }}</a>
-          </summary>
+          <summary aria-label="{{ $page.LinkTitle }}: {{ T "docs_toggle_section" }}"></summary>
           {{ partial "docs/nav" (dict "current" $current "location" $location "parent" $page "depth" (add $depth 1)) }}
         </details>
         {{- else -}}
