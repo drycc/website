@@ -515,6 +515,7 @@ class GeneratedSiteTests(unittest.TestCase):
         prerequisite_paths = (
             "https://github.com/drycc/samples",
             "/docs/quickstart/deploy-an-app/",
+            "/docs/managing-workflow/configuring-dns/",
             "/docs/users/cli/",
             "/docs/users/ssh-keys/",
         )
@@ -558,10 +559,14 @@ class GeneratedSiteTests(unittest.TestCase):
                 if language == "en":
                     self.assertIn("running Drycc Workflow", text)
                     self.assertIn("installed CLI", text)
+                    self.assertIn("wildcard DNS", text)
+                    self.assertIn("platform gateway", text)
                     self.assertIn("does not install Workflow", text)
                 else:
                     self.assertIn("正在运行的 Drycc Workflow", text)
                     self.assertIn("已安装 CLI", text)
+                    self.assertIn("通配符 DNS", text)
+                    self.assertIn("平台网关", text)
                     self.assertIn("不会安装 Workflow", text)
                 for invented_output in (
                     "Creating application",
