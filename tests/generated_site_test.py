@@ -131,8 +131,11 @@ def title_text(source):
 
 
 def localized_path(language, path):
-    if language == "zh-cn" and path.startswith("/"):
-        return "/zh-cn" + path
+    parsed = urllib.parse.urlsplit(path)
+    if language == "zh-cn" and not parsed.scheme and not parsed.netloc:
+        if path.startswith("/"):
+            return "/zh-cn" + path
+        return "zh-cn/" + path
     return path
 
 
@@ -142,6 +145,45 @@ def generated_main(relative_path):
     if match is None:
         raise AssertionError(f"{relative_path} has no main element")
     return match.group(0)
+
+
+def generated_docs_article(relative_path):
+    source, _ = read_generated_page(relative_path)
+    match = re.search(
+        r'<article\b(?=[^>]*\bdata-docs-article(?:\s|>))[^>]*>.*?</article>',
+        source,
+        flags=re.DOTALL,
+    )
+    if match is None:
+        raise AssertionError(f"{relative_path} has no documentation article")
+    return match.group(0)
+
+
+def docs_nav_paths(document, parent, language="en"):
+    location = f"desktop-{language}"
+    return [
+        element.get("data-docs-path")
+        for element in document.with_attribute("data-docs-nav-item")
+        if element.get("data-docs-nav-location") == location
+        and element.get("data-docs-parent") == parent
+    ]
+
+
+def code_copy_containers(article_source):
+    return list(
+        re.finditer(
+            r'<div\b(?=[^>]*\bdata-code-copy-container(?:\s|>))[^>]*>'
+            r'(?P<toolbar>.*?)'
+            r'(?P<pre><pre\b[^>]*><code\b[^>]*>.*?</code></pre>)'
+            r'\s*</div>',
+            article_source,
+            flags=re.DOTALL,
+        )
+    )
+
+
+def raw_element_text(source):
+    return html.unescape(re.sub(r"<[^>]+>", "", source))
 
 
 def home_section(main_source, name):
@@ -763,6 +805,433 @@ class GeneratedSiteTests(unittest.TestCase):
         )
         self.assertIn(".chroma", css)
         self.assertRegex(css, r"\[data-theme=(?:\"dark\"|'dark'|dark)\]")
+
+
+class DocumentationSiteTests(unittest.TestCase):
+    def test_docs_navigation_is_recursive_and_opens_only_the_active_branch(self):
+        cases = (
+            ("docs/quickstart/deploy-an-app/index.html", "en"),
+            ("zh-cn/docs/quickstart/deploy-an-app/index.html", "zh-cn"),
+        )
+        for relative_path, language in cases:
+            with self.subTest(language=language):
+                _, document = read_generated_page(relative_path)
+                navs = [
+                    element
+                    for element in document.with_attribute("data-docs-nav")
+                    if element.get("data-docs-nav-location") == f"desktop-{language}"
+                ]
+                self.assertEqual(len(navs), 1)
+                self.assertEqual(navs[0].tag, "nav")
+                self.assertTrue(navs[0].get("aria-label"))
+                branches = {
+                    element.get("data-docs-nav-branch"): "open" in element.attributes
+                    for element in document.with_attribute("data-docs-nav-branch")
+                    if element.get("data-docs-nav-location") == f"desktop-{language}"
+                }
+                self.assertTrue(branches["docs/quickstart"])
+                self.assertFalse(branches["docs/applications"])
+                self.assertFalse(branches["docs/installing-workflow"])
+                current = [
+                    element
+                    for element in document.with_attribute("data-docs-nav-link")
+                    if element.get("data-docs-nav-location") == f"desktop-{language}"
+                    and element.get("aria-current") == "page"
+                ]
+                self.assertEqual(len(current), 1)
+                self.assertEqual(
+                    current[0].get("data-docs-path"), "docs/quickstart/deploy-an-app"
+                )
+                mobile_navs = [
+                    element
+                    for element in document.with_attribute("data-docs-mobile-nav")
+                    if element.tag == "details"
+                ]
+                self.assertEqual(len(mobile_navs), 1)
+
+    def test_docs_navigation_orders_ties_by_language_neutral_content_path(self):
+        expected = {
+            "docs": [
+                "docs/quickstart",
+                "docs/understanding-workflow",
+                "docs/installing-workflow",
+                "docs/users",
+                "docs/applications",
+                "docs/managing-workflow",
+                "docs/troubleshooting",
+                "docs/roadmap",
+                "docs/contribution-guidelines",
+                "docs/reference-guide",
+            ],
+            "docs/quickstart": [
+                "docs/quickstart/overview",
+                "docs/quickstart/install-workflow",
+                "docs/quickstart/install-cli-tools",
+                "docs/quickstart/deploy-an-app",
+            ],
+            "docs/installing-workflow": [
+                "docs/installing-workflow/system-requirements",
+                "docs/installing-workflow/gateway",
+                "docs/installing-workflow/workflow",
+                "docs/installing-workflow/configuring-object-storage",
+                "docs/installing-workflow/configuring-postgres",
+                "docs/installing-workflow/configuring-registry",
+            ],
+            "docs/applications": [
+                "docs/applications/deploying-apps",
+                "docs/applications/using-buildpacks",
+                "docs/applications/using-dockerfiles",
+                "docs/applications/using-container-images",
+                "docs/applications/managing-app-processes",
+                "docs/applications/managing-app-configuration",
+                "docs/applications/managing-app-metrics",
+                "docs/applications/managing-app-lifecycle",
+                "docs/applications/managing-app-volumes",
+                "docs/applications/managing-app-gateway",
+                "docs/applications/managing-app-resources",
+                "docs/applications/inter-app-communication",
+                "docs/applications/managing-resource-limits",
+                "docs/applications/domains-and-routing",
+                "docs/applications/ssl-certificates",
+                "docs/applications/using-dryccpath",
+                "docs/applications/managing-app-metadata",
+            ],
+            "docs/managing-workflow": [
+                "docs/managing-workflow/tuning-component-settings",
+                "docs/managing-workflow/configuring-dns",
+                "docs/managing-workflow/deploy-hooks",
+                "docs/managing-workflow/platform-logging",
+                "docs/managing-workflow/platform-monitoring",
+                "docs/managing-workflow/production-deployments",
+                "docs/managing-workflow/upgrading-workflow",
+                "docs/managing-workflow/postgres-major-upgrade",
+            ],
+        }
+        fixture_pages = {
+            "docs": "docs/index.html",
+            "docs/quickstart": "docs/quickstart/index.html",
+            "docs/installing-workflow": "docs/installing-workflow/index.html",
+            "docs/applications": "docs/applications/deploying-apps/index.html",
+            "docs/managing-workflow": "docs/managing-workflow/production-deployments/index.html",
+        }
+        for language in ("en", "zh-cn"):
+            for parent, expected_paths in expected.items():
+                with self.subTest(language=language, parent=parent):
+                    _, document = read_generated_page(
+                        localized_path(language, fixture_pages[parent]).lstrip("/")
+                    )
+                    self.assertEqual(
+                        docs_nav_paths(document, parent, language), expected_paths
+                    )
+
+    def test_docs_breadcrumbs_and_toc_are_localized_and_unique(self):
+        cases = (
+            (
+                "docs/quickstart/deploy-an-app/index.html",
+                "en",
+                "On this page",
+                "#login-to-workflow",
+                "Login to Workflow",
+                "Quick Start",
+            ),
+            (
+                "zh-cn/docs/quickstart/deploy-an-app/index.html",
+                "zh-cn",
+                "本页目录",
+                "#登录到-workflow",
+                "登录到 Workflow",
+                "快速开始",
+            ),
+        )
+        for relative_path, language, label, fragment, heading, section in cases:
+            with self.subTest(language=language):
+                source, document = read_generated_page(relative_path)
+                breadcrumbs = document.with_attribute("data-docs-breadcrumb")
+                self.assertEqual(
+                    [element.get("data-docs-path") for element in breadcrumbs],
+                    ["docs", "docs/quickstart", "docs/quickstart/deploy-an-app"],
+                )
+                self.assertEqual(breadcrumbs[-1].get("aria-current"), "page")
+                breadcrumb_nav = document.with_attribute("data-docs-breadcrumbs")
+                self.assertEqual(len(breadcrumb_nav), 1)
+                self.assertTrue(breadcrumb_nav[0].get("aria-label"))
+                self.assertIn(section, visible_text(source))
+                for location in ("mobile", "desktop"):
+                    toc = document.with_attribute("data-docs-toc", location)
+                    self.assertEqual(len(toc), 1)
+                    self.assertEqual(
+                        toc[0].tag, "details" if location == "mobile" else "aside"
+                    )
+                self.assertEqual(
+                    len(document.with_attribute("data-docs-toc-tree")), 2
+                )
+                self.assertIn(label, visible_text(source))
+                toc_trees = re.findall(
+                    r'<div\b(?=[^>]*\bdata-docs-toc-tree(?:\s|>))[^>]*>(.*?)</div>',
+                    source,
+                    flags=re.DOTALL,
+                )
+                self.assertEqual(len(toc_trees), 2)
+                for tree in toc_trees:
+                    tree_document = parse_html(tree)
+                    self.assertIn(
+                        fragment,
+                        [
+                            urllib.parse.unquote(link.get("href") or "")
+                            for link in tree_document.links
+                        ],
+                    )
+                    self.assertIn(heading, visible_text(tree))
+                main_ids = parse_html(generated_main(relative_path)).ids
+                self.assertEqual(len(main_ids), len(set(main_ids)))
+
+    def test_docs_section_cards_use_the_shared_navigation_order(self):
+        expected = {
+            "docs/quickstart/index.html": [
+                "docs/quickstart/overview",
+                "docs/quickstart/install-workflow",
+                "docs/quickstart/install-cli-tools",
+                "docs/quickstart/deploy-an-app",
+            ],
+            "docs/installing-workflow/index.html": [
+                "docs/installing-workflow/system-requirements",
+                "docs/installing-workflow/gateway",
+                "docs/installing-workflow/workflow",
+                "docs/installing-workflow/configuring-object-storage",
+                "docs/installing-workflow/configuring-postgres",
+                "docs/installing-workflow/configuring-registry",
+            ],
+        }
+        for language in ("en", "zh-cn"):
+            for relative_path, expected_paths in expected.items():
+                with self.subTest(language=language, path=relative_path):
+                    _, document = read_generated_page(
+                        localized_path(language, relative_path).lstrip("/")
+                    )
+                    cards = document.with_attribute("data-docs-card-path")
+                    self.assertEqual(
+                        [element.get("data-docs-card-path") for element in cards],
+                        expected_paths,
+                    )
+                    self.assertTrue(
+                        all(element.tag == "a" and element.get("href") for element in cards)
+                    )
+
+    def test_docs_pager_stays_in_section_and_uses_navigation_order(self):
+        cases = (
+            (
+                "docs/quickstart/deploy-an-app/index.html",
+                "/docs/quickstart/install-cli-tools/",
+                None,
+            ),
+            (
+                "docs/applications/deploying-apps/index.html",
+                None,
+                "/docs/applications/using-buildpacks/",
+            ),
+            (
+                "docs/applications/managing-app-configuration/index.html",
+                "/docs/applications/managing-app-processes/",
+                "/docs/applications/managing-app-metrics/",
+            ),
+            (
+                "docs/reference-guide/controller-api-v2-3/index.html",
+                "/docs/reference-guide/controller-api-v2-2/",
+                None,
+            ),
+        )
+        for language in ("en", "zh-cn"):
+            for relative_path, previous, next_ in cases:
+                with self.subTest(language=language, path=relative_path):
+                    _, document = read_generated_page(
+                        localized_path(language, relative_path).lstrip("/")
+                    )
+                    pager = document.with_attribute("data-docs-pager")
+                    self.assertEqual(len(pager), 1)
+                    self.assertTrue(pager[0].get("aria-label"))
+                    for direction, expected in (("previous", previous), ("next", next_)):
+                        links = document.with_attribute("data-docs-pager-link", direction)
+                        if expected is None:
+                            self.assertEqual(links, [])
+                        else:
+                            self.assertEqual(len(links), 1)
+                            self.assertEqual(
+                                links[0].get("href"), localized_path(language, expected)
+                            )
+                            self.assertEqual(
+                                links[0].get("rel"),
+                                "prev" if direction == "previous" else "next",
+                            )
+
+    def test_docs_meta_links_to_source_edit_issue_and_lastmod_without_feedback(self):
+        for language in ("en", "zh-cn"):
+            with self.subTest(language=language):
+                relative_path = localized_path(
+                    language, "docs/applications/managing-app-configuration/index.html"
+                ).lstrip("/")
+                source, document = read_generated_page(relative_path)
+                content_path = (
+                    f"content/{language}/docs/applications/managing-app-configuration.md"
+                )
+                expected = {
+                    "data-doc-source": f"https://github.com/drycc/website/blob/main/{content_path}",
+                    "data-doc-edit": f"https://github.com/drycc/website/edit/main/{content_path}",
+                }
+                for attribute, href in expected.items():
+                    links = document.with_attribute(attribute)
+                    self.assertEqual(len(links), 1)
+                    self.assertEqual(links[0].tag, "a")
+                    self.assertEqual(links[0].get("href"), href)
+                issue = document.with_attribute("data-doc-issue")
+                self.assertEqual(len(issue), 1)
+                issue_url = urllib.parse.urlsplit(issue[0].get("href"))
+                self.assertEqual(issue_url.scheme, "https")
+                self.assertEqual(issue_url.netloc, "github.com")
+                self.assertEqual(issue_url.path, "/drycc/website/issues/new")
+                issue_query = urllib.parse.parse_qs(issue_url.query)
+                self.assertIn(content_path, issue_query.get("body", [""])[0])
+                lastmod = document.with_attribute("data-doc-lastmod")
+                self.assertEqual(len(lastmod), 1)
+                self.assertEqual(lastmod[0].tag, "a")
+                self.assertRegex(
+                    lastmod[0].get("href"),
+                    r"^https://github\.com/drycc/website/commit/[0-9a-f]{40}$",
+                )
+                times = document.with_attribute("data-doc-lastmod-time")
+                self.assertEqual(len(times), 1)
+                self.assertEqual(times[0].tag, "time")
+                self.assertRegex(times[0].get("datetime"), r"^\d{4}-\d{2}-\d{2}$")
+                self.assertEqual(document.with_attribute("data-doc-feedback"), [])
+                self.assertNotRegex(
+                    source, r"(?i)google(?:tagmanager|analytics)|data-doc-feedback"
+                )
+
+    def test_docs_code_containers_cover_every_fenced_and_indented_block(self):
+        cases = (
+            (
+                "docs/applications/managing-app-configuration/index.html",
+                "Copy code",
+                "$ drycc help config\nManage environment variables that define app config",
+                "$ drycc config set FOO=1 BAR=baz && drycc config pull\n$ cat .env\nFOO=1",
+            ),
+            (
+                "zh-cn/docs/applications/managing-app-configuration/index.html",
+                "复制代码",
+                "$ drycc help config\n管理定义应用配置的环境变量",
+                "$ drycc config set FOO=1 BAR=baz && drycc config pull\n$ cat .env\nFOO=1",
+            ),
+        )
+        for relative_path, copy_label, indented_text, preserved_text in cases:
+            with self.subTest(path=relative_path):
+                article = generated_docs_article(relative_path)
+                containers = code_copy_containers(article)
+                all_pre = re.findall(r"<pre\b", article)
+                self.assertGreaterEqual(len(containers), 10)
+                self.assertEqual(len(containers), len(all_pre))
+                code_texts = []
+                for container in containers:
+                    fragment = container.group(0)
+                    document = parse_html(fragment)
+                    buttons = document.with_attribute("data-code-copy")
+                    self.assertEqual(len(buttons), 1)
+                    self.assertEqual(buttons[0].tag, "button")
+                    self.assertEqual(buttons[0].get("type"), "button")
+                    self.assertEqual(buttons[0].get("aria-label"), copy_label)
+                    self.assertIn("hidden", buttons[0].attributes)
+                    statuses = document.with_attribute("data-code-copy-status")
+                    self.assertEqual(len(statuses), 1)
+                    self.assertEqual(statuses[0].get("role"), "status")
+                    self.assertEqual(statuses[0].get("aria-live"), "polite")
+                    code_texts.append(raw_element_text(container.group("pre")))
+                self.assertTrue(
+                    any(text.startswith(indented_text) for text in code_texts),
+                    "the four-space-indented CLI block was not preserved",
+                )
+                self.assertTrue(
+                    any(preserved_text in text for text in code_texts),
+                    "copy-container generation changed code text or prompt characters",
+                )
+                remainder = article
+                for container in reversed(containers):
+                    remainder = (
+                        remainder[: container.start()] + remainder[container.end() :]
+                    )
+                self.assertNotIn("<pre", remainder)
+
+    def test_docs_long_api_reference_has_copy_controls_on_every_code_block(self):
+        article = generated_docs_article(
+            "docs/reference-guide/controller-api-v2-3/index.html"
+        )
+        containers = code_copy_containers(article)
+        self.assertGreaterEqual(len(containers), 100)
+        self.assertEqual(len(containers), len(re.findall(r"<pre\b", article)))
+        code_texts = [raw_element_text(match.group("pre")) for match in containers]
+        self.assertTrue(
+            any(
+                text.startswith(
+                    "POST /v2/auth/register/ HTTP/1.1\nHost: drycc.example.com"
+                )
+                for text in code_texts
+            )
+        )
+        self.assertTrue(
+            any('"username": "test"' in text for text in code_texts)
+        )
+
+    def test_docs_copy_script_has_accessible_progressive_behavior_hooks(self):
+        _, document = read_generated_page(
+            "docs/applications/managing-app-configuration/index.html"
+        )
+        scripts = [
+            element.get("src")
+            for element in document.scripts
+            if "/js/docs" in (element.get("src") or "")
+        ]
+        self.assertEqual(len(scripts), 1)
+        script_path = PUBLIC / urllib.parse.urlsplit(scripts[0]).path.lstrip("/")
+        self.assertTrue(script_path.is_file())
+        script = script_path.read_text(encoding="utf-8")
+        for behavior_hook in (
+            "data-code-copy-container",
+            "pre > code",
+            "data-code-copy-status",
+            "data-copy-state",
+            "clipboard",
+            "writeText",
+            "execCommand",
+            "textContent",
+            "addEventListener",
+            "hidden",
+        ):
+            self.assertIn(behavior_hook, script)
+        homepage_source, _ = read_generated_page("index.html")
+        self.assertNotIn("/js/docs", homepage_source)
+
+    def test_docs_styles_keep_prose_readable_and_wide_content_scrollable(self):
+        _, document = read_generated_page("docs/index.html")
+        stylesheets = elements_matching(document, "link", rel="stylesheet")
+        self.assertTrue(stylesheets)
+        css = "\n".join(
+            (PUBLIC / element.get("href").lstrip("/")).read_text(encoding="utf-8")
+            for element in stylesheets
+        )
+        compact_css = css.replace(" ", "")
+        self.assertIn("--measure:75ch", compact_css)
+        for selector in (
+            ".docs-layout",
+            ".docs-nav",
+            ".docs-breadcrumbs",
+            ".docs-toc",
+            ".docs-section-cards",
+            ".docs-pager",
+            ".docs-meta",
+            ".docs-code",
+        ):
+            self.assertIn(selector, css)
+        self.assertRegex(css, r"\.docs-prose\{[^}]*max-width:var\(--measure\)")
+        self.assertRegex(css, r"\.docs-code\s+pre\{[^}]*overflow:auto")
+        self.assertRegex(css, r"\.docs-prose\s+table\{[^}]*overflow-x:auto")
+        self.assertIn("@media(min-width:64rem)", compact_css)
 
 
 if __name__ == "__main__":

@@ -42,3 +42,48 @@ other = "Previous"
 
 [next_page]
 other = "Next"
+
+[docs_navigation]
+other = "Documentation navigation"
+
+[docs_breadcrumbs]
+other = "Breadcrumbs"
+
+[docs_on_this_page]
+other = "On this page"
+
+[docs_in_this_section]
+other = "In this section"
+
+[docs_pager]
+other = "Documentation pages"
+
+[docs_previous]
+other = "Previous"
+
+[docs_next]
+other = "Next"
+
+[docs_contribution]
+other = "Contribute to this page"
+
+[docs_view_source]
+other = "View source"
+
+[docs_edit_page]
+other = "Edit this page"
+
+[docs_report_issue]
+other = "Report a documentation issue"
+
+[docs_last_modified]
+other = "Last modified"
+
+[docs_copy_code]
+other = "Copy code"
+
+[docs_copied]
+other = "Copied to clipboard"
+
+[docs_copy_failed]
+other = "Copy failed. Select the code and copy it manually."

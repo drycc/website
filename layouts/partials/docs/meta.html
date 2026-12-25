@@ -1,0 +1,30 @@
+{{- $page := . -}}
+{{- if .File -}}
+  {{- $repo := strings.TrimSuffix "/" .Site.Params.github_repo -}}
+  {{- $branch := .Site.Params.github_branch | default "main" -}}
+  {{- $sourcePath := printf "content/%s/%s" .Language.Lang .File.Path -}}
+  {{- $sourceURL := printf "%s/blob/%s/%s" $repo $branch $sourcePath -}}
+  {{- $editURL := printf "%s/edit/%s/%s" $repo $branch $sourcePath -}}
+  {{- $issueTitle := urlquery (printf "Documentation: %s" .Title) -}}
+  {{- $issueBody := urlquery (printf "Page: %s\nSource: %s" .RelPermalink $sourcePath) -}}
+  {{- $issueURL := printf "%s/issues/new?title=%s&body=%s" $repo $issueTitle $issueBody -}}
+<aside class="docs-meta" aria-label="{{ T "docs_contribution" }}">
+  <ul>
+    <li><a href="{{ $sourceURL }}" data-doc-source>{{ T "docs_view_source" }}</a></li>
+    <li><a href="{{ $editURL }}" data-doc-edit>{{ T "docs_edit_page" }}</a></li>
+    <li><a href="{{ $issueURL }}" data-doc-issue>{{ T "docs_report_issue" }}</a></li>
+    {{- $lastmod := .Lastmod -}}
+    {{- $commit := "" -}}
+    {{- with .GitInfo }}{{ $commit = .Hash }}{{ end -}}
+    {{- if not $lastmod.IsZero -}}
+    <li>
+      {{- if $commit }}<a href="{{ printf "%s/commit/%s" $repo $commit }}" data-doc-lastmod>{{ end -}}
+      <span>{{ T "docs_last_modified" }}
+        <time datetime="{{ $lastmod.Format "2006-01-02" }}" data-doc-lastmod-time>{{ $lastmod.Format "2006-01-02" }}</time>
+      </span>
+      {{- if $commit }}</a>{{ end -}}
+    </li>
+    {{- end -}}
+  </ul>
+</aside>
+{{- end -}}

@@ -42,3 +42,48 @@ other = "上一页"
 
 [next_page]
 other = "下一页"
+
+[docs_navigation]
+other = "文档导航"
+
+[docs_breadcrumbs]
+other = "面包屑导航"
+
+[docs_on_this_page]
+other = "本页目录"
+
+[docs_in_this_section]
+other = "本小节"
+
+[docs_pager]
+other = "文档页面"
+
+[docs_previous]
+other = "上一页"
+
+[docs_next]
+other = "下一页"
+
+[docs_contribution]
+other = "参与改进此页"
+
+[docs_view_source]
+other = "查看源代码"
+
+[docs_edit_page]
+other = "编辑此页"
+
+[docs_report_issue]
+other = "报告文档问题"
+
+[docs_last_modified]
+other = "最后修改"
+
+[docs_copy_code]
+other = "复制代码"
+
+[docs_copied]
+other = "已复制到剪贴板"
+
+[docs_copy_failed]
+other = "复制失败。请选择代码并手动复制。"

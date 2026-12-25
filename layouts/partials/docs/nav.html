@@ -1,0 +1,57 @@
+{{- $current := .current -}}
+{{- $location := .location -}}
+{{- $parent := .parent -}}
+{{- $depth := .depth | default 1 -}}
+{{- if eq $depth 1 -}}
+<nav class="docs-nav" aria-label="{{ T "docs_navigation" }}" data-docs-nav data-docs-nav-location="{{ $location }}">
+{{- end -}}
+  <ul class="docs-nav__list docs-nav__list--depth-{{ $depth }}">
+    {{- $pages := partial "docs/order" $parent.Pages -}}
+    {{- range $pages -}}
+      {{- $page := . -}}
+      {{- $isCurrent := eq $page.Path $current.Path -}}
+      {{- $hasChildren := and $page.IsSection (gt (len $page.Pages) 0) -}}
+      {{- $activeBranch := and $hasChildren (or $isCurrent ($current.IsDescendant $page)) -}}
+      <li
+        class="docs-nav__item{{ if $activeBranch }} is-active-branch{{ end }}"
+        data-docs-nav-item
+        data-docs-nav-location="{{ $location }}"
+        data-docs-path="{{ strings.TrimPrefix "/" $page.Path }}"
+        data-docs-parent="{{ strings.TrimPrefix "/" $parent.Path }}"
+        data-docs-depth="{{ $depth }}"
+      >
+        {{- if $hasChildren -}}
+        <details
+          class="docs-nav__branch"
+          data-docs-nav-branch="{{ strings.TrimPrefix "/" $page.Path }}"
+          data-docs-nav-location="{{ $location }}"
+          {{ if $activeBranch }}open{{ end }}
+        >
+          <summary>
+            <a
+              href="{{ $page.RelPermalink }}"
+              class="docs-nav__link{{ if $isCurrent }} is-active{{ end }}"
+              data-docs-nav-link
+              data-docs-nav-location="{{ $location }}"
+              data-docs-path="{{ strings.TrimPrefix "/" $page.Path }}"
+              {{ if $isCurrent }}aria-current="page"{{ end }}
+            >{{ $page.LinkTitle }}</a>
+          </summary>
+          {{ partial "docs/nav" (dict "current" $current "location" $location "parent" $page "depth" (add $depth 1)) }}
+        </details>
+        {{- else -}}
+        <a
+          href="{{ $page.RelPermalink }}"
+          class="docs-nav__link{{ if $isCurrent }} is-active{{ end }}"
+          data-docs-nav-link
+          data-docs-nav-location="{{ $location }}"
+          data-docs-path="{{ strings.TrimPrefix "/" $page.Path }}"
+          {{ if $isCurrent }}aria-current="page"{{ end }}
+        >{{ $page.LinkTitle }}</a>
+        {{- end -}}
+      </li>
+    {{- end -}}
+  </ul>
+{{- if eq $depth 1 -}}
+</nav>
+{{- end -}}

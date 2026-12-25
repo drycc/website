@@ -1,0 +1,18 @@
+{{- $page := .page -}}
+{{- $location := .location -}}
+{{- $tableOfContents := $page.TableOfContents -}}
+{{- if gt (len (findRE `<li\b` $tableOfContents)) 1 -}}
+  {{- $tree := replace $tableOfContents `<nav id="TableOfContents">` `<div class="docs-toc__tree" data-docs-toc-tree>` -}}
+  {{- $tree = replace $tree `</nav>` `</div>` -}}
+  {{- if eq $location "mobile" -}}
+  <details class="docs-toc docs-toc--mobile" data-docs-toc="mobile">
+    <summary>{{ T "docs_on_this_page" }}</summary>
+    {{ $tree | safeHTML }}
+  </details>
+  {{- else -}}
+  <aside class="docs-toc docs-toc--desktop" data-docs-toc="desktop" aria-label="{{ T "docs_on_this_page" }}">
+    <h2>{{ T "docs_on_this_page" }}</h2>
+    {{ $tree | safeHTML }}
+  </aside>
+  {{- end -}}
+{{- end -}}

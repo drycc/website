@@ -1,0 +1,44 @@
+{{ define "main" -}}
+{{- $docsRoot := .Site.GetPage "section" "docs" -}}
+{{- $desktopLocation := printf "desktop-%s" .Language.Lang -}}
+{{- $mobileLocation := printf "mobile-%s" .Language.Lang -}}
+<main id="main-content" class="site-main docs-main">
+  <div class="docs-layout">
+    <aside class="docs-sidebar">
+      {{ partial "docs/nav" (dict "current" . "location" $desktopLocation "parent" $docsRoot) }}
+    </aside>
+    <div class="docs-reading">
+      <details class="docs-mobile-nav" data-docs-mobile-nav>
+        <summary>{{ T "docs_navigation" }}</summary>
+        {{ partial "docs/nav" (dict "current" . "location" $mobileLocation "parent" $docsRoot) }}
+      </details>
+      {{ partial "docs/toc" (dict "page" . "location" "mobile") }}
+      <article class="docs-article site-article" data-docs-article>
+        {{ partial "docs/breadcrumbs" . }}
+        <header class="page-header docs-page-header">
+          <h1>{{ .Title }}</h1>
+          {{ with .Description }}<p class="page-description">{{ . }}</p>{{ end }}
+        </header>
+        {{ if .Content }}<div class="prose docs-prose">{{ partial "docs/content" . }}</div>{{ end }}
+        {{ $pages := partial "docs/order" .Pages }}
+        {{ if $pages }}
+        <section class="docs-section-cards" aria-label="{{ T "docs_in_this_section" }}">
+          <h2>{{ T "docs_in_this_section" }}</h2>
+          <ul>
+            {{ range $pages }}
+            <li>
+              <a href="{{ .RelPermalink }}" data-docs-card-path="{{ strings.TrimPrefix "/" .Path }}">{{ .LinkTitle }}</a>
+              {{ with .Description }}<p>{{ . }}</p>{{ end }}
+            </li>
+            {{ end }}
+          </ul>
+        </section>
+        {{ end }}
+        {{ partial "docs/meta" . }}
+        {{ partial "docs/pager" . }}
+      </article>
+    </div>
+    {{ partial "docs/toc" (dict "page" . "location" "desktop") }}
+  </div>
+</main>
+{{- end }}
