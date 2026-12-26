@@ -9,7 +9,7 @@ sectionid = "homepage"
 [extra.hero]
 eyebrow = "开源、Kubernetes 原生的 CaaS"
 subtitle = "在 Kubernetes 上构建、部署并扩展应用。"
-description = "Drycc Workflow 使用 CLI 和您的应用源代码、Dockerfile 或容器镜像，将十二因子应用作为容器部署并扩展到 Kubernetes。"
+description = "Drycc Workflow 是一个开源、Kubernetes 原生的容器即服务平台，面向十二因子应用。您可以使用 Cloud Native Buildpacks、Dockerfile 或现有容器镜像构建应用，再通过 git push drycc main 完成部署。发布、回滚、进程扩缩容、健康检查、Gateway API 路由、TLS、工作空间、指标与日志，都统一在同一个 CLI 和 REST API 中管理。"
 primary_button_text = "快速开始"
 primary_button_url = "/topics/zh-cn-quickstart-overview/"
 secondary_button_text = "文档"

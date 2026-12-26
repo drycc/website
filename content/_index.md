@@ -9,7 +9,7 @@ sectionid = "homepage"
 [extra.hero]
 eyebrow = "Open-source, Kubernetes-native CaaS"
 subtitle = "Build, deploy, and scale applications on Kubernetes."
-description = "Drycc Workflow deploys and scales Twelve-Factor applications as containers on Kubernetes, using the CLI and your application source, Dockerfile, or container image."
+description = "Drycc Workflow is an open source, Kubernetes-native Container as a Service for Twelve-Factor applications. Build from source with Cloud Native Buildpacks, a Dockerfile, or an existing container image, then deploy with git push drycc main. Releases, rollback, process scaling, health checks, Gateway API routing, TLS, workspaces, metrics, and logs stay under one CLI and REST API."
 primary_button_text = "Quickstart"
 primary_button_url = "/topics/quickstart-overview/"
 secondary_button_text = "Documentation"
