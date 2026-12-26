@@ -9,125 +9,150 @@
 
 ## Project Overview
 
-Documentation website for the Drycc PaaS platform. Built with
-[Hugo](https://gohugo.io/) Extended v0.151.0, project-owned layouts, shortcodes,
-SCSS, and vanilla JavaScript, plus Pagefind Extended offline search. Content is
-bilingual: English (`content/en/`) and Chinese (`content/zh-cn/`).
+Documentation and homepage website for the Drycc PaaS platform. Built with
+Zola v0.23.6 using project-owned templates adapted from the OpenStor website
+baseline, Sass, and vanilla JavaScript, plus Pagefind Extended v1.6.0 offline
+search. English is the default site language; Simplified Chinese pages use the
+`zh-cn-` topic slug prefix.
+
+The presentation baseline is `openstor/website` at
+`c8cac2bece4a194f8e2771e8d9ca24dc08487464`. Provenance and the upstream website
+license are recorded in `NOTICE` and `LICENSE-valkey-website`. Any change to a
+copied baseline template, Sass, or JavaScript file must be recorded in
+`build/baseline-diffs.json` with its baseline hash and reason.
 
 ## Directory Structure
 
 ```
 website/
-  hugo.yaml                # Site configuration and Hugo Extended version floor
-  package.json             # Canonical build, serve, formatting, and test commands
-  package-lock.json        # Tracked npm dependency lockfile; install with npm ci
-  Dockerfile               # Production and browser-test image targets
-  docker-compose.yaml      # Local container-based development
-  Makefile                 # Podman-based test and production build commands
-  go.mod                   # Dependency-free Hugo module metadata
-  netlify.toml             # Netlify Node/Hugo versions and build commands
-  scripts/
-    verify-release.sh      # Tool, Git, CNAME, security, and asset checks
-  assets/
-    scss/                  # Project-owned tokens, components, and page styles
-    js/                    # Site, documentation, and search behavior
-    icons/
-      logo.svg             # Site logo
+  config.toml              # Zola configuration, production base URL, site metadata
+  _data/
+    nav.yml                # Languages, documentation sections, topic pairs, landing pages
+  build/
+    check_links.py         # Internal path and fragment validation on public/
+    check_baseline.py      # Baseline manifest and documented-diff verification
+    check_site.py          # Disposition, navigation, assets, and generated output checks
+    baseline-manifest.json # Baseline commit and SHA-256 hashes of copied files
+    baseline-diffs.json    # Documented Drycc brand/content diffs from the baseline
+    source-disposition.json# Deterministic mapping of the 98+98 source documents
   content/
-    en/                    # English content (default language)
-      docs/               # Main documentation
-        applications/      # App deployment & management guides
-        contribution-guidelines/
-        installing-workflow/
-        managing-workflow/
-        quickstart/
-        reference-guide/  # Controller API reference (v2.0–v2.3)
-        roadmap/
-        security/
-        troubleshooting/
-        understanding-workflow/
-        users/
-      blog/
-        news/              # Blog posts (news)
-        releases/          # Release announcements (v1.2.0–v1.8.1)
-      about/
-      community/
-    zh-cn/                 # Chinese content — mirrors en/ structure
-      docs/
-      blog/
-      about/
-      community/
-  i18n/
-    en.toml                # English UI strings
-    zh-cn.toml             # Chinese UI strings
-  layouts/
-    404.html               # Branded 404 page
-    _markup/               # Heading, link, and code render hooks
-    shortcodes/
-      alert.html           # Project-owned alert shortcode
-      pageinfo.html        # Project-owned pageinfo shortcode
-    partials/              # Shared site, home, docs, blog, and taxonomy components
-  pagefind.yml             # Offline search output configuration
-  playwright.config.mjs    # Local browser-test server and Chromium configuration
+    _index.md              # Homepage content and structured data
+    search.md              # Search page shell
+    topics/
+      _index.md            # Documentation index (English)
+      zh-cn.md             # Documentation index (Chinese)
+      <slug>.md            # 82 English topics
+      zh-cn-<slug>.md      # 82 Chinese topics
+  templates/               # Zola templates and components copied from the baseline
+  sass/                    # Baseline Sass sources (compiled with Zola)
   static/
-    images/
-      diagrams/            # Architecture diagrams (PNG, JPG, SVG)
-  .woodpecker/
-    verify.yml             # Non-tag build, static, search, and browser verification
-    publish-docs.yml       # Tag-only verified release and publishing pipeline
+    assets/js/             # Baseline navigation, search, code-copy, and section scripts
+    fonts/                 # Self-hosted webfonts
+    img/                   # Drycc logo, favicon, social banner, and shared icons
+    docs-assets/diagrams/  # Referenced architecture diagrams only
+    docs/security/         # Security verification text at /docs/security/
+    zh-cn/docs/security/   # Security verification text at /zh-cn/docs/security/
+    CNAME                  # drycc.dev
+  scripts/
+    install-tools.sh       # Checksum-pinned Zola and Pagefind Extended bootstrap
+    build.sh               # Canonical Zola + Pagefind build and verification
+    verify-release.sh      # CNAME, pages, security resources, tools, release assets
+  tests/
+    chart_sources_test.py  # Chart source contract tests
+    release_gate_test.py   # Release fixture tests
+    site_contract_test.py  # Runs the build/ check scripts
+    browser/               # Playwright site and Pagefind query checks
+  pagefind.yml             # Pagefind indexing configuration
+  playwright.config.mjs    # Local server and Chromium browser-test configuration
+  .github/
+    workflows/
+      deploy.yml           # Build, verification, release assets, and GitHub Pages deployment
 ```
 
-## Content Conventions
+## Authoring Conventions
 
 ### Front Matter
 
-All content pages use YAML front matter:
+Every topic under `content/topics/` is a standalone Markdown file with TOML
+front matter:
 
-```yaml
----
-title: Managing App Processes
-linkTitle: Managing App Processes
-description:
-  Learn how to manage application processes using Procfiles, scale process
-  types, configure autoscaling, and troubleshoot running containers.
-weight: 5
----
+```toml
++++
+title = "Managing App Processes"
+description = "Learn how to manage application processes using Procfiles, scale process types, configure autoscaling, and troubleshoot running containers."
++++
 ```
 
-- `weight` controls page ordering within a section (lower = earlier).
-- `linkTitle` is the short title shown in navigation.
-- `description` appears in SEO meta and search results.
+- `title` is rendered as the page heading by the documentation template; do
+  not repeat it as a body-level H1 heading.
+- `description` is used for metadata and navigation/search presentation.
+- Release and news topics include a native TOML `date` value.
+- Topic ordering is defined in `_data/nav.yml`; pages do not carry weight or
+  menu fields.
 
-### Page Structure
+### Topic Structure and Navigation
 
-- Use Markdown headings (`##`, `###`) for sections.
-- Code examples in fenced code blocks (` ``` `).
-- Alert boxes use project-owned shortcodes:
-  `{{% alert title="Note" color="info" %}}...{{% /alert %}}` and
-  `{{% pageinfo %}}...{{% /pageinfo %}}`.
-- Reference links at the bottom of the page using Markdown reference link
-  syntax: `[text]: url`.
+- Add each new documentation topic to `_data/nav.yml` in the correct section
+  and order, with matching English and `zh-cn-` prefixed topic slugs.
+- Regular docs topics use the `<section>-<source-stem>` slug convention; About
+  and Community use `about`/`community`; release posts use
+  `release-v<digits>`; news posts use `news-<stem>`.
+- Every English topic must have a Chinese counterpart and the Chinese slug
+  must be `zh-cn-<english-slug>`.
+- Section entries require localized titles and summaries plus a valid landing
+  topic in each language.
+- Documentation bodies use Markdown headings (`##`, `###`) and fenced code
+  blocks.
+- Notes and warnings use a project-owned aside instead of shortcode syntax:
+
+```html
+<aside class="docs-index-note" role="note">
+
+**Note**
+
+Body text.
+
+</aside>
+```
+
+Use `role="alert"` for warning or danger notes. The baseline provides one
+neutral note style; do not add severity-specific CSS or promise color
+semantics.
+
+- Literal Tera delimiters (`{{` or `{%`) inside code examples must be wrapped
+  in `{% raw %}` / `{% endraw %}` blocks so Zola does not interpret them.
+
+### Links and Assets
+
+- Internal links are site paths such as `/topics/applications-deploying-apps/`; external links
+  use the canonical repository URL. Link targets and `#fragment` anchors must
+  resolve in generated HTML.
+- Preserve the exact security verification URLs
+  `/docs/security/1d6a97d0.txt` and `/zh-cn/docs/security/1d6a97d0.txt`.
+- Store referenced diagrams and example files under `static/docs-assets/`.
+  Delete unused images; prefer small SVG assets for new diagrams and never
+  embed the legacy Deis-era `Git_Push_Flow.png` on the homepage.
+- Update `AGENTS.md` and `README.md` when the structure, commands, navigation
+  model, build/test interface, or release contract changes.
 
 ### Bilingual Content
 
-English (`content/en/`) and Chinese (`content/zh-cn/`) directories **must mirror
-each other**. The docs subdirectory structure is identical across both
-languages:
+English (`content/topics/<slug>.md`) and Chinese
+(`content/topics/zh-cn-<slug>.md`) topics mirror each other and use the same
+navigation order. When updating one language, update the other: keep the same
+sections, commands, code examples, and links; translate prose and labels only.
+CLI commands and output are not translated.
 
-- `content/en/docs/applications/deploying-apps.md` ↔
-  `content/zh-cn/docs/applications/deploying-apps.md`
-- `content/en/docs/reference-guide/controller-api-v2-3.md` ↔
-  `content/zh-cn/docs/reference-guide/controller-api-v2-3.md`
-
-**When updating one language, update the other.** Keep the same front matter
-fields (`weight`, `linkTitle` translated), same section structure, and same code
-examples (CLI commands and output are not translated — only prose).
+Historical release and news posts whose Chinese files contain English prose
+remain as published; do not bulk translate them or treat them as translated
+documentation. New or substantively reworked pages must be complete in both
+languages.
 
 ## Naming Convention: snake_case for API Fields
 
 API field naming follows the platform Controller API Contract (see
-`../workflow/AGENTS.md`); the notes below record only how that contract lands in
-the documentation pages.
+`../workflow/AGENTS.md`); the notes below record only how that contract lands
+in the documentation pages.
 
 Snake_case field names used in the docs:
 
@@ -184,89 +209,70 @@ context (`--app` flag or client config), and `apply` ignores the field — and
 show only writable fields plus genuinely read-only ones (e.g. `addresses`,
 `routable`).
 
-## Build and Preview
+## Build and Test
 
 ### Local Development
 
-Install [Hugo Extended](https://gohugo.io/installation/) v0.151.0 separately
-from npm, then use the locked Node dependencies:
+Tool versions are pinned with checksums in `scripts/install-tools.sh`. Bootstrap
+them once into the git-ignored `tools/` directory, then build:
 
 ```bash
-npm ci
-npm run serve             # local preview at http://localhost:1313
-npm run build:production  # canonical Hugo + Pagefind release build
-npm test                  # formatting, static/unit, and browser checks
+./scripts/install-tools.sh
+bash scripts/build.sh      # Zola build, Pagefind Extended index, link/site checks
+npm ci                     # Playwright only; required for browser checks
+npm test                   # build, Python unit gates, and Playwright checks
+tools/zola serve           # local preview at http://127.0.0.1:1111/
 ```
 
-Hugo is deliberately not an npm dependency. `HUGO_BIN` can point to an exact
-local executable; container builds set it to `/usr/local/bin/hugo` so
-`node_modules/.bin` cannot shadow the pinned version.
+`scripts/build.sh` is the canonical build. It runs `zola build`, indexes with
+`pagefind_extended`, then runs `check_links.py`, `check_baseline.py`,
+`check_site.py`, and `verify-release.sh --skip-tools`.
 
-### Via Docker Compose
+### Continuous Integration and Deployment
 
-```bash
-docker-compose up
-```
-
-When using a Git worktree, also expose its common metadata read-only:
-
-```bash
-GIT_COMMON_DIR=$(git rev-parse --path-format=absolute --git-common-dir) docker-compose up
-```
-
-### Via Podman (Makefile)
-
-```bash
-make test-style  # pinned Prettier checks in the test image
-make test-unit   # generated-site and offline Python checks in the test image
-make test        # complete formatting, unit, search, and browser gate
-make build       # production build and verification without browser packages
-```
-
-Both targets use Linux amd64. Images install locked dependencies under
-`/opt/drycc/website` at image build time and mount only the repository at
-`/src`; they never install packages at container startup.
-
-### CI/CD
-
-`.woodpecker/verify.yml` runs non-tag verification. The tag-only
-`.woodpecker/publish-docs.yml` builds and verifies the site, downloads Workflow
-and CLI release metadata, fails if any required asset is missing, and only then
-publishes `public/` to the existing destination.
+`.github/workflows/deploy.yml` runs on pushes to `main`, pull requests, and
+manual dispatch. It bootstraps the pinned tools, runs `scripts/build.sh`, runs
+the Python contract and release-gate tests, installs Playwright Chromium, and
+runs the browser checks. On non-pull-request runs it downloads the latest
+Workflow and CLI release assets into `public/`, generates `workflow-cli.txt`,
+verifies `drycc.dev` CNAME, required pages, security resources, and release
+assets with `scripts/verify-release.sh --release-assets`, and deploys `public/`
+to GitHub Pages.
 
 ## Key Configuration
 
-| Setting              | Location                                 | Purpose                                                               |
-| -------------------- | ---------------------------------------- | --------------------------------------------------------------------- |
-| Languages            | `hugo.yaml` → `languages`                | English (default) and Chinese                                         |
-| Default content dir  | `hugo.yaml` → `contentDir`               | `content/en`                                                          |
-| Hugo version         | `hugo.yaml` → `module.hugoVersion`       | Extended, minimum 0.151.0; containers and Netlify pin exactly 0.151.0 |
-| Search               | `pagefind.yml`, `package.json` → `index` | Pagefind Extended offline search                                      |
-| GitHub repo          | `hugo.yaml` → `params.github_repo`       | `https://github.com/drycc/website`                                    |
-| Design tokens        | `assets/scss/_tokens.scss`               | Project-owned light/dark color and typography tokens                  |
-| Release verification | `scripts/verify-release.sh`              | Tools, Git history, CNAME, security resources, and release assets     |
+| Setting              | Location                              | Purpose                                        |
+| -------------------- | ------------------------------------- | ---------------------------------------------- |
+| Production URL       | `config.toml` → `base_url`            | `https://drycc.dev`                         |
+| Site metadata        | `config.toml` → `title`, `[extra]`    | Site title, GitHub org, edit base, description |
+| Navigation           | `_data/nav.yml`                       | Languages, sections, topic pairs, landing pages|
+| Search               | `pagefind.yml`                        | Pagefind indexing scope and exclusions         |
+| Baseline provenance  | `build/baseline-manifest.json`        | Copied baseline files and expected hashes     |
+| Documented diffs     | `build/baseline-diffs.json`           | Allowed brand/content diffs with reasons      |
+| Release verification | `scripts/verify-release.sh`           | CNAME, pages, security, tools, release assets |
+| CI/CD                | `.github/workflows/deploy.yml`        | Build, checks, release assets, GitHub Pages   |
+| Browser verification | `playwright.config.mjs`               | Local server and Chromium test runner         |
 
 ## Dependencies
 
-- Hugo Extended v0.151.0 (installed separately from npm)
-- Node.js 22 (see `.nvmrc`)
-- Locked npm dependencies (see `package-lock.json`)
-- Pagefind Extended 1.6.0 via the pinned `pagefind` npm package
-- Python 3 and Playwright Chromium for verification
-- Podman for Linux amd64 container builds
+- Zola v0.23.6 (checksum-pinned Linux amd64 binary)
+- Pagefind Extended v1.6.0 (checksum-pinned Linux amd64 binary)
+- Python 3 for build scripts and unit tests
+- Node.js 22 and locked Playwright browser dependencies for browser checks
 
 ## Content Sections
 
-| Section                 | Path                            | Description                                           |
-| ----------------------- | ------------------------------- | ----------------------------------------------------- |
-| Applications            | `docs/applications/`            | Deploying, configuring, scaling, and managing apps    |
-| Quickstart              | `docs/quickstart/`              | Getting started guides                                |
-| Installing Workflow     | `docs/installing-workflow/`     | Installation, DNS, registry, postgres, object storage |
-| Managing Workflow       | `docs/managing-workflow/`       | Production deployments, logging, monitoring, upgrades |
-| Understanding Workflow  | `docs/understanding-workflow/`  | Architecture, components, concepts                    |
-| Reference Guide         | `docs/reference-guide/`         | Controller REST API v2.0–v2.3                         |
-| Users                   | `docs/users/`                   | CLI installation, registration, SSH keys              |
-| Troubleshooting         | `docs/troubleshooting/`         | Workflow, kubectl, application debugging              |
-| Contribution Guidelines | `docs/contribution-guidelines/` | Contributing, testing, PRs, design docs               |
-| Roadmap                 | `docs/roadmap/`                 | Releases, planning process                            |
-| Blog                    | `blog/news/`, `blog/releases/`  | News and release announcements                        |
+| Section                 | Slug pattern                              | Description                                           |
+| ----------------------- | ----------------------------------------- | ----------------------------------------------------- |
+| Applications            | `applications-*`                          | Deploying, configuring, scaling, and managing apps    |
+| Quickstart              | `quickstart-*`                            | Getting started guides                                |
+| Installing Workflow     | `installing-workflow-*`                   | Installation, DNS, registry, postgres, object storage |
+| Managing Workflow       | `managing-workflow-*`                     | Production deployments, logging, monitoring, upgrades |
+| Understanding Workflow  | `understanding-workflow-*`                | Architecture, components, concepts                    |
+| Reference Guide         | `reference-guide-*`                       | Controller REST API v2.0–v2.3                         |
+| Users                   | `users-*`                                 | CLI installation, registration, SSH keys              |
+| Troubleshooting         | `troubleshooting-*`                       | Workflow, kubectl, application debugging              |
+| Contribution Guidelines | `contribution-guidelines-*`               | Contributing, testing, PRs, design docs               |
+| Roadmap                 | `roadmap-*`                               | Releases, planning process                            |
+| Project                 | `about`, `community`                      | About and community pages                             |
+| Releases and news       | `release-v*`, `news-*`                    | Release announcements and project news                |

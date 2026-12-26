@@ -1,4 +1,0 @@
-{{- $toolbar := printf `<div class="docs-code__toolbar" data-pagefind-ignore="all"><button class="docs-code__button" type="button" data-code-copy data-copied-label="%s" data-copy-failed-label="%s" aria-label="%s" hidden>%s</button><span data-code-copy-status role="status" aria-live="polite"></span></div>` (T "docs_copied") (T "docs_copy_failed") (T "docs_copy_code") (T "docs_copy_code") -}}
-{{- $pattern := `(?s)<pre([^>]*)>\s*<code([^>]*)>(.*?)</code>\s*</pre>` -}}
-{{- $replacement := printf `<div class="docs-code" data-code-copy-container>%s<pre${1}><code${2}>${3}</code></pre></div>` $toolbar -}}
-{{- replaceRE $pattern $replacement .Content | safeHTML -}}

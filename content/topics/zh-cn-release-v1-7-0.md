@@ -1,0 +1,281 @@
++++
+title = "Drycc Workflow v1.7.0"
+description = "New Drycc Workflow Release v1.7.0"
+date = 2023-12-08
++++
+
+These release notes for Drycc Workflow v1.7.0 provide an overview of the release and document the known issues with Drycc Workflow and its flavours. For details of the changes applied since v1.6.0, please refer to the following change summary.
+
+
+## Workflow ## v1.6.0 -> v1.7.0 {#workflow-v1-6-0-v1-7-0}
+
+#### Releases {#releases}
+
+- builder v1.4.0 -> v1.5.0
+- controller v1.5.1 -> v1.6.0
+- database v1.2.0 -> v1.2.1
+- passport v1.1.0 -> v1.2.0
+- imagebuilder v1.1.0 -> v1.1.1
+- fluentbit v0.0.0 -> v0.0.1
+- logger v1.3.0 -> v1.3.1
+- storage v0.0.0 -> v0.0.1
+- gateway v0.0.0 -> v0.0.1
+- monitor v1.3.0 -> v1.4.0
+- redis v1.3.0 -> v1.3.1
+- timeseries v0.0.0 -> v0.0.1
+- prometheus v0.0.0 -> v0.1.0
+- rabbitmq v1.1.0 -> v1.2.0
+- registry v1.2.0 -> v1.2.1
+- registry-proxy v1.2.0 -> v1.2.1
+
+
+#### Features {#features}
+
+- [`fcbebda`](https://api.github.com/repos/drycc/builder/git/trees/fcbebdae62029cf4308ffc0adeb8a90cf5550077) (builder) - builder: use TCPRoute expose service
+- [`d02bb5d`](https://api.github.com/repos/drycc/controller/git/trees/d02bb5de832e50a281aa550c738b3eb653549806) (controller) - controller: support app dns policy config
+- [`9aa968e`](https://api.github.com/repos/drycc/controller/git/trees/9aa968ebccdebaf0971a6dbaa890320b9603a6a9) (controller) - controller: add svc type support
+- [`62e2d34`](https://api.github.com/repos/drycc/controller/git/trees/62e2d348e2987ebcdcaba993559dc1d30a8ffec6) (controller) - controller: improve the services api
+- [`4393755`](https://api.github.com/repos/drycc/controller/git/trees/4393755b08a587e093b7603683ac8b5cdf654ac3) (controller) - controller: use gateway replace ingress
+- [`323045d`](https://api.github.com/repos/drycc/controller/git/trees/323045d9ab1589c08a8090d7fe9c73ab6276281d) (controller) - controller: add canary support
+- [`3f81c97`](https://api.github.com/repos/drycc/controller/git/trees/3f81c975baefd4018e6b3426965b4397456f0d0e) (controller) - gateways: add addresses field
+- [`4e64aa7`](https://api.github.com/repos/drycc/controller/git/trees/4e64aa73d0fde9fe667064b420bd9375dbea8397) (controller) - gateways: add addresses field
+- [`02ad581`](https://api.github.com/repos/drycc/monitor/git/trees/02ad5811d9a8d3e031ce97f8ce85d0ce85be7619) (monitor) - grafana: add pd tikv dashboard
+- [`2a9e2b0`](https://api.github.com/repos/drycc/monitor/git/trees/2a9e2b042941a911a31c846f71988d6eadeff811) (monitor) - monitor: add storage monitor
+- [`41d5057`](https://api.github.com/repos/drycc/monitor/git/trees/41d5057b1d4067822edcf597e888b3f23e052d9d) (monitor) - grafana: data source change to prometheus
+- [`ec035d1`](https://api.github.com/repos/drycc/monitor/git/trees/ec035d11f3fcf8486f4240aac8db4890e4520b53) (monitor) - monitor: usegateway replace ingress
+- [`c694c98`](https://api.github.com/repos/drycc/monitor/git/trees/c694c98cfab10d8381fd70d7efbbdaedc26caf2d) (monitor) - grafana: add drycc storage seaweedfs dashboard
+- [`1e1fdc8`](https://api.github.com/repos/drycc/passport/git/trees/1e1fdc8a8f3ca0974ff5d06ade500afed29a16ed) (passport) - passport: use gateway replace ingress
+- [`ffdb408`](https://api.github.com/repos/drycc/prometheus/git/trees/ffdb408776bfa42c80ba5df56730c689a26a821a) (prometheus) - prometheus: use gateway replace ingress
+- [`04152b9`](https://api.github.com/repos/drycc/rabbitmq/git/trees/04152b99ca9a8aacddc246af78968191e41ea9d7) (rabbitmq) - rabbitmq: use gateway replace ingress
+
+#### Fixes {#fixes}
+
+- [`0499500`](https://api.github.com/repos/drycc/builder/git/trees/0499500a1335791a89ffcab18e97b22d55ac232c) (builder) - builder: manifest error
+- [`642491d`](https://api.github.com/repos/drycc/builder/git/trees/642491d68a4958cdd6b9b78771ad512d7a462231) (builder) - builder: no build log
+- [`873d146`](https://api.github.com/repos/drycc/controller/git/trees/873d146812f40de609100d9a2181d50e79695a54) (controller) - controller: do not set entrypoint when no procfile
+- [`d9028c5`](https://api.github.com/repos/drycc/controller/git/trees/d9028c53547b4d53d46d5cba508602ae31d0b391) (controller) - controller: pip8 error
+- [`3efcfb7`](https://api.github.com/repos/drycc/controller/git/trees/3efcfb764325255ff9ae4ca47ab82927e88ff9ab) (controller) - controller: manifest error
+- [`18a3a1a`](https://api.github.com/repos/drycc/controller/git/trees/18a3a1a3f777597966da8f8fb21545a18b44d887) (controller) - controller: miss service error
+- [`94f796c`](https://api.github.com/repos/drycc/controller/git/trees/94f796cd2ebd8dd76b4e8073cab039fed0211cae) (controller) - controller: drycc run pod should not restart
+- [`80f3161`](https://api.github.com/repos/drycc/controller/git/trees/80f31614601daf30351033c3d9ce8610d4a41581) (controller) - controller: monitor query error
+- [`b76f2c5`](https://api.github.com/repos/drycc/controller/git/trees/b76f2c5ee9c0e3461737ec7fc6cc73b73a0c043c) (controller) - controller: read websocket delay
+- [`b6e068e`](https://api.github.com/repos/drycc/controller/git/trees/b6e068ee19354b98d613985c8c80ec6d42171cc0) (controller) - controller: metrics sql tpl, gateway pod should not restart, cleanup old rs, update monitor datatbase config
+- [`ad9adc6`](https://api.github.com/repos/drycc/controller/git/trees/ad9adc645759445702688b2a486ed5d6a1e6a5f7) (controller) - controller: rabbitmq sharding err
+- [`6773907`](https://api.github.com/repos/drycc/controller/git/trees/67739075a1134b817e9be97b7d594c1e3790f444) (controller) - controller: default k8s pod annotaions
+- [`ffcf1f9`](https://api.github.com/repos/drycc/controller/git/trees/ffcf1f931c395c3293d909f32a3bf35136b72776) (controller) - controller: under-indented for visual indent
+- [`3afd0cf`](https://api.github.com/repos/drycc/controller/git/trees/3afd0cf8e36cec5bbfb59424d5ab036268287d3a) (controller) - controller: charts env error
+- [`769bb8b`](https://api.github.com/repos/drycc/database/git/trees/769bb8b8dc47ef032377a61e6288c514bff16a9b) (database) - database: manifest error
+- [`769bb8b`](https://api.github.com/repos/drycc/database/git/trees/769bb8b8dc47ef032377a61e6288c514bff16a9b) (database) - database: label conflict error
+- [`6a321c5`](https://api.github.com/repos/drycc/database/git/trees/6a321c5c802b3a0826bc283f2ffe429769f8753c) (database) - database: link error
+- [`558feae`](https://api.github.com/repos/drycc/fluentbit/git/trees/558feae9c0edfb4fa7f0dae08f09dc987f822c88) (fluentbit) - fluentbit: build charts error
+- [`98d8a2a`](https://api.github.com/repos/drycc/gateway/git/trees/98d8a2a6046dffa3213f84fd5cb2f054727ca798) (gateway) - fixup
+- [`8b5dde1`](https://api.github.com/repos/drycc/gateway/git/trees/8b5dde1d5b0107913f3fca7c90703902fd9a360e) (gateway) - gateway: secretName
+- [`702866d`](https://api.github.com/repos/drycc/gateway/git/trees/702866da3014497e303eb346be0f88c3c161586c) (gateway) - gateway: build status
+- [`f55dac1`](https://api.github.com/repos/drycc/imagebuilder/git/trees/f55dac1cbab3214f60b33992f3e08e186bfa6198) (imagebuilder) - imagebuilder: manifest error
+- [`ac13b5f`](https://api.github.com/repos/drycc/imagebuilder/git/trees/ac13b5f036e036073d39ddf2e34627be340df078) (imagebuilder) - imagebuilder: build svg
+- [`6b7bbc5`](https://api.github.com/repos/drycc/logger/git/trees/6b7bbc5a38a8550457585908ac7ce9858c19a034) (logger) - logger: manifest error
+- [`0136b5c`](https://api.github.com/repos/drycc/monitor/git/trees/0136b5c3ac711f132be35d8382f9df9268145be6) (monitor) - monitor: manifest error
+- [`f03d975`](https://api.github.com/repos/drycc/passport/git/trees/f03d975fe88a4419f58b54f8d1ac944f968b0bfe) (passport) - passport: DRYCC_GRAFANA_DOMAIN error
+- [`b530ea8`](https://api.github.com/repos/drycc/passport/git/trees/b530ea8960c173b16968dc5c4da5f8e5f783d9dd) (passport) - passport: manifest error
+- [`be5a0a7`](https://api.github.com/repos/drycc/passport/git/trees/be5a0a77f5e037456676af5617cdcd01c2f868ea) (passport) - passport: change passport
+- [`1596c7f`](https://api.github.com/repos/drycc/rabbitmq/git/trees/1596c7f723d493b8f17e367999e0315d7f2bc205) (rabbitmq) - rabbitmq: manifest error
+- [`0dc4f6f`](https://api.github.com/repos/drycc/rabbitmq/git/trees/0dc4f6fef0bf147e2cec96cd26f490ae5799fa57) (rabbitmq) - rabbitmq: images-shard error
+- [`43293ae`](https://api.github.com/repos/drycc/redis/git/trees/43293ae792f0fc8fa932b7fac865f57510de793d) (redis) - redis: manifest error
+- [`ca13b7d`](https://api.github.com/repos/drycc/registry/git/trees/ca13b7d7592995b057f1075b3223074c7a9de54b) (registry) - registry: manifest error
+- [`ab5c793`](https://api.github.com/repos/drycc/registry/git/trees/ab5c7937aac830c2b09b08777f39180248911442) (registry) - registry: garbage collect error
+- [`ab0fabc`](https://api.github.com/repos/drycc/registry-proxy/git/trees/ab0fabc77483f531acaeaa089afce1636200c20a) (registry-proxy) - registry-proxy: manifest error
+- [`dfc7236`](https://api.github.com/repos/drycc/registry-proxy/git/trees/dfc72361f70380697d7090cb0e5bfa61c5264560) (registry-proxy) - registry-proxy: daemon yaml format
+- [`42c03be`](https://api.github.com/repos/drycc/storage/git/trees/42c03bee957cb46b5703cd163cea24c754b3cccc) (storage) - storage: seaweedfs csi error
+- [`453e41a`](https://api.github.com/repos/drycc/timeseries/git/trees/453e41a13ecaedf256dc823c37de3233a2f60cab) (timeseries) - timeseries: could not register node
+
+#### Docs {#docs}
+
+- [`5433c89`](https://api.github.com/repos/drycc/gateway/git/trees/5433c8907bdf4c0320566878a0cfc4f38730f3d4) (gateway) - gateway: add prerequisites
+- [`2f0c5d8`](https://api.github.com/repos/drycc/logger/git/trees/2f0c5d8ed5a227507f7848426824759db673eb20) (logger) - logger: change architecture
+
+#### Maintenance {#maintenance}
+
+- [`bdd02eb`](https://api.github.com/repos/drycc/builder/git/trees/bdd02ebf1178209cca08c0e94d76638405100083) (builder) - builder: use dynamic clusterrole name
+- [`66b4b25`](https://api.github.com/repos/drycc/builder/git/trees/66b4b25ec7c517152a37e375f9a7e86e05cceada) (builder) - builder: upgrade new controller-go-sdk
+- [`219d86f`](https://api.github.com/repos/drycc/builder/git/trees/219d86f6bebf11fce80e2535b724bf8ad94b204b) (builder) - builder: upgrade go.mod
+- [`91f2f14`](https://api.github.com/repos/drycc/builder/git/trees/91f2f14b0b02af099fe67d4a9be65432de0cb18d) (builder) - builder: use woodpecker replace drone
+- [`9abca16`](https://api.github.com/repos/drycc/builder/git/trees/9abca168d6a8b26f45a3787c2a80bf5aa6354451) (builder) - woodpecker: use woodpecker ci build status
+- [`f43dd50`](https://api.github.com/repos/drycc/builder/git/trees/f43dd5030ac3715ab96cfb2a114bd0416b21110c) (builder) - deps: bump golang.org/x/net from 0.2.0 to 0.7.0
+- [`0384c69`](https://api.github.com/repos/drycc/builder/git/trees/0384c69ad46cdabeabb3ca23d01367d047eb0c84) (builder) - builder: add chart appVersion
+- [`e3149b9`](https://api.github.com/repos/drycc/builder/git/trees/e3149b95e8c64c1d01444d58de67aa4747c4ebf7) (builder) - builder: upgrade codename to bookworm
+- [`d88ea1b`](https://api.github.com/repos/drycc/builder/git/trees/d88ea1bd5538e5425cb4cbb856ab82bb5dfe47e8) (builder) - builder: add codename build-arg
+- [`ba59030`](https://api.github.com/repos/drycc/builder/git/trees/ba590303b791ff954e41a64ef8babe54170aba3b) (builder) - builder: upgrade go.mod
+- [`1114dd7`](https://api.github.com/repos/drycc/builder/git/trees/1114dd7d951215c23a6fcefc75a5a71a85391561) (builder) - builder: bump common 1.1.2
+- [`fe50b62`](https://api.github.com/repos/drycc/builder/git/trees/fe50b626d9edf4908f6c820fa2714e5bde0fbc0e) (builder) - builder: change drycc gateway listener name
+- [`db3950c`](https://api.github.com/repos/drycc/builder/git/trees/db3950cf47cd8f5f0c06c579eec1189c2bcdb0b3) (builder) - builder: remove gateway route
+- [`5a508bb`](https://api.github.com/repos/drycc/builder/git/trees/5a508bbc9e21852c4e47e598bb42a7c8c75e93ee) (builder) - builder: use podman replace docker
+- [`bbb9029`](https://api.github.com/repos/drycc/builder/git/trees/bbb9029e773f24d2692afdd801e8d09ca75538a3) (builder) - deps: bump golang.org/x/net from 0.12.0 to 0.17.0
+- [`f4e5d6c`](https://api.github.com/repos/drycc/builder/git/trees/f4e5d6ca78d597e020ce398fd9fd132c41591826) (builder) - builder: remove health url
+- [`9111c8f`](https://api.github.com/repos/drycc/builder/git/trees/9111c8ffd87978db6734d405ef0362c34b9fe4ef) (builder) - builder: remove io/ioutil
+- [`1f36e3d`](https://api.github.com/repos/drycc/controller/git/trees/1f36e3ddd67b29571707c57819bdd8148647359c) (controller) - deps: bump django from 4.1.2 to 4.1.6 in /rootfs
+- [`e4ab434`](https://api.github.com/repos/drycc/controller/git/trees/e4ab434db6fd84cd35a127c8414951df7e138503) (controller) - controller: use woodpecker replace drone
+- [`9f0301e`](https://api.github.com/repos/drycc/controller/git/trees/9f0301e4a138d337d9530807b347775d25ee6525) (controller) - deps: bump django from 4.1.6 to 4.1.7 in /rootfs
+- [`3932423`](https://api.github.com/repos/drycc/controller/git/trees/39324238c251f982072b28fdbb79c04df6230889) (controller) - woodpecker: use woodpecker ci build status
+- [`ae8b6b4`](https://api.github.com/repos/drycc/controller/git/trees/ae8b6b464f3733bd0ca743bd419ecf806646909f) (controller) - setting: support KUBERNETES_LIMITS env config
+- [`c10b9bc`](https://api.github.com/repos/drycc/controller/git/trees/c10b9bc740f74ed820d36ba5cb6eb462bce3bb7c) (controller) - controller: using the api_version instead of hard coding
+- [`e6908cd`](https://api.github.com/repos/drycc/controller/git/trees/e6908cd934ec0360344c2120bbd4bd9a27b6fe9d) (controller) - controller: upgrade requirements
+- [`b0eba0c`](https://api.github.com/repos/drycc/controller/git/trees/b0eba0c0f03b3b74bf6b2d013a8e2fd69dd5fc6c) (controller) - controller: add route rules serializer
+- [`2e4b6a4`](https://api.github.com/repos/drycc/controller/git/trees/2e4b6a457f6ab66137badecaa0ce5a020e2208e2) (controller) - controller: add chart appVersion
+- [`7d32b55`](https://api.github.com/repos/drycc/controller/git/trees/7d32b55dad2a0da5a2d539c970608182dfd00c52) (controller) - controller: upgrade to bookworm
+- [`f2dc8dd`](https://api.github.com/repos/drycc/controller/git/trees/f2dc8dd737e44d1297f6a6903bc17392f767a828) (controller) - controller: add codename build-arg
+- [`5739b83`](https://api.github.com/repos/drycc/controller/git/trees/5739b8306921408b11b921515cd6dc7a818e6a1a) (controller) - controller: use timescaledb replace influxdb
+- [`53892cb`](https://api.github.com/repos/drycc/controller/git/trees/53892cb796b69ba91b1520ee2b1e35bf6516fb57) (controller) - controller: add timeseries
+- [`0fe0eae`](https://api.github.com/repos/drycc/controller/git/trees/0fe0eae17d2af7e0a955d6e8041db22a66b64317) (controller) - controller: upgrade requirements
+- [`18b2a91`](https://api.github.com/repos/drycc/controller/git/trees/18b2a915d043cade51e0d4017d08e4ffa9f54dd6) (controller) - deps: bump aiohttp from 3.8.4 to 3.8.5 in /rootfs
+- [`f50874a`](https://api.github.com/repos/drycc/controller/git/trees/f50874a6e180d9a18fd3a9b9ad1ec1491acae114) (controller) - controller: bump common 1.1.2
+- [`956cd08`](https://api.github.com/repos/drycc/controller/git/trees/956cd081922f8eeda637530e8397a40d9f7d9c3d) (controller) - controller: change drycc gateway listener name
+- [`9ab3ead`](https://api.github.com/repos/drycc/controller/git/trees/9ab3ead47263e0f00f5d31afdad028eedefd6a56) (controller) - controller: remove passport url check
+- [`a24c7b0`](https://api.github.com/repos/drycc/controller/git/trees/a24c7b011de56845fcc0ffaa78424d60e6cb8aac) (controller) - controller: remove gateway route
+- [`f7e539a`](https://api.github.com/repos/drycc/controller/git/trees/f7e539acb9890593d5b3ba970221f333b81abff5) (controller) - controller: change celery priority
+- [`ab77a52`](https://api.github.com/repos/drycc/controller/git/trees/ab77a529bc9ac2e61a45af4676b8d8796789f014) (controller) - controller: use podman replace docker
+- [`8e27501`](https://api.github.com/repos/drycc/controller/git/trees/8e27501fc6f024bd590508ad827d6a28ca871776) (controller) - controller: dynamic app storage class
+- [`385978b`](https://api.github.com/repos/drycc/controller/git/trees/385978b8f8a07696196974f7f021886448fbc31c) (controller) - controller: list_pods datetime format
+- [`b20362c`](https://api.github.com/repos/drycc/controller/git/trees/b20362c09cf14cbb64148476948481bca11fcf99) (controller) - deps: bump django from 4.2.3 to 4.2.7 in /rootfs
+- [`e11ae1b`](https://api.github.com/repos/drycc/controller/git/trees/e11ae1ba7d5ef0423b6a51874704739e6a3c86df) (controller) - controller: add cluster migrate
+- [`ca6e9df`](https://api.github.com/repos/drycc/controller/git/trees/ca6e9dfa4e90c613572faf449445cebabcf1a310) (controller) - controller: async mount
+- [`9a7fbfc`](https://api.github.com/repos/drycc/controller/git/trees/9a7fbfc5e7037dbcd6f8415da1540fc0d0785bff) (controller) - controller: remove FOSSA
+- [`3d55279`](https://api.github.com/repos/drycc/controller/git/trees/3d55279d81f93783dfdcf0af47c429094fd45019) (controller) - deps: bump aiohttp from 3.8.5 to 3.8.6 in /rootfs
+- [`d498a11`](https://api.github.com/repos/drycc/controller/git/trees/d498a11d8c1179d9ef7e09d4638b10663fc3266d) (controller) - controller: add measure loalancers
+- [`249a985`](https://api.github.com/repos/drycc/controller/git/trees/249a985410e98ab0250af7eaf88c28735f2d7ef1) (controller) - deps: bump aiohttp from 3.8.5 to 3.8.6 in /rootfs
+- [`b967f58`](https://api.github.com/repos/drycc/controller/git/trees/b967f5846a006e03d41374266d689a34bd387ba8) (controller) - deps: bump aiohttp from 3.8.6 to 3.9.0 in /rootfs (#107)
+- [`8ca9ed6`](https://api.github.com/repos/drycc/controller/git/trees/8ca9ed61477fe4c538b0eefbe08f42757f9ec527) (controller) - controller: no longer restrict reserved domain
+- [`9ff6649`](https://api.github.com/repos/drycc/database/git/trees/9ff6649b311185927398a12d55451897015ba491) (database) - database: add init database configure
+- [`9b4cd26`](https://api.github.com/repos/drycc/database/git/trees/9b4cd26e827862bbcbd2f95eb9ff5aea3031ef80) (database) - database: use dynamic clusterrole name
+- [`b59cde4`](https://api.github.com/repos/drycc/database/git/trees/b59cde4a41499b1739f51776524c969963706a1e) (database) - database: remove minio require
+- [`86462f8`](https://api.github.com/repos/drycc/database/git/trees/86462f8e432c21ed691f17544313747a1a95bf2a) (database) - database: use woodpecker replace drone
+- [`1e8555a`](https://api.github.com/repos/drycc/database/git/trees/1e8555a4fa0aa4ab14e276af95eeadb11e7ea2f3) (database) - database: add chart appVersion
+- [`1b762d5`](https://api.github.com/repos/drycc/database/git/trees/1b762d54948614e8ff8179f91ba4087c1c24cd93) (database) - database: upgrade codename to bookworm
+- [`9ffe1fd`](https://api.github.com/repos/drycc/database/git/trees/9ffe1fdcc1d1fd33e1d5a69d38c6e2c044f7e002) (database) - database: add codename build-arg
+- [`69466d7`](https://api.github.com/repos/drycc/database/git/trees/69466d71dfb0fac98f5e2372eae4923d2cb55dde) (database) - database: add database extension
+- [`beb4b62`](https://api.github.com/repos/drycc/database/git/trees/beb4b628783f30b8dec35f0ee50d179a27781915) (database) - database: bump common 1.1.2
+- [`67e2714`](https://api.github.com/repos/drycc/database/git/trees/67e27148766a6a16379bccbb160df881e8638cfa) (database) - database: use podman replace docker
+- [`8f328f8`](https://api.github.com/repos/drycc/fluentbit/git/trees/8f328f85f28b51b0ea8ce4fe508701c2e875a668) (fluentbit) - fluentbit: no limit buffer size for kube api
+- [`fc0552c`](https://api.github.com/repos/drycc/fluentbit/git/trees/fc0552c72b83267e37d67766a0e1040c7d3d59d8) (fluentbit) - fluentbit: use podman replace docker
+- [`63a6cab`](https://api.github.com/repos/drycc/fluentbit/git/trees/63a6cab0c5004ade3c332f16d87f70daaebc12b0) (fluentbit) - fluentbit: change fluentbit match
+- [`220f81a`](https://api.github.com/repos/drycc/fluentbit/git/trees/220f81adae775c21f6eac5fca0f16f2f96962e7d) (fluentbit) - fluentbit: run as no-root
+- [`aec1393`](https://api.github.com/repos/drycc/fluentbit/git/trees/aec1393d9e976f2ecb24281a3fc92f5f8bdcf563) (fluentbit) - fluentbit: change configmap name
+- [`1af4fd2`](https://api.github.com/repos/drycc/fluentbit/git/trees/1af4fd24c9e061cb74c3c09af75ad33262a74a19) (fluentbit) - fluentbit: change default stream name
+- [`bef90ad`](https://api.github.com/repos/drycc/gateway/git/trees/bef90adfd96f4c713a7de261cb2c66e7cb9900af) (gateway) - gateway: add route for gateway
+- [`d523ddb`](https://api.github.com/repos/drycc/gateway/git/trees/d523ddb7f794774c5e237c10779fe43713cdc0b6) (gateway) - gateway: change drycc gateway listener name
+- [`d9137f4`](https://api.github.com/repos/drycc/gateway/git/trees/d9137f4c7681be9edacc2f1123660d0feb961601) (gateway) - gateway: add chart appVersion
+- [`0425dd4`](https://api.github.com/repos/drycc/gateway/git/trees/0425dd4e7a0399fd757a80880e67eda2e8c150fc) (gateway) - gateway: add customListeners
+- [`3982b86`](https://api.github.com/repos/drycc/imagebuilder/git/trees/3982b86cb7515d42ead064dee86b931f2f4c58a7) (imagebuilder) - imagebuilder: use woodpecker replace drone
+- [`3e4e7a3`](https://api.github.com/repos/drycc/imagebuilder/git/trees/3e4e7a329c7532d8787c9c76eb71d938d12fad45) (imagebuilder) - imagebuilder: add chart appVersion
+- [`8df6e8e`](https://api.github.com/repos/drycc/imagebuilder/git/trees/8df6e8e0e6684a4c4a21bf477958b36eb6750e97) (imagebuilder) - imagebuilder: upgrade stack version
+- [`a5601f7`](https://api.github.com/repos/drycc/imagebuilder/git/trees/a5601f7588843698b336eccacbc12559dc915779) (imagebuilder) - imagebuilder: add drycc_app env
+- [`07465f8`](https://api.github.com/repos/drycc/imagebuilder/git/trees/07465f8bc16cbb15e12d02d522df94265d503c45) (imagebuilder) - imagebuilder: upgrade to bookworm
+- [`00d22d2`](https://api.github.com/repos/drycc/imagebuilder/git/trees/00d22d2a3c3fa5dce5595fee94bfa8d5a5ca9b2c) (imagebuilder) - imagebuilder: add codename build-arg
+- [`0b7a24e`](https://api.github.com/repos/drycc/imagebuilder/git/trees/0b7a24e9211acef3252234e4ebce81353c2a8218) (imagebuilder) - imagebuilder: upgrade podman/mc/caddy
+- [`a7d8be8`](https://api.github.com/repos/drycc/imagebuilder/git/trees/a7d8be869f0b128e9fc6a28ec5c45e5cdca0ea90) (imagebuilder) - imagebuilder: use podman replace docker
+- [`6b2da83`](https://api.github.com/repos/drycc/logger/git/trees/6b2da83d29e0210a9307e4c5ad1199ed7d7599ce) (logger) - logger: use woodpecker replace drone
+- [`8245b25`](https://api.github.com/repos/drycc/logger/git/trees/8245b2588a3c350b9c1405c9e56664881534c4b4) (logger) - woodpecker: use woodpecker ci build status
+- [`f811a74`](https://api.github.com/repos/drycc/logger/git/trees/f811a74710324fa3ac4ac1fbafc76fe38b042c33) (logger) - logger: add chart appVersion
+- [`413f6f6`](https://api.github.com/repos/drycc/logger/git/trees/413f6f60b255f43adbf98cfdbdf2a8325cf3327a) (logger) - logger: upgrade codename to bookworm
+- [`2ac6b10`](https://api.github.com/repos/drycc/logger/git/trees/2ac6b101d2a205cce7653dcbf635cf1afea8e47e) (logger) - logger: add codename build-arg
+- [`2581426`](https://api.github.com/repos/drycc/logger/git/trees/2581426b262362e04fc4906cfb7d4567ca58d40a) (logger) - logger: bump redis to v9
+- [`364b25a`](https://api.github.com/repos/drycc/logger/git/trees/364b25aebe91236be41b5974b3643fc1a2b6d352) (logger) - logger: bump common 1.1.2
+- [`dc169a3`](https://api.github.com/repos/drycc/logger/git/trees/dc169a303663ce319037fcf19d0b6bd164b8ee82) (logger) - logger: use fluentbit replace fluentd
+- [`d855d91`](https://api.github.com/repos/drycc/logger/git/trees/d855d91ba3b4651d2a384f3919a39a84f6794b95) (logger) - logger: use podman replace docker
+- [`f767235`](https://api.github.com/repos/drycc/monitor/git/trees/f76723507196a4814dc98e8d9c6403157b6273c4) (monitor) - monitor: add off-cluster passport configure
+- [`ab23936`](https://api.github.com/repos/drycc/monitor/git/trees/ab23936f8d8610f88c061996217b28a8da0ffe3d) (monitor) - monitor: use dynamic clusterrole name
+- [`47beee0`](https://api.github.com/repos/drycc/monitor/git/trees/47beee0619ee974ad702d813e4db39b187a0507b) (monitor) - monitor: change tikv secret key
+- [`af7703f`](https://api.github.com/repos/drycc/monitor/git/trees/af7703f7a646a074adf89f9e1d7681bc2a4a8cfb) (monitor) - grafana: remove panel when component off-cluster
+- [`1b870c2`](https://api.github.com/repos/drycc/monitor/git/trees/1b870c2a5b5212d9aeae8dd720bab8190a2b8002) (monitor) - monitor: use woodpecker replace drone
+- [`4a5f1f1`](https://api.github.com/repos/drycc/monitor/git/trees/4a5f1f164c48e93271e28e5a252eb9c87ce4e293) (monitor) - grafana: up ldap api_url config
+- [`143cabe`](https://api.github.com/repos/drycc/monitor/git/trees/143cabe692cd9d80f909afbe91de0bb8b3c18dea) (monitor) - monitor: add prometheus architecture diagram
+- [`93091c2`](https://api.github.com/repos/drycc/monitor/git/trees/93091c2dcde35d1ca63450ba08cd2e92b532cdda) (monitor) - woodpecker: use woodpecker ci build status
+- [`0b7045a`](https://api.github.com/repos/drycc/monitor/git/trees/0b7045a1ec3d0061a8434e7e8beed47183287b2c) (monitor) - grafana: add dashboard kubernetes_deployment_metrics
+- [`2fb1839`](https://api.github.com/repos/drycc/monitor/git/trees/2fb1839f48277724e394b04697d1eb1fb748bf3e) (monitor) - woodpecker: pipeline config VERSION, when build container image
+- [`e272416`](https://api.github.com/repos/drycc/monitor/git/trees/e2724164a3e2855d1f62e4bdcdcff99f6b10e48f) (monitor) - monitor: add chart appVersion
+- [`abc0e53`](https://api.github.com/repos/drycc/monitor/git/trees/abc0e5373a0aef065fd8887e9f8bee5fd13a5e92) (monitor) - monitor: upgrade codename to bookworm
+- [`86cc01b`](https://api.github.com/repos/drycc/monitor/git/trees/86cc01bd318becf9528feffcfd7c6080c3faafa2) (monitor) - monitor: add codename build-arg
+- [`1cd849f`](https://api.github.com/repos/drycc/monitor/git/trees/1cd849ff6f8367375f6d80430e9fe623ebe0162d) (monitor) - monitor: add postgresql outputs
+- [`c3205c0`](https://api.github.com/repos/drycc/monitor/git/trees/c3205c04418bbb794286eca1bcaa2bf37f26437c) (monitor) - monitor: change default agent config
+- [`8c802c0`](https://api.github.com/repos/drycc/monitor/git/trees/8c802c01af85fbf40b42c124cd6c72a7c3d8266d) (monitor) - monitor: add timeseries database
+- [`e9abc40`](https://api.github.com/repos/drycc/monitor/git/trees/e9abc40801c5d90934d19b5ca1b838dbdf9b2431) (monitor) - monitor: bump common 1.1.2
+- [`6af66cd`](https://api.github.com/repos/drycc/monitor/git/trees/6af66cd45685080c5242f6bc6758df35e0c7a69f) (monitor) - monitor: change drycc gateway listener name
+- [`d02d718`](https://api.github.com/repos/drycc/monitor/git/trees/d02d718b64837e2869aea66f8a9205d0d3205feb) (monitor) - monitor: remove gateway route
+- [`3509c29`](https://api.github.com/repos/drycc/monitor/git/trees/3509c2916b9b6aabe709b0057afdacbdc747e462) (monitor) - monitor: use podman replace docker
+- [`ed7bfa2`](https://api.github.com/repos/drycc/monitor/git/trees/ed7bfa2f0c17b3e2577f168af719a6c9b3adc436) (monitor) - monitor: optimize env PROMETHEUS_URL
+- [`da89bef`](https://api.github.com/repos/drycc/passport/git/trees/da89befad4be1c66ae33740c7a2567b8b83b6b46) (passport) - passport: charts codereview
+- [`61c4a96`](https://api.github.com/repos/drycc/passport/git/trees/61c4a964022e28f81727efdc858e5ec3a07a71fb) (passport) - passport: support init app config
+- [`9101006`](https://api.github.com/repos/drycc/passport/git/trees/91010068522d524dfd6680d09915a5444e29a1ba) (passport) - passport: add initApplications to charts
+- [`7dd7fa4`](https://api.github.com/repos/drycc/passport/git/trees/7dd7fa414f07cc61771cec2d3e98cc1a32d38a00) (passport) - passport: use woodpecker replace drone
+- [`4400199`](https://api.github.com/repos/drycc/passport/git/trees/4400199ac576b00e0e268ca74d18ff1da15f32bc) (passport) - woodpecker: use woodpecker ci build status
+- [`6b2c546`](https://api.github.com/repos/drycc/passport/git/trees/6b2c546ec6a5dd0311667cab1ac322819ea71918) (passport) - passport: change secret name to drycc-passport-auto-tls
+- [`c8bd824`](https://api.github.com/repos/drycc/passport/git/trees/c8bd824c567bfc68df8fd118ad5a9805242507bd) (passport) - passport: upgrade requirements
+- [`aee5aef`](https://api.github.com/repos/drycc/passport/git/trees/aee5aefe0c074816b6ba99624f0e2e5fb6462516) (passport) - passport: add chart appVersion
+- [`2d81953`](https://api.github.com/repos/drycc/passport/git/trees/2d819533a0d6e10534e5a82fac370dd67ef96fc2) (passport) - passport: upgrade codename to bookworm
+- [`9e66242`](https://api.github.com/repos/drycc/passport/git/trees/9e662428f39d73651a0c70bd613595c7205c4494) (passport) - passport: add codename build-arg
+- [`0fca998`](https://api.github.com/repos/drycc/passport/git/trees/0fca9982e2ff45bbb5ebe7e3e91fcf0a6af52d94) (passport) - passport: upgrade requirements
+- [`3482528`](https://api.github.com/repos/drycc/passport/git/trees/348252849763e5e96b5908293bd78d84b52b6ad0) (passport) - passport: bump common 1.1.2
+- [`0c5ec93`](https://api.github.com/repos/drycc/passport/git/trees/0c5ec939da419910c9e98ea97cee9d66916ba14f) (passport) - passport: change drycc gateway listener name
+- [`f7b8f53`](https://api.github.com/repos/drycc/passport/git/trees/f7b8f5312d0e9707d2f41b14fb1113e2dfa63dc3) (passport) - passport: remove gateway route
+- [`baf69da`](https://api.github.com/repos/drycc/passport/git/trees/baf69da9f8b9e1858fa89418e12f3133ab567d88) (passport) - passport: use podman replace docker
+- [`fcd45dd`](https://api.github.com/repos/drycc/passport/git/trees/fcd45dd063da8338c812d5d8af9c41c6d4405826) (passport) - passport: add cluster migrate
+- [`da6d32a`](https://api.github.com/repos/drycc/prometheus/git/trees/da6d32a3f09d43209fd1037cb1cff810ddcdcf68) (prometheus) - prometheus: add prometheus-config
+- [`683de9e`](https://api.github.com/repos/drycc/prometheus/git/trees/683de9e2c03941152196e4fb986cb9ce8e7c1a0f) (prometheus) - prometheus: use podman replace docker
+- [`3323300`](https://api.github.com/repos/drycc/prometheus/git/trees/3323300fa23d53bc09e3e70041f4a300aaace68b) (prometheus) - prometheus: remove gateway route
+- [`da1d356`](https://api.github.com/repos/drycc/prometheus/git/trees/da1d356e3f978a01fcbbd6b5996ff9272748ed87) (prometheus) - prometheus: change drycc gateway listener name
+- [`4e7a936`](https://api.github.com/repos/drycc/prometheus/git/trees/4e7a936edaf8446d48b80e69afd610af6d59a6a4) (prometheus) - prometheus: bump common 1.1.2
+- [`44c1c6f`](https://api.github.com/repos/drycc/prometheus/git/trees/44c1c6f6a3a11cd1792753c7ba94faf6675e8fa3) (prometheus) - prometheus: add codename build-arg
+- [`d1f1dda`](https://api.github.com/repos/drycc/prometheus/git/trees/d1f1dda09da1cd0b82dd18854e196b206e27e931) (prometheus) - prometheus: upgrade codename to bookworm
+- [`0836fc1`](https://api.github.com/repos/drycc/prometheus/git/trees/0836fc1cea544fd928fb6727c99ca9369a1c2134) (prometheus) - prometheus: add chart appVersion
+- [`9e13232`](https://api.github.com/repos/drycc/prometheus/git/trees/9e132322c6c36fde1a6ce4f8fabce6ffdb73cb32) (prometheus) - prometheus: add LICENSE
+- [`f53e14a`](https://api.github.com/repos/drycc/rabbitmq/git/trees/f53e14a9e741122cef2a88976a4ccafc6ad6f6fd) (rabbitmq) - rabbitmq: remove auto user
+- [`0ec7277`](https://api.github.com/repos/drycc/rabbitmq/git/trees/0ec7277c5624b35ea1ac9d5d88a9eddb75278794) (rabbitmq) - rabbitmq: use woodpecker replace drone
+- [`f376a30`](https://api.github.com/repos/drycc/rabbitmq/git/trees/f376a30bdb6223f03b7d3e40eb3093616830291b) (rabbitmq) - woodpecker: use woodpecker ci build status
+- [`51405d8`](https://api.github.com/repos/drycc/rabbitmq/git/trees/51405d8f429584fcf5d38a7b1422971304f3981c) (rabbitmq) - rabbitmq: add chart appVersion
+- [`463ca03`](https://api.github.com/repos/drycc/rabbitmq/git/trees/463ca03544a31a0a6c98ceb4862e9cd15a47271b) (rabbitmq) - rabbitmq: upgrade codename to bookworm
+- [`1978a71`](https://api.github.com/repos/drycc/rabbitmq/git/trees/1978a714c0f868de9d4dfc863be003c313d3db6f) (rabbitmq) - rabbitmq: add codename build-arg
+- [`139277f`](https://api.github.com/repos/drycc/rabbitmq/git/trees/139277f11035e0e548bfdc35272579806cd8bb0c) (rabbitmq) - rabbitmq: bump common 1.1.2
+- [`be49741`](https://api.github.com/repos/drycc/rabbitmq/git/trees/be49741721134fd966c09ea44ef87b705668c8a2) (rabbitmq) - rabbitmq: change drycc gateway listener name
+- [`6d22518`](https://api.github.com/repos/drycc/rabbitmq/git/trees/6d22518f5bbb3883bc4bdc05b6c93ea6b40e3be9) (rabbitmq) - rabbitmq: remove gateway route
+- [`0eb7833`](https://api.github.com/repos/drycc/rabbitmq/git/trees/0eb7833ac8a01bbde78f3e0172e6d3d2948d6234) (rabbitmq) - rabbitmq: add check shards
+- [`9211063`](https://api.github.com/repos/drycc/rabbitmq/git/trees/921106312dc679e79c8dc8ce226ae62fa68ce0ec) (rabbitmq) - rabbitmq: erlang vm tuning optimization
+- [`648a78d`](https://api.github.com/repos/drycc/rabbitmq/git/trees/648a78d9b886890e924250a198624972d28a2ad8) (rabbitmq) - rabbitmq: use podman replace docker
+- [`0b43a4d`](https://api.github.com/repos/drycc/rabbitmq/git/trees/0b43a4d04556eb2bfa81cc8ed22d84d636ad45d1) (rabbitmq) - rabbitmq: add x-random exchange
+- [`ad1c4da`](https://api.github.com/repos/drycc/redis/git/trees/ad1c4da3f11a1e690508c71a992a3bda86b56201) (redis) - redis: use woodpecker replace drone
+- [`3f37f92`](https://api.github.com/repos/drycc/redis/git/trees/3f37f92a06db4b06c105718bec48aeaac2bf1a31) (redis) - redis: add chart appVersion
+- [`e3bef7a`](https://api.github.com/repos/drycc/redis/git/trees/e3bef7a15e73fb77ba76ac4f0140fa03ebd2a813) (redis) - redis: upgrade codename to bookworm
+- [`4e806d4`](https://api.github.com/repos/drycc/redis/git/trees/4e806d40f4a203db5c91dd184a712fba8ce55820) (redis) - redis: add codename build-arg
+- [`d5023be`](https://api.github.com/repos/drycc/redis/git/trees/d5023be85937f1f4cf4b625fb8250a63c4776f3b) (redis) - redis: bump common 1.1.2
+- [`98f5d6f`](https://api.github.com/repos/drycc/redis/git/trees/98f5d6fa30d4fb28c89eb547a0e2631aa34a46ac) (redis) - redis: use podman replace docker
+- [`063f29e`](https://api.github.com/repos/drycc/registry/git/trees/063f29e85bc565c29d19b900b96017161263cb88) (registry) - registry: use woodpecker replace drone
+- [`17bf8ae`](https://api.github.com/repos/drycc/registry/git/trees/17bf8ae8cc1a257ff978a6a8ee27d8988f3ed9c2) (registry) - woodpecker: use woodpecker ci build status
+- [`7bbad15`](https://api.github.com/repos/drycc/registry/git/trees/7bbad151b1d5c934f9d81a882ea6ebef16bf1723) (registry) - registry: add chart appVersion
+- [`279154f`](https://api.github.com/repos/drycc/registry/git/trees/279154fdec97b5e0d28a5c27481928d433ac1369) (registry) - registry: upgrade codename to bookworm
+- [`3e4ae84`](https://api.github.com/repos/drycc/registry/git/trees/3e4ae840d5718521278051122c19b96b9dbf2791) (registry) - registry: add codename build-arg
+- [`fa322d6`](https://api.github.com/repos/drycc/registry/git/trees/fa322d6c372fd6d622a2054584bbcab934ff67f0) (registry) - registry: bump common 1.1.2
+- [`6c18fe0`](https://api.github.com/repos/drycc/registry/git/trees/6c18fe004f3431a59ecd5c874c3bd77af544c661) (registry) - registry: use podman replace docker
+- [`0bc8472`](https://api.github.com/repos/drycc/registry/git/trees/0bc8472a7baa4b8f982694b97528fa984c03639d) (registry) - registry: remove health url
+- [`5dacd9f`](https://api.github.com/repos/drycc/registry/git/trees/5dacd9f735816decc4b6af7c4994a75ce280d92b) (registry) - registry: add wait-for-port check
+- [`fdeefc3`](https://api.github.com/repos/drycc/registry/git/trees/fdeefc3888d5ec0dbfff8db6c797621a90896531) (registry) - registry: use headless
+- [`08bf9f8`](https://api.github.com/repos/drycc/registry/git/trees/08bf9f882de2d94f8c3bdefafe24fafa9b9870c4) (registry) - registry: change registry port to 5000
+- [`40bcea2`](https://api.github.com/repos/drycc/registry/git/trees/40bcea2ddf3a6e6316422e14a25df360fb4dcf81) (registry) - registry: add registry push test
+- [`871b8e7`](https://api.github.com/repos/drycc/registry/git/trees/871b8e72735b0c17f4c692ea53495e1abb4497d1) (registry) - registry: add default env
+- [`7f3b3ac`](https://api.github.com/repos/drycc/registry/git/trees/7f3b3aceea1cc28475f9cec0a3244f693eaf1e6a) (registry) - registry: bump registry 2.8.3
+- [`569f15d`](https://api.github.com/repos/drycc/registry-proxy/git/trees/569f15dca6d21c69f3ad3734e6509addf2caf913) (registry-proxy) - registry-proxy: use woodpecker replace drone
+- [`cc33caf`](https://api.github.com/repos/drycc/registry-proxy/git/trees/cc33caf06d9aa2c4bec7a745aa233f8827695972) (registry-proxy) - woodpecker: use woodpecker ci build status
+- [`0002aab`](https://api.github.com/repos/drycc/registry-proxy/git/trees/0002aab36b2692250f8653db3505a0300275bea3) (registry-proxy) - registry-proxy: add chart appVersion
+- [`40af10b`](https://api.github.com/repos/drycc/registry-proxy/git/trees/40af10ba90e5e0e6e050f5d97625a1294ab6f910) (registry-proxy) - registry-proxy: upgrade codename to bookworm
+- [`c56b9df`](https://api.github.com/repos/drycc/registry-proxy/git/trees/c56b9dff701130403d9d0ecc932069fa16d2e462) (registry-proxy) - registry-proxy: add codename build-arg
+- [`9d5bfe0`](https://api.github.com/repos/drycc/registry-proxy/git/trees/9d5bfe091bddf0f6d7d0cd8995823540b084dc77) (registry-proxy) - registry-proxy: use podman replace docker
+- [`e6a3350`](https://api.github.com/repos/drycc/registry-proxy/git/trees/e6a33500e5eba9a32baa3f2e9841e67546236965) (registry-proxy) - registry-proxy: change worker_processes to 1
+- [`726f39d`](https://api.github.com/repos/drycc/storage/git/trees/726f39d51f196a28effb917fbacb20db960cf5f3) (storage) - storage: add volume compactionMBps
+- [`a5aa2d8`](https://api.github.com/repos/drycc/storage/git/trees/a5aa2d87bd4d320e30833cbe3e3598f5199e7da5) (storage) - storage: add threshold to vacuum and reclaim spaces
+- [`e687d04`](https://api.github.com/repos/drycc/storage/git/trees/e687d044f2796dbfef23239df62337b2e658b797) (storage) - storage: delete disk type in single disk case
+- [`75ee2e4`](https://api.github.com/repos/drycc/storage/git/trees/75ee2e4f4acfa1c4fd8f725252ffdc8a30495dda) (storage) - storage: change datanode replicas to 4
+- [`c5fd7ba`](https://api.github.com/repos/drycc/storage/git/trees/c5fd7bad70e239cd389fc92372305435e099d4ce) (storage) - storage: delete useless env
+- [`b3826ea`](https://api.github.com/repos/drycc/storage/git/trees/b3826ea800b1fbde96178f590d25361560f3bc3a) (storage) - storage: add ssd hdd dir
+- [`29881a0`](https://api.github.com/repos/drycc/storage/git/trees/29881a0702b1e68e69c86e6ae96da8c4eda209a4) (storage) - storage: add balance cronjob
+- [`c5a0f51`](https://api.github.com/repos/drycc/storage/git/trees/c5a0f512283eb2c32814f3b2f3c0e3ebfb57bd1f) (storage) - storage: add defaultReplication for seaweedfs master
+- [`543c7a2`](https://api.github.com/repos/drycc/timeseries/git/trees/543c7a273c2988d477782ba97462263c93068669) (timeseries) - timeseries: use podman replace docker
+- [`5376024`](https://api.github.com/repos/drycc/timeseries/git/trees/5376024ea1489cf311fd18dd691ab5b80eb4e5e8) (timeseries) - timeseries: update timeseries-service-replica
+- [`52e8520`](https://api.github.com/repos/drycc/timeseries/git/trees/52e8520d0e2bb6b0625304a8e29d3b680bc44840) (timeseries) - timeseries: bump common 1.1.2
+- [`f82657c`](https://api.github.com/repos/drycc/timeseries/git/trees/f82657ceb0cdf390fb07e721ce57e07081d43968) (timeseries) - timeseries: add start script

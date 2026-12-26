@@ -1,0 +1,49 @@
+{% extends "left-aside.html" %}
+
+{%- block head -%}
+{% set page_lang = "zh" if "zh-cn" in page.slug else "en" %}
+{% set location_json %}{{< docs_topic_location slug={page.slug} locale={page_lang} />}}{% endset %}
+{% set location = load_data(literal=location_json, format="json") %}
+{% set section_title = location.title %}
+{% set section_id = location.section %}
+{% if page_lang == "zh" %}
+{% set search_breadcrumb = "文档" %}
+{% else %}
+{% set search_breadcrumb = "Documentation" %}
+{% endif %}
+{% if section_title %}{% set search_breadcrumb = search_breadcrumb ~ " › " ~ section_title %}{% endif %}
+{%- endblock head -%}
+
+{% block breadcrumbs %}
+{%- set page_lang = "zh" if "zh-cn" in page.slug else "en" -%}
+{%- set zh_docs_page = get_page(path="topics/zh-cn.md") -%}
+{%- set en_docs_section = get_section(path="topics/_index.md") -%}
+<nav class="docs-breadcrumbs" aria-label="{% if page_lang == 'zh' %}面包屑导航{% else %}Breadcrumb{% endif %}">
+    <a href="{% if page_lang == 'zh' %}{{ zh_docs_page.path }}{% else %}{{ en_docs_section.path }}{% endif %}">{% if page_lang == 'zh' %}文档{% else %}Documentation{% endif %}</a>
+    {% if section_title %}<span aria-hidden="true">/</span><span>{{ section_title }}</span>{% endif %}
+    <span aria-hidden="true">/</span><span class="docs-breadcrumb-current">{{ page.title }}</span>
+</nav>
+{% endblock breadcrumbs %}
+
+{% block main_content %}
+{%- set page_lang = "zh" if "zh-cn" in page.slug else "en" -%}
+<h1 class="docs-page-title">{{ page.title }}</h1>
+<div class="docs-title-rule" aria-hidden="true"></div>
+<div class="docs-prose">
+{{ page.content | safe }}
+</div>
+<div class="edit_box">
+    {% if page_lang == 'zh' %}
+    发现错误？<a href="{{ config.extra.docs_edit_base }}{{ page.slug }}.md">在 GitHub 上更新此页面！</a>
+    {% else %}
+    See an error?
+    <a href="{{ config.extra.docs_edit_base }}{{ page.slug }}.md">Update this Page on GitHub!</a>
+    {% endif %}
+</div>
+{{< docs_pager current={page.slug} locale={page_lang} />}}
+{% endblock main_content %}
+
+{% block related_content %}
+{%- set page_lang = "zh" if "zh-cn" in page.slug else "en" -%}
+{{< docs_nav_sections current={page.slug} open={section_id} locale={page_lang} />}}
+{% endblock related_content %}

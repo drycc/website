@@ -1,0 +1,166 @@
+{%- block head -%}{%- endblock -%}
+{%- set name_prefix = "Drycc" %}
+{%- if frontmatter_title is defined and frontmatter_title %}{% set page_name = frontmatter_title %}{% set name_prefix = "Drycc Documentation" %}
+{%- elif page is defined and page.title %}{% set page_name = page.title %}
+{%- elif section is defined and section.title %}{% set page_name = section.title %}
+{%- else %}{% set page_name = "" %}{% endif -%}
+{%- set breadcrumb = "" %}
+{%- if search_breadcrumb is defined and search_breadcrumb %}{% set breadcrumb = search_breadcrumb %}
+{%- elif page is defined and page.extra?.breadcrumb %}{% set breadcrumb = page.extra.breadcrumb %}
+{%- elif section is defined and section.extra?.breadcrumb %}{% set breadcrumb = section.extra.breadcrumb %}
+{%- endif -%}
+{%- set page_slug = "" -%}
+{%- set page_path = "" -%}
+{%- set page_permalink = "/" -%}
+{%- set page_url_path = "/" -%}
+{%- if page is defined -%}
+  {%- set page_slug = page.slug | default(value="") -%}
+  {%- set page_path = page.relative_path | default(value="") -%}
+  {%- set page_permalink = page.permalink | default(value="/") -%}
+  {%- set page_url_path = page.path | default(value="/") -%}
+{%- elif section is defined -%}
+  {%- set page_path = section.relative_path | default(value="") -%}
+  {%- set page_permalink = section.permalink | default(value="/") -%}
+  {%- set page_url_path = section.path | default(value="/") -%}
+{%- endif -%}
+{%- set lang_json %}{{< language_context slug={page_slug} path={page_path} permalink={page_permalink} url_path={page_url_path} />}}{% endset -%}
+{%- set lang_ctx = load_data(literal=lang_json, format="json") -%}
+{%- set current_lang = lang_ctx.current -%}
+{%- set en_docs_section = get_section(path="topics/_index.md") -%}
+{%- set zh_docs_page = get_page(path="topics/zh-cn.md") -%}
+{%- set en_docs_url = en_docs_section.path -%}
+{%- set zh_docs_url = zh_docs_page.path -%}
+<!DOCTYPE html>
+<html lang="{{ lang_ctx.html_lang }}" data-lang="{{ current_lang }}">
+{% include "includes/head.html" %}
+<body
+  {%- if page is defined and page.extra?.sectionid -%} id="{{ page.extra.sectionid }}"{%- endif -%}
+  {% if page is defined and page.extra?.body_class %} class="{{ page.extra.body_class }}"{% endif %}
+  {% if section is defined and section.extra?.body_class %} class="{{ section.extra.body_class }}"{% endif %}
+  >
+  <div id="lang-banner" class="lang-banner" hidden></div>
+  <header class="site-header">
+    <div class="site-container site-header-inner">
+      <a href="/" class="site-brand" aria-label="Drycc">
+        <img src="/img/drycc-mark.svg" alt="" width="44" height="44" class="site-brand-mark"/>
+        <span class="site-brand-name">Drycc</span>
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="{% if current_lang == 'zh' %}主导航{% else %}Main{% endif %}">
+        <div class="site-nav-links">
+          <a class="site-nav-link" href="{% if current_lang == 'zh' %}{{ zh_docs_url }}{% else %}{{ en_docs_url }}{% endif %}">{% if current_lang == 'zh' %}文档{% else %}Docs{% endif %}</a>
+
+          <details class="site-nav-dropdown">
+            <summary class="site-nav-link">
+              {% if current_lang == 'zh' %}指南{% else %}Guides{% endif %}
+              <svg class="site-nav-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+            </summary>
+            <div class="site-nav-panel">
+              <a href="/topics/{% if current_lang == 'zh' %}zh-cn-quickstart-overview/{% else %}quickstart-overview/{% endif %}">{% if current_lang == 'zh' %}快速开始{% else %}Quick start{% endif %}</a>
+              <a href="/topics/{% if current_lang == 'zh' %}zh-cn-quickstart-install-workflow/{% else %}quickstart-install-workflow/{% endif %}">{% if current_lang == 'zh' %}安装 Workflow{% else %}Install Workflow{% endif %}</a>
+              <a href="/topics/{% if current_lang == 'zh' %}zh-cn-quickstart-deploy-an-app/{% else %}quickstart-deploy-an-app/{% endif %}">{% if current_lang == 'zh' %}部署第一个应用{% else %}Deploy an application{% endif %}</a>
+              <a href="/topics/{% if current_lang == 'zh' %}zh-cn-understanding-workflow-architecture/{% else %}understanding-workflow-architecture/{% endif %}">{% if current_lang == 'zh' %}架构{% else %}Architecture{% endif %}</a>
+              <a href="/topics/{% if current_lang == 'zh' %}zh-cn-users-cli/{% else %}users-cli/{% endif %}">{% if current_lang == 'zh' %}命令行工具{% else %}CLI{% endif %}</a>
+            </div>
+          </details>
+
+          <details class="site-nav-dropdown">
+            <summary class="site-nav-link">
+              {% if current_lang == 'zh' %}运维{% else %}Operations{% endif %}
+              <svg class="site-nav-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+            </summary>
+            <div class="site-nav-panel">
+              <a href="/topics/{% if current_lang == 'zh' %}zh-cn-managing-workflow-configuring-dns/{% else %}managing-workflow-configuring-dns/{% endif %}">{% if current_lang == 'zh' %}配置 DNS{% else %}Configuring DNS{% endif %}</a>
+              <a href="/topics/{% if current_lang == 'zh' %}zh-cn-applications-ssl-certificates/{% else %}applications-ssl-certificates/{% endif %}">{% if current_lang == 'zh' %}TLS 证书{% else %}TLS certificates{% endif %}</a>
+              <a href="/topics/{% if current_lang == 'zh' %}zh-cn-managing-workflow-platform-monitoring/{% else %}managing-workflow-platform-monitoring/{% endif %}">{% if current_lang == 'zh' %}平台监控{% else %}Platform monitoring{% endif %}</a>
+              <a href="/topics/{% if current_lang == 'zh' %}zh-cn-managing-workflow-upgrading-workflow/{% else %}managing-workflow-upgrading-workflow/{% endif %}">{% if current_lang == 'zh' %}升级 Workflow{% else %}Upgrading Workflow{% endif %}</a>
+              <a href="/topics/{% if current_lang == 'zh' %}zh-cn-troubleshooting-workflow/{% else %}troubleshooting-workflow/{% endif %}">{% if current_lang == 'zh' %}故障排除{% else %}Troubleshooting{% endif %}</a>
+            </div>
+          </details>
+
+          <a class="site-nav-link" href="https://github.com/drycc/workflow/releases" target="_blank" rel="noopener noreferrer">{% if current_lang == 'zh' %}下载{% else %}Download{% endif %}</a>
+        </div>
+
+        <div class="site-nav-actions">
+          <div id="site-search"></div>
+          {% include "includes/search-modal.html" %}
+          <details class="lang-switch">
+            <summary aria-label="{% if current_lang == 'zh' %}切换语言{% else %}Switch language{% endif %}">
+              <span>{% if current_lang == 'zh' %}中文{% else %}English{% endif %}</span>
+              <svg class="lang-switch-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+            </summary>
+            <div class="lang-switch-menu">
+              {% if current_lang == 'en' %}
+              <a href="{{ lang_ctx.zh_url }}" lang="zh-CN" hreflang="zh-CN" data-lang="zh"
+                 title="{% if not lang_ctx.hreflang_zh %}简体中文（本页暂无译文）{% else %}简体中文{% endif %}">中文</a>
+              {% else %}
+              <a href="{{ lang_ctx.en_url }}" lang="en" hreflang="en" data-lang="en">English</a>
+              {% endif %}
+            </div>
+          </details>
+          <a class="site-icon-link" href="{{ config.extra.github_org }}" target="_blank" rel="noopener noreferrer" aria-label="Drycc on GitHub" title="GitHub">
+            {% include "includes/github-icon.html" %}
+          </a>
+        </div>
+      </nav>
+      <button type="button" class="site-nav-toggle" onclick="window.toggleHeaderMenu();" aria-label="{% if current_lang == 'zh' %}打开导航菜单{% else %}Toggle navigation{% endif %}">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  {%- if page_name %}{% set search_title = page_name %}{% else %}{% set search_title = name_prefix %}{% endif %}
+  <div class="body" data-pagefind-meta="title:{{ search_title }}">
+      <span hidden data-pagefind-filter="exact_title:{{ search_title | lower }}"></span>
+      {%- if breadcrumb %}<span hidden data-pagefind-filter="breadcrumb:{{ breadcrumb }}"></span>{% endif %}
+      {% block content %}{% endblock %}
+  </div>
+  <footer class="site-footer">
+    <div class="site-container site-footer-inner">
+      <div class="site-footer-top">
+        <div class="site-footer-brand">
+          <a href="/" class="site-brand" aria-label="Drycc">
+            <img src="/img/drycc-mark.svg" alt="" width="40" height="40" class="site-brand-mark"/>
+            <span class="site-brand-name">Drycc</span>
+          </a>
+          <p>{% if current_lang == 'zh' %}Drycc 是一个面向 Kubernetes 的开源容器云平台，用于构建、部署和扩展十二因子应用。{% else %}Drycc is an open source container cloud platform for Kubernetes that builds, deploys, and scales Twelve-Factor applications.{% endif %}</p>
+        </div>
+        <div class="site-footer-links">
+          <div class="site-footer-group">
+            <p class="site-footer-heading">{% if current_lang == 'zh' %}文档{% else %}Documentation{% endif %}</p>
+            <a href="{% if current_lang == 'zh' %}{{ zh_docs_url }}{% else %}{{ en_docs_url }}{% endif %}">{% if current_lang == 'zh' %}文档索引{% else %}Documentation index{% endif %}</a>
+            <a href="/topics/{% if current_lang == 'zh' %}zh-cn-quickstart-overview/{% else %}quickstart-overview/{% endif %}">{% if current_lang == 'zh' %}快速开始{% else %}Quick start{% endif %}</a>
+            <a href="/topics/{% if current_lang == 'zh' %}zh-cn-quickstart-install-workflow/{% else %}quickstart-install-workflow/{% endif %}">{% if current_lang == 'zh' %}安装 Workflow{% else %}Install Workflow{% endif %}</a>
+            <a href="/topics/{% if current_lang == 'zh' %}zh-cn-users-cli/{% else %}users-cli/{% endif %}">{% if current_lang == 'zh' %}命令行工具{% else %}CLI{% endif %}</a>
+            <a href="/topics/{% if current_lang == 'zh' %}zh-cn-reference-guide-controller-api-v2-3/{% else %}reference-guide-controller-api-v2-3/{% endif %}">{% if current_lang == 'zh' %}Controller API{% else %}Controller API{% endif %}</a>
+            <a href="/topics/{% if current_lang == 'zh' %}zh-cn-understanding-workflow-architecture/{% else %}understanding-workflow-architecture/{% endif %}">{% if current_lang == 'zh' %}架构{% else %}Architecture{% endif %}</a>
+          </div>
+          <div class="site-footer-group">
+            <p class="site-footer-heading">{% if current_lang == 'zh' %}项目{% else %}Project{% endif %}</p>
+            <a href="{{ config.extra.github_org }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://github.com/drycc/workflow" target="_blank" rel="noopener noreferrer">Workflow</a>
+            <a href="https://github.com/drycc/workflow-cli" target="_blank" rel="noopener noreferrer">Workflow CLI</a>
+            <a href="https://github.com/drycc/samples" target="_blank" rel="noopener noreferrer">Samples</a>
+            <a href="https://github.com/drycc-addons" target="_blank" rel="noopener noreferrer">Addons</a>
+            <a href="https://github.com/drycc/website" target="_blank" rel="noopener noreferrer">Website</a>
+          </div>
+        </div>
+      </div>
+      <div class="site-footer-bottom">
+        {% if current_lang == 'zh' %}
+        <p>&copy; 2015–2026 Drycc 作者。Apache-2.0 许可。</p>
+        {% else %}
+        <p>&copy; 2015–2026 Drycc Authors. Apache-2.0 licensed.</p>
+        {% endif %}
+        <p class="site-footer-legal">
+          <a href="https://legal.doopai.com/#/cloud-services-terms" target="_blank" rel="noopener noreferrer">{% if current_lang == 'zh' %}服务条款{% else %}Terms of Service{% endif %}</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://legal.doopai.com/#/doopai-cookie-policy" target="_blank" rel="noopener noreferrer">{% if current_lang == 'zh' %}Cookie 政策{% else %}Cookie Policy{% endif %}</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/drycc/website/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">{% if current_lang == 'zh' %}许可证{% else %}License{% endif %}</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/drycc/website/blob/main/NOTICE" target="_blank" rel="noopener noreferrer">{% if current_lang == 'zh' %}声明{% else %}Notice{% endif %}</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

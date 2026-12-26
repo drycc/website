@@ -1,9 +1,0 @@
-{{- $prefix := partial "docs/print-prefix" . -}}
-{{- $content := .Content -}}
-{{- $content = replaceRE `(?s)<a\b[^>]*class="site-heading-anchor"[^>]*>.*?</a>` "" $content -}}
-{{- $headingReplacement := printf `<h${1}${2}id="%s-${3}"${4}>` $prefix -}}
-{{- $content = replaceRE `<h([1-6])([^>]*?)\bid="([^"]+)"([^>]*)>` $headingReplacement $content -}}
-{{- $fragmentReplacement := printf `href="#%s-${1}"` $prefix -}}
-{{- $content = replaceRE `href="#([^"]+)"` $fragmentReplacement $content -}}
-{{- $content = replaceRE `href="/` (printf `href="%s` .Site.BaseURL) $content -}}
-{{- return ($content | safeHTML) -}}

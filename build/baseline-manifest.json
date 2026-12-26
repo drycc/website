@@ -1,0 +1,33 @@
+{
+  "baseline": "c8cac2bece4a194f8e2771e8d9ca24dc08487464",
+  "files": {
+    "sass/_cards.scss": "e329e205938fadfde6548cb53a53c8f291d37d330ab584cd638c22c3cc2b6647",
+    "sass/_catalog.scss": "e59c52125aa57b43dcbbfc6fe685b59ef366a244fa7ac04f65f44594215ac98d",
+    "sass/_colors.scss": "972791814ebccf704aa8ee6f563baf99f1ac57f6b0345e075bf1b9cacab76675",
+    "sass/_community.scss": "64191213008589ebec0e8ad913a55d4ac68fff3e8f7d34368b7960de6aba93ef",
+    "sass/_docs.scss": "b47fd8c16221517363ecc6186a45f452a3bdd26e57475ae9e4f80d9085834358",
+    "sass/_email-form.scss": "01f48f41efafec83ca91b0f7ad8a2bc5ae98ecb2189f1de63c9bace4daee1055",
+    "sass/_pygments.scss": "effd05b879a8eae75e1cc17da1c3f90b856b6a76a9b2cd108c86c333533c996a",
+    "sass/_site.scss": "be38f76eb8373fa758e63cfc754386a0c6be07162c18db7c3c3a66b7fbf8bf16",
+    "sass/_typography.scss": "8cb2ab0b97957b3d150499fd378b192e5f547f851dee3f957d9629b66735a9cb",
+    "sass/_valkey.scss": "345854e026f7e80cf1fd13208572b0d947b137f2de15969c888b1986fd5c52c2",
+    "sass/css/styles.scss": "a24cc5f0f591ccd892dc565f6b17f66a248f459ebead03b7e7e02892360cb683",
+    "static/assets/js/copy-code.js": "784640ef8ca3d9bc5d97e33a033114364f3b11da097386e103abbcd2464cedfc",
+    "static/assets/js/docs-sections.js": "4411b930ea8131d3771f8f1e7a18df1e3cb3889d029219bf98c5b21cd861ec9d",
+    "static/assets/js/language.js": "b485dee630b95a210e64c116d994d740789489b823c8a789a52fb73416e5e246",
+    "static/assets/js/nav.js": "af4ecafa9e44f4c2786e02704cc19faa78b7d80bd4d5ab3f0c7336c51f992ae1",
+    "static/assets/js/search.js": "71591220f1af4f4a92bb86a7add350ac150ad580e28af2cef7b28cea94af7842",
+    "templates/404.html": "960b39825606bd2d375e7fb5a2c1b6b692f53a24b5b8e45206fe310dcdb8065c",
+    "templates/default.html": "cccbee0bc80a28254388e24b613d7cc6b8c82275f9079c5c2427fce0aff3ec5b",
+    "templates/docs-page.html": "e1acde7f93ec4d98d82ea0166fe39e3e90db46ee0d86b48364b96a5d22b7c0be",
+    "templates/docs.html": "505374ccfbf15d8ca2b0da9a1844c2a873636cb59e867e5ce905c1fee5088080",
+    "templates/includes/github-icon.html": "b2f4aa546b013fb8495f5b3e31377a2adf8f19e0eecc77d206ea2838d0e9274e",
+    "templates/includes/head.html": "dc677ba53c80edcc61798d344d19cea8831ca9937688540742ee72f708ece943",
+    "templates/includes/search-modal.html": "f2a05ccf0b4642e1c0fb3ca07102db9102749ac7d610a5c1c8109ea0dd7a0c30",
+    "templates/includes/search-result.html": "5e2edbda3b4af3eeb3945ab0ee995ea9877d38efb496156a64245c47be3a4aa6",
+    "templates/index.html": "75f8b36118e7d8c1be659bb228b603fe939769227eafded0e3f0394f070ef201",
+    "templates/left-aside.html": "da3cd29b4f8239463d27d23db7a25fc5ef3ca3000f8d06dc236214d82212cae5",
+    "templates/macros/nav.html": "1629ed59f71439947f1d3e00b5822b5402c0e933b75f48878e7534cd8685ff53",
+    "templates/search.html": "de86a1d91e5521d7c640fa31db67db7ea5b91fd6e2163bf273e89c40cdc76450"
+  }
+}

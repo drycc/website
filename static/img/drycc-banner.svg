@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Drycc">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1b3a"/>
+      <stop offset="1" stop-color="#171717"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" fill="url(#bg)"/>
+  <g transform="translate(72 84) scale(3.4)">
+    <rect x="1" y="1" width="42" height="42" rx="10" fill="#0f2547"/>
+    <rect x="1" y="1" width="42" height="42" rx="10" fill="none" stroke="#3FB1E5" stroke-opacity="0.55" stroke-width="2"/>
+    <path d="M12 13l9 9-9 9" fill="none" stroke="#3FB1E5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="24" y="27" width="9" height="4" rx="2" fill="#34D399"/>
+  </g>
+  <text x="262" y="160" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="78" font-weight="750">Drycc</text>
+  <text x="264" y="208" fill="#93c5fd" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="27">Kubernetes-native Container as a Service</text>
+  <text x="72" y="284" fill="#789bb2" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="19">github.com/drycc</text>
+</svg>

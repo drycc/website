@@ -1,5 +1,0 @@
-{{- $id := .Anchor -}}
-<h{{ .Level }} id="{{ $id }}"{{- with .Attributes.class }} class="{{ . }}"{{ end -}}>
-  {{- .Text | safeHTML -}}
-  <a class="site-heading-anchor" href="#{{ $id | safeURL }}" aria-label="{{ T "heading_anchor" }}"><span aria-hidden="true">#</span></a>
-</h{{ .Level }}>

@@ -1,0 +1,20 @@
+{% extends "default.html" %}
+
+{% block content %}
+<main data-pagefind-ignore="all" data-search-unindexed>
+<div class="search-page">
+<div class="site-container">
+    <h1 class="page-title">Search</h1>
+    <div id="search-page"></div>
+    <template id="search-page-contents">
+        <pagefind-input instance="page" autofocus></pagefind-input>
+        <pagefind-summary instance="page"></pagefind-summary>
+        <pagefind-results instance="page">
+            {% include "includes/search-result.html" %}
+        </pagefind-results>
+    </template>
+    <noscript>Search needs JavaScript.</noscript>
+</div>
+</div>
+</main>
+{% endblock content %}

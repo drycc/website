@@ -1,0 +1,18 @@
+Drycc Website
+Copyright 2015-2026 The Drycc Authors
+
+Site templates, styles, and front-end scripts in this repository are adapted
+from the OpenStor website baseline
+(https://github.com/openstor/website, commit
+c8cac2bece4a194f8e2771e8d9ca24dc08487464), which itself adapts templates,
+styles, and static assets from the valkey.io website
+(https://github.com/valkey-io/valkey-io.github.io), licensed under the BSD
+3-Clause License. The original copyright and license text is retained in
+LICENSE-valkey-website.
+
+The dark homepage and documentation visual style is inspired by the
+documentdb.github.io website (https://github.com/documentdb/documentdb.github.io).
+
+Documentation content under content/topics/ and Drycc brand assets under
+static/img/ are owned by the Drycc project and licensed under the Apache
+License, Version 2.0 (see LICENSE).

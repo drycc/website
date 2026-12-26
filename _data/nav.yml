@@ -1,0 +1,293 @@
+languages:
+  - code: en
+    html_lang: en
+    default: true
+    slug_prefix: ""
+    index_path: "topics/_index.md"
+    matches:
+      - en
+    label: "English"
+    short: "EN"
+    prompt:
+      message: "Your browser language is English."
+      action_page: "Switch to English"
+      action_site: "Go to English documentation"
+      dismiss: "Dismiss language notice"
+  - code: zh
+    html_lang: zh-CN
+    default: false
+    slug_prefix: "zh-cn"
+    index_path: "topics/zh-cn.md"
+    matches:
+      - zh
+    label: "简体中文"
+    short: "中文"
+    prompt:
+      message: "检测到您的浏览器语言为中文"
+      action_page: "前往中文页面"
+      action_site: "前往中文文档"
+      dismiss: "关闭语言切换提示"
+
+# Canonical Drycc documentation structure. Topic order follows
+# (weight, language-neutral source path); every topic has both languages.
+sections:
+  - id: quickstart
+    title_en: "Quick Start"
+    title_zh: "快速开始"
+    summary_en: "Step-by-step guides for deploying your first app and mastering the basics of Drycc."
+    summary_zh: "部署您的第一个应用并掌握 Drycc 基础知识的分步指南。"
+    landing_en: "quickstart-overview"
+    landing_zh: "zh-cn-quickstart-overview"
+    topics:
+      - en: quickstart-overview
+        zh: zh-cn-quickstart-overview
+      - en: quickstart-install-workflow
+        zh: zh-cn-quickstart-install-workflow
+      - en: quickstart-install-cli-tools
+        zh: zh-cn-quickstart-install-cli-tools
+      - en: quickstart-deploy-an-app
+        zh: zh-cn-quickstart-deploy-an-app
+  - id: understanding-workflow
+    title_en: "Understanding Workflow"
+    title_zh: "理解 Workflow"
+    summary_en: "Learn about Drycc Workflow architecture, components, and core concepts."
+    summary_zh: "了解 Drycc Workflow 的架构、组件与核心概念。"
+    landing_en: "understanding-workflow-concepts"
+    landing_zh: "zh-cn-understanding-workflow-concepts"
+    topics:
+      - en: understanding-workflow-concepts
+        zh: zh-cn-understanding-workflow-concepts
+      - en: understanding-workflow-architecture
+        zh: zh-cn-understanding-workflow-architecture
+      - en: understanding-workflow-components
+        zh: zh-cn-understanding-workflow-components
+  - id: installing-workflow
+    title_en: "Installing to Kubernetes"
+    title_zh: "安装到 Kubernetes"
+    summary_en: "Deploying Drycc on a Kubernetes Cluster."
+    summary_zh: "在 Kubernetes 集群上部署 Drycc。"
+    landing_en: "installing-workflow-system-requirements"
+    landing_zh: "zh-cn-installing-workflow-system-requirements"
+    topics:
+      - en: installing-workflow-system-requirements
+        zh: zh-cn-installing-workflow-system-requirements
+      - en: installing-workflow-gateway
+        zh: zh-cn-installing-workflow-gateway
+      - en: installing-workflow-workflow
+        zh: zh-cn-installing-workflow-workflow
+      - en: installing-workflow-configuring-object-storage
+        zh: zh-cn-installing-workflow-configuring-object-storage
+      - en: installing-workflow-configuring-postgres
+        zh: zh-cn-installing-workflow-configuring-postgres
+      - en: installing-workflow-configuring-registry
+        zh: zh-cn-installing-workflow-configuring-registry
+  - id: users
+    title_en: "Users"
+    title_zh: "用户"
+    summary_en: "Learn how to manage users, registration, and authentication in Drycc Workflow."
+    summary_zh: "了解如何在 Drycc Workflow 中管理用户、注册与身份认证。"
+    landing_en: "users-cli"
+    landing_zh: "zh-cn-users-cli"
+    topics:
+      - en: users-cli
+        zh: zh-cn-users-cli
+      - en: users-registration
+        zh: zh-cn-users-registration
+      - en: users-workspaces
+        zh: zh-cn-users-workspaces
+      - en: users-ssh-keys
+        zh: zh-cn-users-ssh-keys
+  - id: applications
+    title_en: "Applications"
+    title_zh: "应用"
+    summary_en: "Learn how to deploy, configure, and manage applications on Drycc Workflow."
+    summary_zh: "了解如何在 Drycc Workflow 上部署、配置和管理应用。"
+    landing_en: "applications-deploying-apps"
+    landing_zh: "zh-cn-applications-deploying-apps"
+    topics:
+      - en: applications-deploying-apps
+        zh: zh-cn-applications-deploying-apps
+      - en: applications-using-buildpacks
+        zh: zh-cn-applications-using-buildpacks
+      - en: applications-using-dockerfiles
+        zh: zh-cn-applications-using-dockerfiles
+      - en: applications-using-container-images
+        zh: zh-cn-applications-using-container-images
+      - en: applications-managing-app-processes
+        zh: zh-cn-applications-managing-app-processes
+      - en: applications-managing-app-configuration
+        zh: zh-cn-applications-managing-app-configuration
+      - en: applications-managing-app-metrics
+        zh: zh-cn-applications-managing-app-metrics
+      - en: applications-managing-app-lifecycle
+        zh: zh-cn-applications-managing-app-lifecycle
+      - en: applications-managing-app-volumes
+        zh: zh-cn-applications-managing-app-volumes
+      - en: applications-managing-app-gateway
+        zh: zh-cn-applications-managing-app-gateway
+      - en: applications-managing-app-resources
+        zh: zh-cn-applications-managing-app-resources
+      - en: applications-inter-app-communication
+        zh: zh-cn-applications-inter-app-communication
+      - en: applications-managing-resource-limits
+        zh: zh-cn-applications-managing-resource-limits
+      - en: applications-domains-and-routing
+        zh: zh-cn-applications-domains-and-routing
+      - en: applications-ssl-certificates
+        zh: zh-cn-applications-ssl-certificates
+      - en: applications-using-dryccpath
+        zh: zh-cn-applications-using-dryccpath
+      - en: applications-managing-app-metadata
+        zh: zh-cn-applications-managing-app-metadata
+  - id: managing-workflow
+    title_en: "Managing Workflow"
+    title_zh: "管理 Workflow"
+    summary_en: "Learn how to manage and maintain your Drycc Workflow deployment."
+    summary_zh: "了解如何管理与维护 Drycc Workflow 集群部署。"
+    landing_en: "managing-workflow-tuning-component-settings"
+    landing_zh: "zh-cn-managing-workflow-tuning-component-settings"
+    topics:
+      - en: managing-workflow-tuning-component-settings
+        zh: zh-cn-managing-workflow-tuning-component-settings
+      - en: managing-workflow-configuring-dns
+        zh: zh-cn-managing-workflow-configuring-dns
+      - en: managing-workflow-deploy-hooks
+        zh: zh-cn-managing-workflow-deploy-hooks
+      - en: managing-workflow-platform-logging
+        zh: zh-cn-managing-workflow-platform-logging
+      - en: managing-workflow-platform-monitoring
+        zh: zh-cn-managing-workflow-platform-monitoring
+      - en: managing-workflow-production-deployments
+        zh: zh-cn-managing-workflow-production-deployments
+      - en: managing-workflow-upgrading-workflow
+        zh: zh-cn-managing-workflow-upgrading-workflow
+      - en: managing-workflow-postgres-major-upgrade
+        zh: zh-cn-managing-workflow-postgres-major-upgrade
+  - id: troubleshooting
+    title_en: "Troubleshooting"
+    title_zh: "故障排除"
+    summary_en: "Find solutions to common issues and problems with Drycc Workflow."
+    summary_zh: "查找 Drycc Workflow 常见问题的排查方法与解决方案。"
+    landing_en: "troubleshooting-workflow"
+    landing_zh: "zh-cn-troubleshooting-workflow"
+    topics:
+      - en: troubleshooting-workflow
+        zh: zh-cn-troubleshooting-workflow
+      - en: troubleshooting-kubectl
+        zh: zh-cn-troubleshooting-kubectl
+      - en: troubleshooting-applications
+        zh: zh-cn-troubleshooting-applications
+  - id: roadmap
+    title_en: "Roadmap"
+    title_zh: "路线图"
+    summary_en: "Browse the ever-growing list of up-to-date, community driven roadmaps."
+    summary_zh: "浏览不断增长的、社区驱动的最新路线图列表。"
+    landing_en: "roadmap-planning-process"
+    landing_zh: "zh-cn-roadmap-planning-process"
+    topics:
+      - en: roadmap-planning-process
+        zh: zh-cn-roadmap-planning-process
+      - en: roadmap-roadmap
+        zh: zh-cn-roadmap-roadmap
+      - en: roadmap-releases
+        zh: zh-cn-roadmap-releases
+  - id: contribution-guidelines
+    title_en: "Contributing"
+    title_zh: "贡献"
+    summary_en: "Learn how to contribute to the Drycc Workflow project."
+    summary_zh: "了解如何参与并贡献 Drycc Workflow 项目。"
+    landing_en: "contribution-guidelines-overview"
+    landing_zh: "zh-cn-contribution-guidelines-overview"
+    topics:
+      - en: contribution-guidelines-overview
+        zh: zh-cn-contribution-guidelines-overview
+      - en: contribution-guidelines-design-documents
+        zh: zh-cn-contribution-guidelines-design-documents
+      - en: contribution-guidelines-development-environment
+        zh: zh-cn-contribution-guidelines-development-environment
+      - en: contribution-guidelines-testing
+        zh: zh-cn-contribution-guidelines-testing
+      - en: contribution-guidelines-submitting-a-pull-request
+        zh: zh-cn-contribution-guidelines-submitting-a-pull-request
+      - en: contribution-guidelines-community
+        zh: zh-cn-contribution-guidelines-community
+      - en: contribution-guidelines-triaging-issues
+        zh: zh-cn-contribution-guidelines-triaging-issues
+      - en: contribution-guidelines-conduct
+        zh: zh-cn-contribution-guidelines-conduct
+      - en: contribution-guidelines-maintainers
+        zh: zh-cn-contribution-guidelines-maintainers
+  - id: reference-guide
+    title_en: "Reference Guide"
+    title_zh: "参考指南"
+    summary_en: "Reference guide for Drycc Workflow APIs and configuration."
+    summary_zh: "Drycc Workflow API 与配置的参考指南。"
+    landing_en: "reference-guide-creating-a-self-signed-ssl-certificate"
+    landing_zh: "zh-cn-reference-guide-creating-a-self-signed-ssl-certificate"
+    topics:
+      - en: reference-guide-creating-a-self-signed-ssl-certificate
+        zh: zh-cn-reference-guide-creating-a-self-signed-ssl-certificate
+      - en: reference-guide-terms
+        zh: zh-cn-reference-guide-terms
+      - en: reference-guide-controller-api-v2-0
+        zh: zh-cn-reference-guide-controller-api-v2-0
+      - en: reference-guide-controller-api-v2-1
+        zh: zh-cn-reference-guide-controller-api-v2-1
+      - en: reference-guide-controller-api-v2-2
+        zh: zh-cn-reference-guide-controller-api-v2-2
+      - en: reference-guide-controller-api-v2-3
+        zh: zh-cn-reference-guide-controller-api-v2-3
+  - id: project
+    title_en: "Project"
+    title_zh: "项目"
+    summary_en: "About Drycc and ways to join the community."
+    summary_zh: "了解 Drycc 并参与社区。"
+    landing_en: "about"
+    landing_zh: "zh-cn-about"
+    topics:
+      - en: about
+        zh: zh-cn-about
+      - en: community
+        zh: zh-cn-community
+  - id: releases
+    title_en: "Releases and news"
+    title_zh: "发布与动态"
+    summary_en: "Drycc Workflow release notes and project news."
+    summary_zh: "Drycc Workflow 发布说明与项目动态。"
+    landing_en: "release-v1-8-1"
+    landing_zh: "zh-cn-release-v1-8-1"
+    topics:
+      - en: news-welcome-to-drycc
+        zh: zh-cn-news-welcome-to-drycc
+      - en: release-v1-2-0
+        zh: zh-cn-release-v1-2-0
+      - en: release-v1-3-0
+        zh: zh-cn-release-v1-3-0
+      - en: release-v1-4-0
+        zh: zh-cn-release-v1-4-0
+      - en: release-v1-5-0
+        zh: zh-cn-release-v1-5-0
+      - en: release-v1-6-0
+        zh: zh-cn-release-v1-6-0
+      - en: release-v1-7-0
+        zh: zh-cn-release-v1-7-0
+      - en: release-v1-7-2
+        zh: zh-cn-release-v1-7-2
+      - en: release-v1-7-5
+        zh: zh-cn-release-v1-7-5
+      - en: release-v1-7-6
+        zh: zh-cn-release-v1-7-6
+      - en: release-v1-7-7
+        zh: zh-cn-release-v1-7-7
+      - en: release-v1-7-8
+        zh: zh-cn-release-v1-7-8
+      - en: release-v1-7-9
+        zh: zh-cn-release-v1-7-9
+      - en: release-v1-7-10
+        zh: zh-cn-release-v1-7-10
+      - en: release-v1-7-11
+        zh: zh-cn-release-v1-7-11
+      - en: release-v1-7-12
+        zh: zh-cn-release-v1-7-12
+      - en: release-v1-8-1
+        zh: zh-cn-release-v1-8-1

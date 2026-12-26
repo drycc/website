@@ -1,0 +1,82 @@
+name: Deploy Website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bootstrap pinned Zola and Pagefind
+        run: bash scripts/install-tools.sh
+      - name: Build and verify site
+        run: bash scripts/build.sh
+      - name: Run contract and release-gate tests
+        run: python3 -m unittest discover -s tests -p '*_test.py'
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install browser test dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Run browser checks
+        run: npm run test:browser
+      - name: Add release install assets
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          workflow_json=$(mktemp)
+          curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" \
+            https://api.github.com/repos/drycc/workflow/releases/latest -o "$workflow_json"
+          mapfile -t workflow_assets < <(jq -r '.assets[]?.browser_download_url' "$workflow_json")
+          test "${#workflow_assets[@]}" -gt 0
+          for url in "${workflow_assets[@]}"; do
+            curl -fsSL -O --output-dir public "$url"
+          done
+          cli_json=$(mktemp)
+          curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" \
+            https://api.github.com/repos/drycc/workflow-cli/releases/latest -o "$cli_json"
+          mapfile -t cli_assets < <(jq -r '.assets[]?.browser_download_url' "$cli_json")
+          test "${#cli_assets[@]}" -gt 0
+          : > public/workflow-cli.txt
+          for url in "${cli_assets[@]}"; do
+            printf '%s\n' "${url/https:\/\/github.com/https:\/\/mirrors.drycc.dev}" >> public/workflow-cli.txt
+          done
+          bash scripts/verify-release.sh --skip-tools --release-assets public
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

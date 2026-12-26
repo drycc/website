@@ -1,0 +1,229 @@
+{#
+    Documentation menu, pager, breadcrumb lookup and language context built from
+    _data/nav.yml. nav.yml holds the language list and sections:
+
+      sections:
+        - id: get-started
+          title_en: Get started
+          title_zh: 入门
+          topics:
+            - en: docker
+              zh: zh-cn-docker
+#}
+
+{% component docs_nav_sections(current, open, locale) %}
+{%- set nav = load_data(path="_data/nav.yml", format="yaml") -%}
+{%- set en_docs = get_section(path="topics/_index.md") -%}
+<nav class="docs-menu" aria-label="{% if locale == 'zh' %}文档目录{% else %}Documentation{% endif %}">
+    <h2 class="docs-menu-title">{% if locale == 'zh' %}文档{% else %}Documentation{% endif %}</h2>
+    <ul class="docs-menu-sections">
+    {%- for section in nav.sections %}
+        {%- set_global has_topics = false %}
+        {%- for topic in section.topics %}
+            {%- if locale != "zh" or topic.zh != "" %}{% set_global has_topics = true %}{% endif %}
+        {%- endfor %}
+        {%- if has_topics %}
+        {%- set section_title = section.title_zh if locale == "zh" else section.title_en %}
+        <li>
+            <details{% if section.id == open %} open{% endif %}>
+                <summary>{{ section_title }}</summary>
+                <ul>
+                    {%- for topic in section.topics %}
+                    {%- if locale != "zh" or topic.zh != "" %}
+                    {%- set topic_slug = topic.zh if (locale == "zh" and topic.zh != "") else topic.en %}
+                    {%- set topic_page = get_page(path="topics/" ~ topic_slug ~ ".md") %}
+                    <li>
+                        <a href="{{ topic_page.path }}"
+                           {%- if topic_slug == current %} class="docs-menu-current" aria-current="page"{% endif %}>
+                            {{ topic_page.title }}
+                        </a>
+                    </li>
+                    {%- endif %}
+                    {%- endfor %}
+                </ul>
+            </details>
+        </li>
+        {%- endif %}
+    {%- endfor %}
+    </ul>
+    {%- set_global has_untranslated = false %}
+    {%- for section in nav.sections %}
+        {%- for topic in section.topics %}
+            {%- if locale == "zh" and topic.zh == "" %}{% set_global has_untranslated = true %}{% endif %}
+        {%- endfor %}
+    {%- endfor %}
+    {%- if locale == "zh" and has_untranslated %}
+    <p class="docs-menu-note">部分文档目前仅有<a href="{{ en_docs.path }}">英文版本</a>。</p>
+    {%- endif %}
+</nav>
+{% endcomponent docs_nav_sections %}
+
+{#- Find the section id and localized title for a topic slug, rendered as JSON. -#}
+{% component docs_topic_location(slug, locale) %}
+{%- set nav = load_data(path="_data/nav.yml", format="yaml") -%}
+{%- set result = {"section": "", "title": ""} -%}
+{%- set found = false -%}
+{%- for section in nav.sections -%}
+    {%- if not found -%}
+        {%- for topic in section.topics -%}
+            {%- if topic.en == slug or (topic.zh != "" and topic.zh == slug) -%}
+                {%- set_global result = {"section": section.id, "title": section.title_zh if locale == "zh" else section.title_en} -%}
+                {%- set_global found = true -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endif -%}
+{%- endfor -%}
+{{ result | json_encode | safe }}
+{% endcomponent docs_topic_location %}
+
+{#- Language links, hreflang URLs, and localized prompt metadata for the current
+    page, rendered as JSON. Driven entirely by _data/nav.yml so adding a new
+    language requires no template or script hardcoding. -#}
+{% component language_context(slug, path, permalink, url_path) %}
+{%- set nav = load_data(path="_data/nav.yml", format="yaml") -%}
+{%- set_global default_lang = nav.languages | first -%}
+{%- for entry in nav.languages -%}
+    {%- if entry.default -%}
+        {%- set_global default_lang = entry -%}
+    {%- endif -%}
+{%- endfor -%}
+{%- set_global current_lang = default_lang -%}
+{%- for entry in nav.languages -%}
+    {%- set prefix_dash = entry.slug_prefix ~ "-" -%}
+    {%- if entry.slug_prefix != "" and (slug == entry.slug_prefix or slug is starting_with(pat=prefix_dash)) -%}
+        {%- set_global current_lang = entry -%}
+    {%- endif -%}
+{%- endfor -%}
+{%- set in_docs = path | split(pat="/") | first == "topics" -%}
+{%- set_global is_docs_index = false -%}
+{%- for entry in nav.languages -%}
+    {%- if path == entry.index_path -%}
+        {%- set_global is_docs_index = true -%}
+    {%- endif -%}
+{%- endfor -%}
+{%- set_global matched_topic = {} -%}
+{%- set_global found_topic = false -%}
+{%- if in_docs and not is_docs_index -%}
+    {%- for section in nav.sections -%}
+        {%- if not found_topic -%}
+            {%- for topic in section.topics -%}
+                {%- if not found_topic -%}
+                    {%- for entry in nav.languages -%}
+                        {%- set candidate = topic | get(key=entry.code, default="") -%}
+                        {%- if candidate != "" and candidate == slug -%}
+                            {%- set_global matched_topic = topic -%}
+                            {%- set_global found_topic = true -%}
+                        {%- endif -%}
+                    {%- endfor -%}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+    {%- endfor -%}
+{%- endif -%}
+{%- set_global languages_out = [] -%}
+{%- set_global en_url = url_path -%}
+{%- set_global zh_url = "" -%}
+{%- set_global hreflang_en = "" -%}
+{%- set_global hreflang_zh = "" -%}
+{%- for entry in nav.languages -%}
+    {%- if entry.index_path is ending_with(pat="_index.md") -%}
+        {%- set lang_idx = get_section(path=entry.index_path) -%}
+    {%- else -%}
+        {%- set lang_idx = get_page(path=entry.index_path) -%}
+    {%- endif -%}
+    {%- set_global target_url = lang_idx.path -%}
+    {%- set_global exact = false -%}
+    {%- set_global hreflang_url = "" -%}
+    {%- if entry.code == current_lang.code -%}
+        {%- set_global target_url = url_path -%}
+        {%- set_global exact = true -%}
+        {%- if in_docs -%}
+            {%- set_global hreflang_url = permalink -%}
+        {%- endif -%}
+    {%- elif is_docs_index -%}
+        {%- set_global target_url = lang_idx.path -%}
+        {%- set_global exact = true -%}
+        {%- set_global hreflang_url = lang_idx.permalink -%}
+    {%- elif found_topic -%}
+        {%- set target_slug = matched_topic | get(key=entry.code, default="") -%}
+        {%- if target_slug != "" -%}
+            {%- set target_page = get_page(path="topics/" ~ target_slug ~ ".md") -%}
+            {%- set_global target_url = target_page.path -%}
+            {%- set_global exact = true -%}
+            {%- set_global hreflang_url = target_page.permalink -%}
+        {%- endif -%}
+    {%- endif -%}
+    {%- if entry.code == "en" -%}
+        {%- set_global en_url = target_url -%}
+        {%- set_global hreflang_en = hreflang_url -%}
+    {%- elif entry.code == "zh" -%}
+        {%- set_global zh_url = target_url -%}
+        {%- set_global hreflang_zh = hreflang_url -%}
+    {%- endif -%}
+    {%- set prompt_action = entry.prompt.action_page if (exact and not is_docs_index) else entry.prompt.action_site -%}
+    {%- set item = {
+        "code": entry.code,
+        "html_lang": entry.html_lang,
+        "default": entry.default,
+        "matches": entry.matches,
+        "label": entry.label,
+        "short": entry.short,
+        "url": target_url,
+        "exact": exact,
+        "prompt": {
+            "message": entry.prompt.message,
+            "action": prompt_action,
+            "dismiss": entry.prompt.dismiss
+        }
+    } -%}
+    {%- set_global languages_out = [...languages_out, item] -%}
+{%- endfor -%}
+{%- set result = {
+    "current": current_lang.code,
+    "html_lang": current_lang.html_lang,
+    "default": default_lang.code,
+    "in_docs": in_docs,
+    "en_url": en_url,
+    "zh_url": zh_url,
+    "hreflang_en": hreflang_en,
+    "hreflang_zh": hreflang_zh,
+    "languages": languages_out
+} -%}
+{{ result | json_encode | safe }}
+{% endcomponent language_context %}
+
+{#- Previous and next links in documentation menu order, within one language. -#}
+{% component docs_pager(current, locale) %}
+{%- set nav = load_data(path="_data/nav.yml", format="yaml") -%}
+{%- set_global order = [] -%}
+{%- for section in nav.sections -%}
+    {%- for topic in section.topics -%}
+        {%- if locale != "zh" or topic.zh != "" -%}
+            {%- set topic_slug = topic.zh if (locale == "zh" and topic.zh != "") else topic.en -%}
+            {%- set_global order = [...order, topic_slug] -%}
+        {%- endif -%}
+    {%- endfor -%}
+{%- endfor -%}
+{%- set at = [i for i in range(end=order | length) if order[i] == current] -%}
+{%- set i = at | first if at else -1 -%}
+{%- set prev = order[i - 1] if i > 0 else "" -%}
+{%- set next = order[i + 1] if i >= 0 and i + 1 < order | length else "" -%}
+{%- if prev or next %}
+<nav class="docs-pager" aria-label="{% if locale == 'zh' %}上一篇与下一篇{% else %}Previous and next topics{% endif %}">
+    {%- if prev %}
+    {%- set prev_page = get_page(path="topics/" ~ prev ~ ".md") %}
+    <a class="docs-pager-prev" href="{{ prev_page.path }}" rel="prev">
+        <span class="docs-pager-label">{% if locale == 'zh' %}上一篇{% else %}Previous{% endif %}</span>
+        <span class="docs-pager-title">{{ prev_page.title }}</span>
+    </a>
+    {%- endif %}
+    {%- if next %}
+    {%- set next_page = get_page(path="topics/" ~ next ~ ".md") %}
+    <a class="docs-pager-next" href="{{ next_page.path }}" rel="next">
+        <span class="docs-pager-label">{% if locale == 'zh' %}下一篇{% else %}Next{% endif %}</span>
+        <span class="docs-pager-title">{{ next_page.title }}</span>
+    </a>
+    {%- endif %}
+</nav>
+{%- endif %}
+{% endcomponent docs_pager %}

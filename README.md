@@ -1,45 +1,47 @@
 # Working on Website
 
-[![Build Status](https://woodpecker.drycc.cc/api/badges/drycc/website/status.svg)](https://woodpecker.drycc.cc/drycc/website)
-
 The Drycc project welcomes contributions from all developers. Fork this
 repository, make your changes, and submit a pull request with focused tests.
 
 ## Requirements
 
-- Node.js 22 and npm
-- Hugo Extended v0.151.0 installed on your `PATH`
+- Zola v0.23.6 and Pagefind Extended v1.6.0 (bootstrap with
+  `./scripts/install-tools.sh`)
 - Python 3
-- Chromium for Playwright browser checks (`npx playwright install chromium`)
-- Podman for the container build and test targets
+- Node.js 22, npm, and Playwright Chromium for browser checks
 
-Node dependencies are locked in `package-lock.json`. Install them with `npm ci`;
-Hugo is installed separately so an npm-provided binary cannot shadow the
-declared version.
+The tool versions and SHA-256 checksums are pinned in `scripts/install-tools.sh`.
+Node dependencies are locked in `package-lock.json` and are used only for
+browser verification.
 
 ## Build and serve
 
 ```bash
-npm ci
-npm run build:production  # Hugo, Pagefind, and release verification
-npm run serve             # local preview at http://localhost:1313
+./scripts/install-tools.sh
+bash scripts/build.sh   # Zola build, Pagefind Extended index, static checks
+tools/zola serve        # local preview at http://127.0.0.1:1111/
 ```
 
 ## Verification
 
 ```bash
-npm test        # formatting, static/unit checks, and browser checks
-make test       # the same gate in the Linux amd64 test image
-make build      # canonical production build in the browser-free image
+npm ci
+npm test                # build, Python contracts/release fixtures, Playwright
 ```
 
-The container targets mount only the repository at `/src` and install locked
-dependencies into `/opt/drycc/website` while building the image. They do not
-install packages when a container starts.
+Browser checks cover the homepage, documentation navigation, code copying,
+language switching, mobile layouts, and Pagefind English/Chinese query fixtures.
 
-## Continuous integration
+## Deployment
 
-`.woodpecker/verify.yml` runs the complete non-tag verification gate.
-`.woodpecker/publish-docs.yml` retains the tag-only release flow, verifies the
-generated site and required release assets, and publishes `public/` to the
-existing `drycc/www.drycc.cc` destination.
+`.github/workflows/deploy.yml` builds and verifies the site on pushes and pull
+requests. On non-pull-request runs it downloads the latest Workflow and CLI
+release assets into `public/`, verifies the release gate, and deploys to GitHub
+Pages at `drycc.dev`. The production CNAME is `static/CNAME`.
+
+## Content
+
+English topics live in `content/topics/<slug>.md`; Chinese topics use the
+matching `content/topics/zh-cn-<slug>.md` path. Navigation sections and
+language pairs are defined in `_data/nav.yml`. See `AGENTS.md` for authoring,
+link, asset, bilingual, and API naming rules.

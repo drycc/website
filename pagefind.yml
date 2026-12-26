@@ -1,2 +1,8 @@
 site: public
-output-subdir: pagefind
+
+# Only the page content, not the header and footer
+root_selector: ".body"
+
+exclude_selectors:
+  # Sidebars repeat on many pages.
+  - "aside.docs-sidebar-column"

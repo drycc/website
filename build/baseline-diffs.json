@@ -1,0 +1,25 @@
+{
+  "baseline": "c8cac2bece4a194f8e2771e8d9ca24dc08487464",
+  "files": {
+    "sass/_docs.scss": {
+      "baseline_sha256": "b47fd8c16221517363ecc6186a45f452a3bdd26e57475ae9e4f80d9085834358",
+      "reason": "Preserve neutral padding, surface, and left-aligned prose layout for Drycc <aside class=\"docs-index-note\"> callouts above the legacy .body aside reset."
+    },
+    "static/assets/js/language.js": {
+      "baseline_sha256": "b485dee630b95a210e64c116d994d740789489b823c8a789a52fb73416e5e246",
+      "reason": "Language preference keys and script element identifier use the Drycc brand instead of OpenStor."
+    },
+    "templates/default.html": {
+      "baseline_sha256": "cccbee0bc80a28254388e24b613d7cc6b8c82275f9079c5c2427fce0aff3ec5b",
+      "reason": "Drycc brand, navigation, footer, and localized product links replace OpenStor identity."
+    },
+    "templates/docs.html": {
+      "baseline_sha256": "505374ccfbf15d8ca2b0da9a1844c2a873636cb59e867e5ce905c1fee5088080",
+      "reason": "Drycc documentation index intro and Start here links replace OpenStor content."
+    },
+    "templates/includes/head.html": {
+      "baseline_sha256": "dc677ba53c80edcc61798d344d19cea8831ca9937688540742ee72f708ece943",
+      "reason": "Drycc metadata, Drycc Open Graph image, and Drycc language-script identifier replace OpenStor values."
+    }
+  }
+}

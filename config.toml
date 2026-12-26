@@ -1,0 +1,19 @@
+base_url = "https://drycc.dev"
+title = "Drycc"
+
+compile_sass = true
+
+generate_feeds = false
+
+ignored_content = ["*.example"]
+
+[markdown.highlighting]
+theme = "github-dark-default"
+
+[slugify]
+"paths" = "safe"
+
+[extra]
+github_org = "https://github.com/drycc"
+site_description = "Drycc Workflow is an open source Kubernetes-native Container as a Service platform for building, deploying, and scaling Twelve-Factor applications."
+docs_edit_base = "https://github.com/drycc/website/edit/main/content/topics/"

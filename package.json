@@ -1,40 +1,19 @@
 {
   "name": "drycc-website",
-  "version": "0.12.0",
+  "version": "1.0.0",
+  "private": true,
   "description": "Drycc website and documentation.",
   "repository": "github:drycc/website",
-  "homepage": "https://www.drycc.cc/",
-  "author": "Drycc Authors",
+  "homepage": "https://drycc.dev/",
   "license": "Apache-2.0",
-  "bugs": "https://github.com/drycc/website/issues",
   "scripts": {
-    "_hugo": "${HUGO_BIN:-hugo} --cleanDestinationDir",
-    "_hugo:dev": "npm run _hugo -- -e dev -DFE",
-    "build": "npm run build:production",
-    "build:preview": "npm run _hugo:dev -- --minify --baseURL \"${DEPLOY_PRIME_URL:-https://www.drycc.cc/}\" && npm run index && npm run verify:release",
-    "build:production": "npm run _hugo -- --minify && npm run index && npm run verify:release",
-    "build:test": "npm run _hugo -- --minify --baseURL http://127.0.0.1:1313/ && npm run index && npm run verify:release",
-    "index": "pagefind --site public",
-    "verify:release": "bash scripts/verify-release.sh",
-    "serve": "npm run build:test && ${HUGO_BIN:-hugo} --minify --baseURL http://127.0.0.1:1313/ serve --renderToMemory --bind 0.0.0.0",
-    "clean": "rm -rf public resources",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "npm run format:check && npm run build:test && npm run test:unit && npm run test:browser",
-    "test:unit": "python3 -m unittest discover -s tests -p '*_test.py'",
+    "build": "bash scripts/build.sh",
+    "serve": "tools/zola serve",
+    "test": "bash scripts/build.sh && python3 -m unittest discover -s tests -p '*_test.py' && playwright test",
+    "test:unit": "bash scripts/build.sh && python3 -m unittest discover -s tests -p '*_test.py'",
     "test:browser": "playwright test"
   },
-  "dependencies": {
-    "pagefind": "1.6.0"
-  },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.1",
-    "prettier": "3.10.3"
-  },
-  "private": true,
-  "prettier": {
-    "proseWrap": "always",
-    "singleQuote": true
+    "@playwright/test": "1.65.1"
   }
 }

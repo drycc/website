@@ -1,11 +1,8 @@
-/public
+/public/
+/tools/
 /.worktrees/
-resources/
-node_modules/
-.hugo_build.lock
-# Python test artifacts
-__pycache__/
-*.pyc
-# Browser test artifacts
+/node_modules/
 /test-results/
 /playwright-report/
+__pycache__/
+*.pyc
