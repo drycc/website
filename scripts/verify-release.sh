@@ -45,6 +45,7 @@ fail() {
   fail "public/CNAME must contain exactly drycc.dev"
 
 [[ -f $public_dir/index.html ]] || fail "missing public/index.html"
+[[ -f $public_dir/zh-cn/index.html ]] || fail "missing public/zh-cn/index.html"
 [[ -f $public_dir/topics/index.html ]] || fail "missing public/topics/index.html"
 [[ -f $public_dir/topics/zh-cn/index.html ]] || fail "missing public/topics/zh-cn/index.html"
 [[ -s $public_dir/pagefind/pagefind.js ]] || fail "missing public/pagefind/pagefind.js"

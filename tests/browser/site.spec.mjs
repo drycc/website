@@ -150,3 +150,27 @@ test('about, community, search, and 404 pages render with the shared site shell'
   expect(runtime.external).toEqual([]);
   expect(runtime.errors).toEqual([]);
 });
+test('Chinese homepage renders localized content and switches to English', async ({ page }) => {
+  const runtime = watchRuntime(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/zh-cn/', { waitUntil: 'networkidle' });
+  expect(await page.locator('html').getAttribute('lang')).toBe('zh-CN');
+  await expect(page.locator('h1')).toHaveText('Drycc');
+  await expect(page.locator('.home-hero')).toContainText('在 Kubernetes 上构建、部署并扩展应用。');
+  await expect(page.locator('.home-quickstart')).toContainText('drycc create proper-barbecue');
+  await expect(page.locator('.home-hero a', { hasText: '快速开始' })).toHaveAttribute(
+    'href',
+    '/topics/zh-cn-quickstart-overview/',
+  );
+  await expect(page.locator('.home-section-docs')).toContainText('Controller API');
+  await expect(page.locator('.site-header .site-brand')).toHaveAttribute('href', '/zh-cn/');
+  await page.locator('.lang-switch summary').click();
+  const switchLink = page.locator('.lang-switch-menu a');
+  await expect(switchLink).toHaveAttribute('href', '/');
+  await switchLink.click();
+  await page.waitForLoadState('networkidle');
+  expect(await page.locator('html').getAttribute('lang')).toBe('en');
+  await expect(page.locator('.home-hero')).toContainText('Build, deploy, and scale applications on Kubernetes.');
+  expect(runtime.external).toEqual([]);
+  expect(runtime.errors).toEqual([]);
+});

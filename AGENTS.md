@@ -36,7 +36,8 @@ website/
     baseline-diffs.json    # Documented Drycc brand/content diffs from the baseline
     source-disposition.json# Deterministic mapping of the 98+98 source documents
   content/
-    _index.md              # Homepage content and structured data
+    _index.md              # English homepage content and structured data
+    zh-cn/_index.md        # Chinese homepage content and structured data
     search.md              # Search page shell
     topics/
       _index.md            # Documentation index (English)

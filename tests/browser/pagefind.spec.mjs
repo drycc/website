@@ -49,7 +49,7 @@ test('Chinese Pagefind results stay in the Chinese locale and find mixed queries
   for (const [term, urls] of Object.entries(results)) {
     expect(urls.length, term).toBeGreaterThan(0);
     for (const url of urls) {
-      expect(url, term).toMatch(/^\/topics\/zh-cn/);
+      expect(url === '/zh-cn/' || url.startsWith('/topics/zh-cn'), term).toBe(true);
       expect(url).not.toContain('-print/');
       expect(url).not.toContain('/search/');
     }
@@ -62,6 +62,6 @@ test('Chinese Pagefind results stay in the Chinese locale and find mixed queries
   );
   expect(results.SeaweedFS).toContain('/topics/zh-cn-release-v1-8-1/');
   for (const url of results.SeaweedFS) {
-    expect(url.startsWith('/topics/zh-cn')).toBe(true);
+    expect(url === '/zh-cn/' || url.startsWith('/topics/zh-cn')).toBe(true);
   }
 });

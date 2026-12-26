@@ -2,7 +2,7 @@
 title = "文档"
 description = "Drycc Workflow 文档：快速开始、架构、安装、应用管理与 Controller API。"
 template = "docs.html"
-aliases = ["/zh-cn/", "/zh-cn/docs/"]
+aliases = ["/zh-cn/docs/"]
 [extra]
 breadcrumb = "文档"
 +++

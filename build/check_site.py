@@ -261,6 +261,7 @@ def check_generated(problems):
             fail(problems, f"missing or changed security resource: public/{rel}")
     for rel in (
         "index.html",
+        "zh-cn/index.html",
         "topics/index.html",
         "topics/zh-cn/index.html",
         "topics/quickstart-overview/index.html",
@@ -301,6 +302,19 @@ def check_generated(problems):
             fail(problems, f"{rel} lost the literal Go template example")
         if "{% raw %}" in text or "{% endraw %}" in text:
             fail(problems, f"{rel} leaked raw template markers into generated HTML")
+    zh_home = PUBLIC / "zh-cn/index.html"
+    if zh_home.is_file():
+        zh_text = zh_home.read_text(encoding="utf-8")
+        for required in (
+            'lang="zh-CN"',
+            "在 Kubernetes 上构建、部署并扩展应用。",
+            "drycc create proper-barbecue",
+            "打开快速开始",
+            "/topics/zh-cn-quickstart-overview/",
+            "drycc.dev/",
+        ):
+            if required not in zh_text:
+                fail(problems, f"Chinese homepage missing required content: {required}")
     for rel, required in (
         ("topics/index.html", "Welcome to Drycc"),
         ("topics/zh-cn/index.html", "欢迎使用 Drycc"),

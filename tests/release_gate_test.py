@@ -17,6 +17,8 @@ class ReleaseGateTests(unittest.TestCase):
         self.public.mkdir()
         (self.public / "CNAME").write_text("drycc.dev", encoding="utf-8")
         (self.public / "index.html").write_text("<html></html>", encoding="utf-8")
+        (self.public / "zh-cn").mkdir()
+        (self.public / "zh-cn" / "index.html").write_text("<html></html>", encoding="utf-8")
         (self.public / "topics").mkdir()
         (self.public / "topics" / "index.html").write_text("<html></html>", encoding="utf-8")
         (self.public / "topics" / "zh-cn").mkdir()

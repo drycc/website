@@ -19,11 +19,12 @@
   {%- set page_permalink = page.permalink | default(value="/") -%}
   {%- set page_url_path = page.path | default(value="/") -%}
 {%- elif section is defined -%}
+  {%- set page_slug = section.slug | default(value="") -%}
   {%- set page_path = section.relative_path | default(value="") -%}
   {%- set page_permalink = section.permalink | default(value="/") -%}
   {%- set page_url_path = section.path | default(value="/") -%}
 {%- endif -%}
-{%- set lang_json %}{{< language_context slug={page_slug} path={page_path} permalink={page_permalink} url_path={page_url_path} />}}{% endset -%}
+{%- set lang_json %}{{< language_context slug={page_slug} path={page_path} permalink={page_permalink} url_path={page_url_path} base_url={config.base_url} />}}{% endset -%}
 {%- set lang_ctx = load_data(literal=lang_json, format="json") -%}
 {%- set current_lang = lang_ctx.current -%}
 {%- set en_docs_section = get_section(path="topics/_index.md") -%}
@@ -41,7 +42,7 @@
   <div id="lang-banner" class="lang-banner" hidden></div>
   <header class="site-header">
     <div class="site-container site-header-inner">
-      <a href="/" class="site-brand" aria-label="Drycc">
+      <a href="{% if current_lang == 'zh' %}/zh-cn/{% else %}/{% endif %}" class="site-brand" aria-label="Drycc">
         <img src="/img/drycc-mark.svg" alt="" width="44" height="44" class="site-brand-mark"/>
         <span class="site-brand-name">Drycc</span>
       </a>
@@ -117,7 +118,7 @@
     <div class="site-container site-footer-inner">
       <div class="site-footer-top">
         <div class="site-footer-brand">
-          <a href="/" class="site-brand" aria-label="Drycc">
+          <a href="{% if current_lang == 'zh' %}/zh-cn/{% else %}/{% endif %}" class="site-brand" aria-label="Drycc">
             <img src="/img/drycc-mark.svg" alt="" width="40" height="40" class="site-brand-mark"/>
             <span class="site-brand-name">Drycc</span>
           </a>

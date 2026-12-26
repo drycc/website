@@ -20,6 +20,10 @@
     "templates/includes/head.html": {
       "baseline_sha256": "dc677ba53c80edcc61798d344d19cea8831ca9937688540742ee72f708ece943",
       "reason": "Drycc metadata, Drycc Open Graph image, and Drycc language-script identifier replace OpenStor values."
+    },
+    "templates/macros/nav.html": {
+      "baseline_sha256": "1629ed59f71439947f1d3e00b5822b5402c0e933b75f48878e7534cd8685ff53",
+      "reason": "Drycc bilingual homepage language links and hreflang support replace OpenStor single-homepage behavior."
     }
   }
 }

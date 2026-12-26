@@ -79,7 +79,7 @@
 {#- Language links, hreflang URLs, and localized prompt metadata for the current
     page, rendered as JSON. Driven entirely by _data/nav.yml so adding a new
     language requires no template or script hardcoding. -#}
-{% component language_context(slug, path, permalink, url_path) %}
+{% component language_context(slug, path, permalink, url_path, base_url) %}
 {%- set nav = load_data(path="_data/nav.yml", format="yaml") -%}
 {%- set_global default_lang = nav.languages | first -%}
 {%- for entry in nav.languages -%}
@@ -90,11 +90,12 @@
 {%- set_global current_lang = default_lang -%}
 {%- for entry in nav.languages -%}
     {%- set prefix_dash = entry.slug_prefix ~ "-" -%}
-    {%- if entry.slug_prefix != "" and (slug == entry.slug_prefix or slug is starting_with(pat=prefix_dash)) -%}
+    {%- if entry.slug_prefix != "" and (slug == entry.slug_prefix or slug is starting_with(pat=prefix_dash) or path is starting_with(pat=entry.slug_prefix ~ "/")) -%}
         {%- set_global current_lang = entry -%}
     {%- endif -%}
 {%- endfor -%}
 {%- set in_docs = path | split(pat="/") | first == "topics" -%}
+{%- set is_home = path == "_index.md" or path == "zh-cn/_index.md" -%}
 {%- set_global is_docs_index = false -%}
 {%- for entry in nav.languages -%}
     {%- if path == entry.index_path -%}
@@ -134,7 +135,11 @@
     {%- set_global target_url = lang_idx.path -%}
     {%- set_global exact = false -%}
     {%- set_global hreflang_url = "" -%}
-    {%- if entry.code == current_lang.code -%}
+    {%- if is_home -%}
+        {%- set_global target_url = "/zh-cn/" if entry.code == "zh" else "/" -%}
+        {%- set_global exact = true -%}
+        {%- set_global hreflang_url = base_url ~ target_url -%}
+    {%- elif entry.code == current_lang.code -%}
         {%- set_global target_url = url_path -%}
         {%- set_global exact = true -%}
         {%- if in_docs -%}
